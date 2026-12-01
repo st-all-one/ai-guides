@@ -1,0 +1,7 @@
+React 19.3.1 (JSX surface) / TypeScript 7.0.2 jsx modes
+Captured: 2026-12-01
+Source of truth: https://react.dev/ (181 Markdown pages + 24 blog posts), facebook/react tag v19.3.1, @types/react 19.3.3, eslint-plugin-react-hooks 7.1.1, facebook/jsx spec (draft)
+Corpus: 205 Markdown pages, 3,890,076 bytes, SHA-256 8a394bb6d6bb655b34f823db42ad3245f95466be8eba2029f6c55c5e491171f2; repo checkout 7,222 files, 41 packages
+Observed transforms: @babel/preset-react 7.27.1 (automatic dev/prod) and plugin-transform-react-jsx 7.27.1 (classic) executed in /tmp/jsx-lab
+Guide surface: 16 numbered chapters + 6 byte-identical samples + 1 mechanical verifier
+Coverage floor: 85% in each of seven 20-item checklists (implementation, typing, validation, lint, performance, errors-logs-telemetry, security)

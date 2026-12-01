@@ -89,7 +89,7 @@ guia; os arquivos numerados (`00-*`, `01-*`, …) formam a ordem de consulta.
 |---|---:|---|
 | [`languages/`](./languages/) | 12 | Linguagens de programação e formatos de marcação |
 | [`frameworks/`](./frameworks/) | 8 | Frameworks full-stack e web |
-| [`libraries/`](./libraries/) | 8 | UI, templates, query builder e TUI |
+| [`libraries/`](./libraries/) | 9 | UI, templates, query builder e TUI |
 | [`runtimes/`](./runtimes/) | 5 | Servidores, runtimes e motores de execução |
 | [`databases/`](./databases/) | 3 | Bancos de dados e persistência |
 | [`protocols/`](./protocols/) | 6 | Protocolos, especificações e APIs |
