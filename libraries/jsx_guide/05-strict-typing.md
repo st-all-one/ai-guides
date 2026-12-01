@@ -48,7 +48,7 @@ Um componente que aceita `key` **não** declara `key` nas props: ela é retirada
 
 ## Props: cinco padrões que cobrem tudo
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```tsx
 // 1. Props próprias + nativas (sem ref)
 type ButtonProps = React.ComponentPropsWithoutRef<"button"> & { tone?: "solid" | "ghost" };
@@ -115,7 +115,7 @@ t.tsx(1,10): error TS2503: Cannot find namespace 'JSX'.
 
 ## Componente genérico
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```tsx
 type ListProps<T> = {
   items: readonly T[];
@@ -147,7 +147,7 @@ has type any” mesmo com `@types/react` instalado.
 
 ## Estrito na prática
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```json
 {
   "compilerOptions": {

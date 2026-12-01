@@ -42,7 +42,7 @@ Em `annotation`, só funções com `"use memo"` são compiladas; em `infer` (pad
 componentes PascalCase e hooks `use*` e a diretiva é desnecessária
 (`docs/reference__react-compiler__directives__use-memo.md:14`).
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 function Chart({ data }) {
   "use no memo"; // lib externa muta o objeto; compiler não pode assumir imutabilidade
@@ -60,7 +60,7 @@ Três caminhos, todos válidos e combináveis (`docs/learn__react-compiler__incr
 | `"use memo"` | opt-in por função | código legado sensível |
 | `gating` | flag de runtime | A/B e rollout gradual |
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```js
 // babel.config.js — derived: aplica o compiler só em src/features
 module.exports = {

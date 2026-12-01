@@ -38,7 +38,7 @@ de validação e autorização antes de qualquer mutação (`docs/reference__rsc
 
 ## Schema na borda, tipo no componente
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```tsx
 // boundary.ts — o único lugar que aceita unknown
 import { z } from "zod";
@@ -56,7 +56,7 @@ export function parseNotes(input: unknown): { ok: true; value: Note[] } | { ok: 
 }
 ```
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```tsx
 // NoteList.tsx — já tipado, sem validação em render
 function NoteList({ notes }: { notes: readonly Note[] }) {

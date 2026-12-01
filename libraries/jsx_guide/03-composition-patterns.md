@@ -9,7 +9,7 @@ montado entre renders — não sobre gosto.
 O padrão mais barato: o pai decide o que entra, o filho decide onde entra. Não há contrato de tipo
 além de `ReactNode` e não há acoplamento de dados.
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 function Card({ title, children }) {
   return (
@@ -34,7 +34,7 @@ como markup pronto, sem arrastar as dependências do pai para o bundle (`docs/re
 | O consumidor precisa injetar semântica (heading, nav) | — | sim |
 | O conteúdo depende do estado interno do filho | — | render prop |
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 <Dialog
   header={<h2 id="t">Excluir item</h2>}
@@ -50,7 +50,7 @@ Quando várias partes precisam compartilhar estado sem o consumidor gerenciar a 
 contexto interno e componentes-irmãos exportados juntos. O ganho é ergonomia; o custo é uma API
 implícita que precisa documentar a ordem.
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 const TabsCtx = createContext(null);
 
@@ -82,7 +82,7 @@ Render prop continua sendo a resposta quando o filho precisa **entregar um valor
 (medição, posição, estado de scroll). Hooks cobriram o caso de lógica; render prop cobre o caso de
 lógica + markup parametrizado pelo pai.
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 function Mouse({ children }) {
   const [pos, setPos] = useState({ x: 0, y: 0 });
@@ -103,7 +103,7 @@ Tipagem: `children: (pos: { x: number; y: number }) => ReactNode`. Não use `Rea
 identidade**, desmontando e remontando (`docs/learn__preserving-and-resetting-state.md:930-946`). Esse
 é o mecanismo canônico de reset, mais confiável que efeitos que zeram estado.
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 <Profile key={userId} userId={userId} />
 ```
@@ -121,7 +121,7 @@ Definir componente dentro de componente cria um tipo novo a cada render: o React
 monta o novo, perdendo estado e DOM. O lint `static-components` existe exatamente para isso
 (`docs/reference__eslint-plugin-react-hooks__lints__static-components.md:7-13`).
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 // errado: tipo novo a cada render
 function Parent() {
@@ -142,7 +142,7 @@ function Parent() { return <Child />; }
 | `cond ? <A/> : null` | `<A/>` ou nada | quando não há alternativa |
 | early return | nada do restante | guard clauses no topo |
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 if (!user) return <SignIn />;
 return <Dashboard user={user} />;

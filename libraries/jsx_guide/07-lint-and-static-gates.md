@@ -46,7 +46,7 @@ export default defineConfig([
 
 Com TypeScript, o mesmo arquivo recebe o preset do `typescript-eslint` antes:
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```js
 // eslint.config.js — derived: ordem recomendada
 import tseslint from "typescript-eslint";

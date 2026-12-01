@@ -50,7 +50,7 @@ export function jsxProd(type, config, maybeKey) {
 (`repo/packages/react/src/jsx/ReactJSXElement.js:145-158`). Na prática: `ref` é prop normal, o que
 permite passá-la adiante sem `forwardRef`, e `forwardRef` fica para compatibilidade.
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 // 19: ref é prop como qualquer outra
 function Field({ label, ref, ...rest }) {
@@ -80,7 +80,7 @@ mais um slot mágico. Em cap. 05 o `ComponentPropsWithoutRef` cobre estender ele
 `null`, `undefined`, `false` e `true` são ignorados na renderização, mas **ocupam posição** no array.
 Isso explica por que `{cond && <X/>}` com `cond` numérico renderiza `0`.
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 // errado: renderiza "0" quando count é 0
 {count && <Badge count={count} />}
@@ -90,9 +90,8 @@ derived: exemplo escrito para este capítulo (não copiado de fonte)
 
 ## Fragment e agrupamento
 
-`<>…</>` importa `Fragment` do runtime e emite `_jsx(_Fragment, { children })`; não cria nó no DOM.
-Use quando o contêiner é apenas agrupamento e não há CSS/semântica envolvida. Quando precisa de
-`key`, use `<Fragment key={…}>` — a sintaxe curta não aceita atributos.
+Não cria nó no DOM; o transform já está em `01`. Aqui só o que muda no elemento: `key` exige a
+forma longa, e não há CSS nem semântica para pendurar no contêiner.
 
 Na 19.3, `<Fragment ref={…}>` entrega um `FragmentInstance` com métodos DOM limitados e resolve o caso
 de componente que renderiza irmãos sem pai único (`docs/blog/blog__2026__09__09__react-19-3.md:1337-1341`).
@@ -128,7 +127,7 @@ marca cada elemento como posição válida (`repo/packages/react/src/jsx/ReactJS
 correto (`repo/packages/react/src/jsx/ReactJSXElement.js:512-534`). A correção é sempre `key`
 explícita antes do spread:
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 <Item key={item.id} {...item} />
 ```

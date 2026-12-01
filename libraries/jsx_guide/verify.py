@@ -181,10 +181,25 @@ else:
 
 # 6/7 ------------------------------------------------------------ coverage
 cov_path = os.path.join(GUIDE, "16-coverage-and-limits.md")
+NUM_TOPIC = {"1": "implementation", "2": "typing", "3": "validation", "4": "lint",
+              "5": "performance", "6": "errors-logs-telemetry", "7": "security"}
 TOPICS = ("implementation", "typing", "validation", "lint", "performance", "errors-logs-telemetry", "security")
 if os.path.exists(cov_path):
     cov = read(cov_path)
-    rows = re.findall(r"^\| ([A-Z]{1,3}\d\d) \| ([a-z-]+) \| .+? \| (documented|unverified) \| (.+?) \|$", cov, re.M)
+    # topic comes from the "## N. <topic>" heading each checklist table sits under
+    topic_of = {}
+    current = None
+    for line in cov.splitlines():
+        hm = re.match(r"^## (\d+)\. ", line)
+        if hm:
+            current = NUM_TOPIC.get(hm.group(1))
+        rm = re.match(r"^\| ([A-Z]{1,3}\d\d) \|", line)
+        if rm and current:
+            topic_of[rm.group(1)] = current
+    rows = [
+        (m.group(1), topic_of.get(m.group(1), "?"), m.group(2), m.group(3))
+        for m in re.finditer(r"^\| ([A-Z]{1,3}\d\d) \| .+? \| (documented|unverified) \| (.+?) \|$", cov, re.M)
+    ]
     if not rows:
         fail("coverage table has no parseable rows")
     per_topic: dict[str, list[tuple[str, str, str]]] = {}

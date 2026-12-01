@@ -26,7 +26,7 @@ o original (`docs/reference__react__memo.md:43-45`). A documentação é cuidado
 otimização, não garantia, e o componente ainda re-renderiza quando state ou contexto próprio muda
 (`docs/reference__react__memo.md:29`, `:69`).
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 const Row = memo(function Row({ item, onSelect }) {
   return <li onClick={() => onSelect(item.id)}>{item.label}</li>;
@@ -72,7 +72,7 @@ background (`docs/reference__react__useDeferredValue.md:21-40`); `startTransitio
 um update inteiro. Ambos são preferíveis a `debounce` manual porque respeitam o modelo de render do
 React e cancelam trabalho obsoleto.
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 const [query, setQuery] = useState("");
 const deferred = useDeferredValue(query);

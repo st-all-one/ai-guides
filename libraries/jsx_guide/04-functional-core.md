@@ -38,7 +38,7 @@ Estado é snapshot: atribuir a um objeto existente não agenda render, porque a 
 O padrão é sempre criar nova estrutura (`docs/learn__updating-objects-in-state.md:50`,
 `docs/learn__updating-arrays-in-state.md:1-20`).
 
-derived: exemplo escrito para este capítulo (não copiado de fonte)
+derived:
 ```jsx
 // errado: mutação
 items.push(next);
