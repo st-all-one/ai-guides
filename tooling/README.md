@@ -12,5 +12,6 @@ Ferramentas de desenvolvimento, build, teste e agentes.
 | [SonarQube](./sonarqube_guide/) | 26.12 | Community Build: implementação, configuração, scanners, QG/perfis, API, CI e operação |
 | [LiteLLM](./litellm_guide/) | 1.111.0 | AI Gateway OSS: instalação, config, chaves, budgets, routing, API, Redis/Postgres, operação |
 | [Beszel](./beszel_guide/) | 0.21.2 | Monitoramento hub/agente: config, segurança SSH/WS, SQLite, performance, REST API e integrações |
+| [OpenObserve](./openobserve_guide/) | 1.2.0 | Observabilidade logs/métricas/traces: single-node vs HA, env vars, storage/retention, segurança/SSRF, ingestão, SQL, alertas, API e performance |
 
 Cada guia possui `SKILL.md` (frontmatter YAML + mapa de arquivos).

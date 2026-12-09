@@ -1,0 +1,8 @@
+OpenObserve 1.2.0
+Pinned commit: 511456cd4a3169fc131b18ff3d8f59206df0ec5a (tag v1.2.0, published 2026-11-24)
+Docs commit: b0c112b0cd08e03a58c8d0994fcdbcaa593ee83d (openobserve/openobserve-docs, EN markdown)
+Captured: 2026-12-09
+Sources: https://openobserve.ai/docs/ (539 markdown files, 84,085 lines) + openobserve/openobserve v1.2.0 checkout (10,683 files, 2,107 Rust files) + repository AGENTS.md/.env.example
+Release boundary: v1.3.0-rc1 exists (2026-12-09) but is not the pinned release; no RC behaviour is claimed
+Guide surface: 17 chapters + 6 byte-identical samples + verify.py
+Coverage floor: 85% in each of four 20-item checklists (configuration, security, performance, integrability)
