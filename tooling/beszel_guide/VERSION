@@ -1,0 +1,7 @@
+Beszel 0.21.2
+Pinned commit: c97759f0ca4badc824ab0ff43f1571cc3c8f3a72 (tag v0.21.2)
+Docs commit: c582a613ac73989107c4190472fd2549ada2ccfb (henrygd/beszel-docs, EN pages)
+Captured: 2026-12-09
+Sources: https://beszel.dev/ (64 EN pages, 6,223 lines) + henrygd/beszel v0.21.2 checkout (623 files, 317 Go files) + PocketBase upstream linked from docs
+Guide surface: 17 chapters + 6 byte-identical samples + verify.py
+Coverage floor: 85% in each of four 20-item checklists (configuration, security, performance, integrability)
