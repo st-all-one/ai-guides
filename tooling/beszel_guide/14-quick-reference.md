@@ -107,6 +107,22 @@ const systems = await pb.collection('systems').getList(1, 20, {
 console.log(systems)
 ```
 
+## Sequência operacional verificada
+
+| # | Ação | Evidência |
+|---:|---|---|
+| 1 | Subir o hub (imagem `henrygd/beszel`, porta 8090, volume `beszel_data`); Compose mínimo em `samples/hub-compose.yaml` | `docs/guide/getting-started.md:5-10`; `docs/guide/hub-installation.md:15-26` |
+| 2 | Criar o admin em `http://localhost:8090` ou por `USER_EMAIL`/`USER_PASSWORD` | `docs/guide/getting-started.md:16-20`; `03-configuration-environment.md:26` |
+| 3 | **Add System** e copiar o Compose gerado; desde 0.12.0 existe token universal em `/settings/tokens` | `docs/guide/getting-started.md:26-30` |
+| 4 | Subir o agente com `HUB_URL`+`TOKEN` (WebSocket) ou `KEY`+`LISTEN` (SSH) | `docs/guide/getting-started.md:36-53`; `03-configuration-environment.md:33-35` |
+| 5 | Concluir em **Add System**; sistema verde confirma conexão | `docs/guide/getting-started.md:95-99` |
+| 6 | Verificar disponibilidade com `beszel health --url ...` e `agent health` a ≥60 s | `docs/guide/healthchecks.md:3-30`; `09-logs-errors-and-health.md:7-8` |
+| 7 | Configurar canal em **Settings > Notifications** e habilitar alertas no sistema | `docs/guide/notifications/index.md:3-7`; `11-notifications-and-alerts.md:3` |
+| 8 | Backup em `/#/settings/backups` (disco ou S3) e upgrade com `./beszel update` | `04-storage-and-retention.md:7`; `02-installation-and-deployment.md:67` |
+
+O caminho cobre o fluxo oficial de ponta a ponta; decisões de transporte, retenção e segurança
+devem ser tomadas antes do passo 4 — veja `05` e `07`.
+
 ## Sinais de falha
 
 | Sintoma | Causa provável | Primeiro check |
