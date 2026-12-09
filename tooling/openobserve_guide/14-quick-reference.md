@@ -6,7 +6,7 @@ Caminho **verificado no corpus** (v1.2.0); cada passo traz sua citação. Comand
 
 | # | Ação documentada | Evidência |
 |---|---|---|
-| 1 | Nó único: `docker run -v $PWD/data:/data -e ZO_DATA_DIR="/data" -p 5080:5080 -e ZO_ROOT_USER_EMAIL="root@example.com" -e ZO_ROOT_USER_PASSWORD="<YOUR_PASSWORD>" o2cr.ai/openobserve/openobserve-enterprise:latest`; HA: `helm --namespace openobserve -f values.yaml install o2 openobserve/openobserve` | `docs/getting-started.md:117`; `docs/administration/deployment/ha-deployment.md:246` |
+| 1 | Nó único: `docker run -v $PWD/data:/data -e ZO_DATA_DIR="/data" -p 5080:5080 -e ZO_ROOT_USER_EMAIL="root@example.com" -e ZO_ROOT_USER_PASSWORD="<YOUR_PASSWORD>" o2cr.ai/openobserve/openobserve-enterprise:latest` (OSS: `gallery.ecr.aws/zinclabs/openobserve`); HA: `helm --namespace openobserve -f values.yaml install o2 openobserve/openobserve` | `docs/getting-started.md:112`, `docs/getting-started.md:117`; `docs/administration/deployment/ha-deployment.md:246` |
 | 2 | Root apenas na 1ª partida: `ZO_ROOT_USER_EMAIL`/`ZO_ROOT_USER_PASSWORD`; senha 8–128 chars com minúscula, maiúscula, dígito e especial | `docs/getting-started.md:56-58` |
 | 3 | Verificar `http://localhost:5080`, login e dashboard; em HA, `kubectl -n openobserve get pods` com `Running` e `1/1` (`2/2` para NATS) | `docs/getting-started.md:167-179`; `docs/administration/deployment/ha-deployment.md:261-262` |
 | 4 | Admin extra: `POST /api/{organization}/users` com `email`, `password`, `role: admin`; resposta `{"code":200,"message":"User saved successfully"}`; root é a conta de maior privilégio | `docs/reference/api/user/create.md:9`; `docs/user-guide/account-administration/identity-and-access-management/role-based-access-control.md:61` |
@@ -16,6 +16,16 @@ Caminho **verificado no corpus** (v1.2.0); cada passo traz sua citação. Comand
 | 8 | Alerta: stream com dados + destino; **Reliability > All Alerts > New alert**; `Scheduled`, stream, condição `total events >= 3`, `Check every` 10 min, Email ou Webhook | `docs/user-guide/analytics/alerts/scheduled-alerts.md:21-31`; `docs/user-guide/analytics/alerts/scheduled-alerts.md:51` |
 | 9 | Self-metrics: `/metrics`, prefixo `zo_`; labels `cluster`/`instance`/`role` de `ZO_CLUSTER_NAME`/`ZO_INSTANCE_NAME`/`ZO_NODE_ROLE`; `ZO_PROMETHEUS_ENABLED=true` | `docs/administration/maintenance/expose-metrics.md:8-18`; `docs/administration/configuration/environment-variables.md:173` |
 | 10 | Migração de meta store e backup de templates: `./openobserve init-db`, `migrate-meta --from sqlite --to postgres`, `migrate-file-list --from sqlite --to postgres`; Enterprise: `o2 get template ... -o yaml` e `o2 create template -f ...` | `docs/migration/migrate-database.md:18-22`; `docs/administration/configuration/o2-cli/o2-cli.md:252-260` |
+
+**Estado e recuperação antes de produção.** O caminho acima sobe e usa o sistema; a durabilidade depende de três fronteiras distintas, documentadas abaixo. Não existe comando de restore global no corpus — a recuperação de objetos é responsabilidade do provedor de storage.
+
+| Estado | Onde vive | Recuperação documentada | Evidência |
+|---|---|---|---|
+| Metadados e `file_list` | SQLite em local; PostgreSQL em HA | Chart padrão usa cloudnative-pg com primário + réplica e backup; tirar snapshot do banco antes de DDL | `docs/administration/maintenance/storage-management/storage.md:237`; `docs/migration/migrate-file-list-partition.md:42` |
+| Objetos parquet/vortex | Bucket S3/GCS/MinIO/RustFS/Azure | Durabilidade delegada ao bucket; a perda do nó local não apaga objetos | `docs/architecture.md:58-70` |
+| WAL e memtable | Disco local do ingester | Janela de dados em cópia única antes do flush — não é backup | `docs/architecture.md:64-70` |
+| Recursos do operador | CRDs `alerts.openobserve.ai` etc. | `kubectl get alerts.openobserve.ai -n o2operator -o yaml > alerts-backup.yaml` antes de mudanças | `docs/administration/configuration/o2-k8s-operator/o2-operator-troubleshoot.md:315-317` |
+| Templates (Enterprise) | `o2` CLI | `o2 get template ... -o yaml` e `o2 create template -f ...` | `docs/administration/configuration/o2-cli/o2-cli.md:246-260` |
 
 ## 2. Decisões rápidas
 

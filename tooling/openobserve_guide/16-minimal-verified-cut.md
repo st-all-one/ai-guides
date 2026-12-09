@@ -57,7 +57,7 @@ Twelve questions, zero new fields. The model is sufficient for the four requeste
 | Artifact | Budget | Enforced by |
 |---|---|---|
 | Chapters | 17, each 5-8 KB, never >10 KB | `verify.py` tree + manual spot check |
-| Documentation total | ≤140 KB including `SKILL.md`, excluding corpus (measured 137.8 KB) | manual size check |
+| Documentation total | ≤140 KB including `SKILL.md`, excluding corpus (measured 139.3 KB) | manual size check |
 | Samples | 6 byte-identical slices + manifest | `verify.py` sample-identity |
 | Coverage | 4 × 20 items, ≥17 documented each | `verify.py` coverage |
 | Sources | ≥6 official URLs per chapter | `verify.py` sources |
