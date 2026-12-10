@@ -46,7 +46,7 @@ cd ai-guides && ./install.sh
 cd meu-projeto
 
 ai-guides                  # mini-CLI interativo: filtre e selecione
-ai-guides list [termo]     # lista as 63 skills
+ai-guides list [termo]     # lista as 64 skills
 ai-guides search php       # busca por nome / categoria / versão / descrição
 ai-guides install dart rust
 ai-guides update           # ressincroniza as skills já instaladas
@@ -119,7 +119,7 @@ Variáveis de ambiente da CLI:
 | Doc | Conteúdo |
 |---|---|
 | [`USAGE.md`](./USAGE.md) | Como usar o repositório como contexto (humanos e IA). |
-| [`INDEX.md`](./INDEX.md) | Índice completo das 63 skills com categoria, versão e caminho. |
+| [`INDEX.md`](./INDEX.md) | Índice completo das 64 skills com categoria, versão e caminho. |
 | [`bin/ai-guides`](./bin/ai-guides) | Código da CLI (`list`, `search`, `install`, `update`, `remove`, `sync`). |
 | [`install.sh`](./install.sh) | Instalador da CLI com `--prefix`, `--symlink`, `--ref`, `--uninstall`. |
 

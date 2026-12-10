@@ -1,0 +1,7 @@
+rust-laravel 0.3.0 (beta, pre-1.0)
+Pinned commit: 62508d22f57fbba9ad9b69531415332611615659 (branch 0.x, tag v0.3.0)
+Captured: 2026-12-10
+Rust floor: 1.99 / edition 2024
+Sources: laravel/rust-framework checkout (956 files, 780 .rs, 70 docs) + official docs/ pages
+Guide surface: 18 chapters + 59 byte-identical samples
+Coverage floor: 4 × 20 items (performance, security, forms/UI, effective use)
