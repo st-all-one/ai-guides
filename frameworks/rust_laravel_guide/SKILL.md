@@ -69,9 +69,7 @@ summary. See `10-validacao-e-formularios.md` and `11-templates-e-ui.md`.
 
 ## SAFETY RULES
 
-- Always enable the smallest Cargo feature set: `default = ["inertia", "minijinja"]`; add
-  `database-sqlite`/`database-postgres`/`database-mysql`, `redis`, `s3`, `sqs`, `ses`, `reverb`,
-  `search`, `opentelemetry` only when the feature is used (`samples/doc-Cargo.toml:85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111`).
+- Enable the smallest Cargo feature set (`default = ["inertia", "minijinja"]`; add DB/redis/s3/sqs/ses/reverb/search/opentelemetry only when used), and test `--no-default-features` (`samples/doc-Cargo.toml:85,111`, `samples/doc-packages.md:40`).
 - Keep CSRF protection on `POST`/`PUT`/`PATCH`/`DELETE` routes; `GET`, `HEAD` and `OPTIONS` are never
   checked and must not mutate state (`samples/doc-csrf.md:33,38`).
 - Send CSRF token from every form (`csrf_field()`), and read the `<meta>` token for `fetch` (it rotates
