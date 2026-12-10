@@ -35,7 +35,7 @@ incompatible; patch releases never require application changes (`samples/doc-REA
 | Async perf, blocking work, server limits, shutdown, budgets | `07-performance-e-estabilidade.md` |
 | Cache, queues, jobs, concurrency, workflows, scheduling | `08-cache-filas-e-workflows.md` |
 | Drivers, query builder, models, relationships, migrations, transactions | `09-banco-e-modelos.md` |
-| Typed input, rules, old input/errors, Inertia forms, a11y | `10-validacao-e-formularios.md` |
+| End-to-end verified form (routes, typed input, handler, React `<Form>`), rules, old input/errors, Inertia forms, a11y | `10-validacao-e-formularios.md` |
 | MiniJinja, escaping, layouts, helpers, CSP nonce, SRI | `11-templates-e-ui.md` |
 | Inertia/React/TS, Vite Plus, assets, head, UI contracts | `12-inertia-e-frontend.md` |
 | Authentication, passwords, social login, request guards | `13-api-e-autenticacao.md` |
@@ -57,6 +57,7 @@ incompatible; patch releases never require application changes (`samples/doc-REA
 | Format / lint | `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets --all-features -- -D warnings` |
 | Full tests | `cargo test --workspace --all-features` (CI also checks `--no-default-features`) |
 | Health check | `/up` route configured by the generated app |
+| Scheduler / ops | `laravel schedule:work`, `schedule:list`, `queue:failed`, `queue:retry`, `queue:clear` |
 
 ## UI/UX floor (modern-web-guidance)
 

@@ -80,7 +80,10 @@
 | `SIGTERM` | Para de aceitar jobs; aguarda in-flight; supervisor > 2× maior timeout | `samples/doc-queues.md:1258`, `samples/doc-queues.md:1265` |
 | Crash | Outro worker recupera em ~1 min; conta como tentativa | `samples/doc-queues.md:1267` |
 | Deploy | `queue:restart` via cache compartilhado; worker mantém binário antigo | `samples/doc-queues.md:1279`, `samples/doc-queues.md:1285` |
-| `queue:pause`/`continue` | Estado no cache; `--all` cobre todas as conexões | `samples/doc-queues.md:1290`, `samples/doc-queues.md:1303` |
+| `queue:pause`/`queue:continue` | Estado no cache; `--all` cobre todas as conexões e retoma filas pausadas | `samples/doc-queues.md:1290`, `samples/doc-queues.md:1293`, `samples/doc-queues.md:1300`, `samples/doc-queues.md:1303` |
+| `queue:failed`/`retry` | Jobs permanentemente falhos em `failed_jobs`; `queue:retry <id>` ou `all` reenvia com nova tentativa | `samples/doc-queues.md:1328`, `samples/doc-queues.md:1331`, `samples/doc-queues.md:1334`, `samples/doc-queues.md:1337` |
+| `queue:forget`/`queue:flush` | Remove um ID ou limpa a tabela; `--hours=48` limita a limpeza | `samples/doc-queues.md:1341`, `samples/doc-queues.md:1344`, `samples/doc-queues.md:1345` |
+| `queue:clear` | Remove jobs pendentes de uma fila específica | `samples/doc-queues.md:1348`, `samples/doc-queues.md:1351` |
 | `sizes()` | `pending`, `delayed`, `reserved`; SQS aproximado | `samples/doc-queues.md:1313`, `samples/doc-queues.md:1323` |
 | `JobProcessed` | `duration`, `outcome`; alerta para >30s | `samples/doc-queues.md:1364`, `samples/doc-queues.md:1373` |
 
@@ -102,6 +105,7 @@
 | Paralelismo | `task::try_join!` no worker; fan-out via batch + `resume` | `samples/doc-workflows.md:455`, `samples/doc-workflows.md:491` |
 | Sleep/wait | `sleep`, `sleep_until`, `wait_for`, `resume`; `claim` prende token cedo | `samples/doc-workflows.md:535`, `samples/doc-workflows.md:552`, `samples/doc-workflows.md:642` |
 | Comandos | `list`, `show`, `retry`, `cancel`, `recover`, `prune` (>24h) | `samples/doc-workflows.md:915`, `samples/doc-workflows.md:917`, `samples/doc-workflows.md:920` |
+| Cancelamento em massa | `workflow:cancel` sem IDs filtra por `--status`, `--name`, `--attribute` com `--limit` padrão 50 | `samples/doc-workflows.md:924`, `samples/doc-workflows.md:927` |
 | Manutenção | Agendar `workflow:recover` 5/5min e `workflow:prune` diário | `samples/doc-workflows.md:937`, `samples/doc-workflows.md:938` |
 
 ## Scheduling e escolha

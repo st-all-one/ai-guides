@@ -143,6 +143,10 @@ Sem `trust_proxies`, `request.ip()` é o IP do balanceador e URLs saem com `http
 | Reinício de worker | `queue:restart` | `samples/doc-queues.md:1282` |
 | Scheduler | Cron a cada minuto | `samples/doc-deployment.md:164` |
 | Sub-minute | `schedule:interrupt` | `samples/doc-deployment.md:170` |
+| Scheduler local | `laravel schedule:work` (sem cron; chama `schedule:run` a cada minuto) | `samples/doc-scheduling.md:172`, `samples/doc-scheduling.md:175` |
+| Listar tarefas | `laravel schedule:list` (cron, próxima execução em UTC; `-v`/`--json`) | `samples/doc-scheduling.md:181`, `samples/doc-scheduling.md:184` |
+| Recuperar lock de overlap | `laravel schedule:clear-cache` só após crash | `samples/doc-scheduling.md:296`, `samples/doc-scheduling.md:299` |
+| Índice de busca | `laravel search:index` antes de filtrar/ordenar no Meilisearch; `search:delete-index Post` ao renomear índice | `samples/doc-search.md:138`, `samples/doc-search.md:141`, `samples/doc-search.md:146`, `samples/doc-search.md:161`, `samples/doc-search.md:164` |
 
 Cloud faz build, migrações e rollout sem downtime a cada push, com autoscaling, scale-to-zero, previews, bancos/caches gerenciados, filas, storage de objetos, WebSockets, HTTPS, edge, logs e métricas (`samples/doc-deployment.md:176`, `samples/doc-deployment.md:187`). Não é preciso `SERVER_HOST`/`SERVER_PORT`; cada ambiente recebe `APP_KEY` (`samples/doc-deployment.md:189`).
 

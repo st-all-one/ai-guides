@@ -76,6 +76,111 @@ No `rust-laravel` (`Laravel for Rust`), o corpo é decodificado num struct, as r
 | Async | `async fn validate` consulta DB e propaga `?` | Regras baratas primeiro + `bail`; falha de DB vai ao error handler | `samples/doc-validation.md:1813,1815,1816,1818,1820,1822,1823,1824,1825,1826,1827,1828,1829,1831,1832,1833,1834,1836,1837,1838,1840,1841,1842,1844,1845,1846,1847,1848,1849,1851` |
 | Após validação | `invalid!(starts_on => "...")`; `InvalidInput::add` com caminhos dotados | Mesmo redirect/`422` das regras | `samples/doc-validation.md:688,690,692,693,694,695,697,699,700,701,702,703,704,705,706,707,708,710,711,712,713,714,715,716,718,719,720,722,724,725,726,728,730,731,732,733,734,735,736,738,740,742,743,745,747,748,750,751,753,754,755,756,757,758,759,761,762,763,765,767,768,769` |
 
+## Caminho verificado: um formulário completo
+
+Os blocos abaixo são verbatim dos samples e formam o menor caminho documentado da docs para criar posts: registrar as rotas, declarar o struct com regras, validar no handler e exibir o formulário React. Cada bloco é seguido da citação das linhas copiadas; nada aqui é código executado neste dossiê.
+
+`samples/doc-validation.md:51`
+
+```rust
+For example, say your application lets users write blog posts. In `src/routes/web.rs`, one route shows the form for a new post, and another stores the post once the user submits the form:
+```
+
+`samples/doc-validation.md:53,54,55,56,57,58,59,60,61,62`
+
+```rust
+use laravel::prelude::*;
+
+use crate::http::handlers::posts;
+
+pub fn routes(route: &mut Router) {
+    route.get("/posts/create", posts::create);
+    route.post("/posts", posts::store);
+}
+```
+
+`samples/doc-validation.md:67`
+
+```rust
+Next, in the module that holds your post handlers, describe the form's input as a struct. Mark the struct with `#[laravel::input(fills = Post)]`, which derives `Deserialize` and `Validate` for it and lets you save it to a `Post`. Then put each field's rules in a `#[validate(...)]` attribute:
+```
+
+`samples/doc-validation.md:69,70,71,72,73,74,75,76,77,78,79,80,81,82`
+
+```rust
+use laravel::prelude::*;
+
+use crate::models::Post;
+
+#[laravel::input(fills = Post)]
+#[validate(anyone)]
+pub struct StorePost {
+    #[validate(required, max_length(255), unique(Post::title))]
+    title: String,
+    #[validate(required)]
+    body: String,
+}
+```
+
+`samples/doc-validation.md:93`
+
+```rust
+Now take a `Valid<T>` argument in your `store` handler. It must be the handler's last argument, because it reads the request's body:
+```
+
+`samples/doc-validation.md:95,96,97,98,99,100,101,102,103,104,105,106`
+
+```rust
+use laravel::model::create;
+use laravel::prelude::*;
+
+use crate::models::Post;
+
+pub async fn store(Valid(form): Valid<StorePost>) -> laravel::Result<Redirect> {
+    let post = create!(Post { ..form }).await?;
+
+    Ok(redirect!(show, post.id))
+}
+```
+
+`samples/doc-inertia.md:454`
+
+```tsx
+For most forms, Inertia's `<Form>` component works like a standard HTML `<form>` while exposing `errors`, `processing`, and other state through a render prop:
+```
+
+`samples/doc-inertia.md:456,457,458,459,460,461,462,463,464,465,466,467,468,469,470,471,472,473,474,475,476,477,478,479,480,481,482`
+
+```tsx
+import { Form } from "@inertiajs/react";
+
+export default function CreatePost() {
+    return (
+        <Form action="/posts" method="post">
+            {({ errors, processing }) => (
+                <>
+                    <div>
+                        <input type="text" name="title" placeholder="Title" />
+                        {errors.title && <p>{errors.title}</p>}
+                    </div>
+
+                    <div>
+                        <textarea name="body" placeholder="Write your post..." />
+                        {errors.body && <p>{errors.body}</p>}
+                    </div>
+
+                    <button type="submit" disabled={processing}>
+                        {processing ? "Publishing..." : "Publish"}
+                    </button>
+                </>
+            )}
+        </Form>
+    );
+}
+```
+
+O exemplo ilustra o contrato, não a acessibilidade: `placeholder` não é rótulo, os erros não são ligados por `aria-describedby`, `aria-invalid` não é sincronizado e o foco não é movido após falha. A tabela de decisão abaixo e `11-templates-e-ui.md` registram essas lacunas; o `<Form>` da docs aceita `errorBag` e `useForm` cobre estado programático (`samples/doc-inertia.md:456`, `samples/doc-inertia.md:484`).
+
 ### Decisão: estado do formulário → primitivo → regra moderna
 
 | Estado | Primitivo rust-laravel | Regra moderna exigida | Origem da regra | Veredito |
@@ -111,6 +216,7 @@ No `rust-laravel` (`Laravel for Rust`), o corpo é decodificado num struct, as r
 ## Resumo de Pontos-Chave
 
 - `Valid<T>` é o limite de confiança: struct tipado, regras em ordem, autorização obrigatória e `fills` restringindo colunas.
+- Caminho mínimo documentado: rotas em `src/routes/web.rs`, `#[laravel::input(fills = Post)]`, `Valid<T>` no handler e `<Form>` em `resources/js/pages`; o bloco React da docs não é acessível sem trabalho do autor (`samples/doc-validation.md:53,61`, `samples/doc-validation.md:74,81`, `samples/doc-validation.md:101,105`, `samples/doc-inertia.md:461,481`).
 - `Sometimes<T>` distingue ausente de enviado vazio em PATCH/Inertia; `Option<T>` sozinha não resolve.
 - Resposta varia por cliente: redirect com flash em `web`/Inertia, `422` JSON em API, página `422` sem sessão.
 - `error()`, `old()`, `errors`, `form_errors` e `request.old::<T>()` cobrem exibição; senhas e uploads nunca voltam.
