@@ -1,0 +1,944 @@
+---
+position: 32
+title: Vector
+description: A collection of essential vector operations that provide foundational functionality for numerical computation, machine learning, and data analysis.
+---
+
+# Vector functions
+
+These functions perform vector operations used in numerical computation, machine learning, and data analysis. They include distance measurements, similarity coefficients, and other operations on vectors.
+
+The `vector::distance::*` and `vector::similarity::*` functions each compare two vectors in a different way:
+
+<img src="~/assets/img/diagrams/light/distance-metrics-light.webp" darkSrc="~/assets/img/diagrams/distance-metrics.webp" alt="Eight panels, one for each way of comparing two vectors. Euclidean is the straight line between two points. Cosine is the angle between two vectors from the origin. Hamming counts the positions where two bit strings differ. Manhattan follows the grid along each axis. Minkowski is Manhattan at p = 1, Euclidean at p = 2 and Chebyshev at p = infinity. Chebyshev is the largest difference along any one axis. Jaccard divides the intersection of two sets by their union. Pearson measures how closely two series follow a straight line." />
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Function</th>
+      <th scope="col">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectoradd"><code>vector::add()</code></a></td>
+      <td scope="row" data-label="Description">Performs element-wise addition of two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectorangle"><code>vector::angle()</code></a></td>
+      <td scope="row" data-label="Description">Computes the angle between two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectorcross"><code>vector::cross()</code></a></td>
+      <td scope="row" data-label="Description">Computes the cross product of two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectordivide"><code>vector::divide()</code></a></td>
+      <td scope="row" data-label="Description">Performs element-wise division between two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectordot"><code>vector::dot()</code></a></td>
+      <td scope="row" data-label="Description">Computes the dot product of two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectormagnitude"><code>vector::magnitude()</code></a></td>
+      <td scope="row" data-label="Description">Computes the magnitude (or length) of a vector</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectormultiply"><code>vector::multiply()</code></a></td>
+      <td scope="row" data-label="Description">Performs element-wise multiplication of two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectornormalize"><code>vector::normalize()</code></a></td>
+      <td scope="row" data-label="Description">Computes the normalisation of a vector</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectorproject"><code>vector::project()</code></a></td>
+      <td scope="row" data-label="Description">Computes the projection of one vector onto another</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectorscale"><code>vector::scale()</code></a></td>
+      <td scope="row" data-label="Description">Multiplies each item in a vector</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectorsum"><code>vector::sum()</code></a></td>
+      <td scope="row" data-label="Description">Sums vectors element-wise, as a scalar or as a grouped aggregate</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectorsubtract"><code>vector::subtract()</code></a></td>
+      <td scope="row" data-label="Description">Performs element-wise subtraction between two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectordistancechebyshev"><code>vector::distance::chebyshev()</code></a></td>
+      <td scope="row" data-label="Description">Computes the Chebyshev distance</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectordistancecosine"><code>vector::distance::cosine()</code></a></td>
+      <td scope="row" data-label="Description">Computes the cosine distance between two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectordistanceeuclidean"><code>vector::distance::euclidean()</code></a></td>
+      <td scope="row" data-label="Description">Computes the Euclidean distance between two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectordistancehamming"><code>vector::distance::hamming()</code></a></td>
+      <td scope="row" data-label="Description">Computes the Hamming distance between two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectordistanceknn"><code>vector::distance::knn()</code></a></td>
+      <td scope="row" data-label="Description">Returns the distance computed during the query</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectordistancemanhattan"><code>vector::distance::manhattan()</code></a></td>
+      <td scope="row" data-label="Description">Computes the Manhattan distance between two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectordistancemahalanobis"><code>vector::distance::mahalanobis()</code></a></td>
+      <td scope="row" data-label="Description">Computes the Mahalanobis distance between two vectors given a covariance matrix</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectordistanceminkowski"><code>vector::distance::minkowski()</code></a></td>
+      <td scope="row" data-label="Description">Computes the Minkowski distance between two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectorsimilaritycosine"><code>vector::similarity::cosine()</code></a></td>
+      <td scope="row" data-label="Description">Computes the Cosine similarity between two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectorsimilarityjaccard"><code>vector::similarity::jaccard()</code></a></td>
+      <td scope="row" data-label="Description">Computes the Jaccard similarity between two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectorsimilaritypearson"><code>vector::similarity::pearson()</code></a></td>
+      <td scope="row" data-label="Description">Computes the Pearson correlation coefficient between two vectors</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#vectorsimilarityspearman"><code>vector::similarity::spearman()</code></a></td>
+      <td scope="row" data-label="Description">Computes the Spearman rank correlation coefficient between two vectors</td>
+    </tr>
+  </tbody>
+</table>
+
+## `vector::add`
+
+The `vector::add` function performs element-wise addition of two vectors, where each element in the first vector is added to the corresponding element in the second vector.
+
+```syntax title="API DEFINITION"
+vector::add(array, $other: array) -> array
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[2, 4, 6]"
+
+*/
+
+vector::add([1, 2, 3], [1, 2, 3]);
+```
+
+```surql title="Output"
+[2, 4, 6]
+```
+
+<br />
+
+## `vector::angle`
+
+The `vector::angle` function computes the angle between two vectors, providing a measure of the orientation difference between them.
+
+```syntax title="API DEFINITION"
+vector::angle(array, $other: array) -> number
+```
+
+Both vectors must have the same dimension and a non-zero magnitude. A zero-magnitude input (including `[]`) returns an error.
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "0.36774908225917935f"
+
+*/
+
+vector::angle([5, 10, 15], [10, 5, 20]);
+```
+
+```surql title="Output"
+0.36774908225917935f
+```
+
+<br />
+
+## `vector::cross`
+
+The `vector::cross` function computes the cross product of two vectors, which results in a vector that is orthogonal (perpendicular) to the plane containing the original vectors.
+
+```syntax title="API DEFINITION"
+vector::cross(array, $other: array) -> array
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[-3, 6, -3]"
+
+[[test.results]]
+value = "[-3, 6, -3]"
+
+*/
+
+vector::cross([1, 2, 3], [4, 5, 6]);
+
+[-3, 6, -3]
+```
+
+<br />
+
+## `vector::divide`
+
+The `vector::divide` function performs element-wise division between two vectors, where each element in the first vector is divided by the corresponding element in the second vector.
+
+```syntax title="API DEFINITION"
+vector::divide(array, $other: array) -> array
+```
+
+The divisor vector must not contain a zero. Division by zero returns an error instead of `NaN`.
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[2, 2]"
+
+*/
+
+vector::divide([4, 6], [2, 3]);
+```
+
+```surql title="Output"
+[2, 2]
+```
+
+<br />
+
+## `vector::dot`
+
+The `vector::dot` function computes the dot product of two vectors, which is the sum of the products of the corresponding entries of the two sequences of numbers.
+
+```syntax title="API DEFINITION"
+vector::dot(array, $other: array) -> number
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "14"
+
+*/
+
+vector::dot([1, 2, 3], [1, 2, 3]);
+```
+
+```surql title="Output"
+14
+```
+
+<br />
+
+## `vector::magnitude`
+
+The `vector::magnitude` function computes the magnitude (or length) of a vector, providing a measure of the size of the vector in multi-dimensional space.
+
+```syntax title="API DEFINITION"
+vector::magnitude(array) -> number
+```
+
+An empty vector returns `0`.
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "8.54400374531753f"
+
+*/
+
+vector::magnitude([ 1, 2, 3, 3, 3, 4, 5 ]);
+```
+
+```surql title="Output"
+8.54400374531753f
+```
+
+<br />
+
+## `vector::multiply`
+
+The `vector::multiply` function performs element-wise multiplication of two vectors, where each element in the first vector is multiplied by the corresponding element in the second vector.
+
+```syntax title="API DEFINITION"
+vector::multiply(array, $other: array) -> array
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[1, 4, 9]"
+
+*/
+
+vector::multiply([1, 2, 3], [1, 2, 3]);
+```
+
+```surql title="Output"
+[1, 4, 9]
+```
+
+<br />
+
+## `vector::normalize`
+
+The `vector::normalize` function computes the normalisation of a vector, transforming it to a unit vector (a vector of length 1) that maintains the original direction.
+
+```syntax title="API DEFINITION"
+vector::normalize(array) -> array
+```
+
+The vector must have a non-zero magnitude. A zero vector (including `[]`) returns an error.
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[0.8f, 0.6f]"
+
+*/
+
+vector::normalize([ 4, 3 ]);
+```
+
+```surql title="Output"
+[0.8f, 0.6f]
+```
+
+<br />
+
+## `vector::project`
+
+The `vector::project` function computes the projection of one vector onto another, providing a measure of the shadow of one vector on the other. The result points along the second vector, scaled by the dot product of the two vectors divided by the square of the second vector's magnitude. Its length is the magnitude of the first vector multiplied by the cosine of the angle between the two vectors.
+
+
+```syntax title="API DEFINITION"
+vector::project(array, $other: array) -> array
+```
+
+The second vector must have a non-zero magnitude. Projecting onto a zero vector (including `[]`) returns an error.
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[1.6623376623376624f, 2.077922077922078f, 2.4935064935064934f]"
+
+*/
+
+vector::project([1, 2, 3], [4, 5, 6]);
+```
+
+```surql title="Output"
+[1.6623376623376624f, 2.077922077922078f, 2.4935064935064934f]
+```
+
+<br />
+
+## `vector::scale`
+
+The `vector::scale` function multiplies each item in a vector by a number.
+
+```syntax title="API DEFINITION"
+vector::scale(array, $other: number) -> array
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[15, 5, 25, -15, 35, 10]"
+
+*/
+
+vector::scale([3, 1, 5, -3, 7, 2], 5);
+```
+
+```surql title="Output"
+[15,	5, 25, -15, 35, 10]
+```
+
+<br />
+
+## `vector::sum`
+
+<Since v="v3.3.0" />
+
+The `vector::sum` function adds vectors element-wise. It is available in two forms, matching other aggregates such as [`math::sum`](/docs/reference/query-language/functions/database-functions/math#mathsum):
+
+- **Scalar** - sum a collection of vectors you already hold as `array<array<number>>`
+- **Aggregate** - fold a vector-valued expression across the rows of a `GROUP BY` (or `GROUP ALL`)
+
+```syntax title="API DEFINITION"
+vector::sum(array<array<number>>) -> array | none
+```
+
+An empty collection returns `NONE` (there is no dimension to produce a zero vector for). Two empty vectors sum to `[]`. Vectors in the collection must share the same dimension; a mismatch returns an error in the scalar form.
+
+The following example shows the scalar form, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[5, 7, 9]"
+
+[[test.results]]
+value = "[9, 12]"
+
+[[test.results]]
+value = "[2.5f, 3.5f]"
+
+[[test.results]]
+value = "[]"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[4, 6]"
+
+*/
+
+vector::sum([[1, 2, 3], [4, 5, 6]]);
+//- [5, 7, 9]
+
+vector::sum([[1, 2], [3, 4], [5, 6]]);
+//- [9, 12]
+
+vector::sum([[1.5, 2.5], [1, 1]]);
+//- [2.5f, 3.5f]
+
+vector::sum([[], []]);
+//- []
+
+vector::sum([]);
+//- NONE
+
+[[1, 2], [3, 4]].vector_sum();
+//- [4, 6]
+```
+
+### Aggregate form
+
+As an aggregate, `vector::sum` keeps one running vector per group, so state stays O(dimension) rather than materialising every embedding with `array::group` then folding.
+
+On the streaming path:
+
+- Rows whose vector is `NONE` or `NULL` are skipped (same idea as a missing field for `math::sum`)
+- A group that never sees a vector yields `NONE`
+- A group whose vectors disagree on dimension yields `NULL`, not a partial sum
+
+Together with [`vector::scale`](#vectorscale) and [`math::sum`](/docs/reference/query-language/functions/database-functions/math#mathsum), a weighted centroid is one query:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[]"
+
+[[test.results]]
+value = "[]"
+
+[[test.results]]
+value = "[]"
+
+[[test.results]]
+value = "[{ interest: [0.4f, 0.6000000000000001f, 0f], user: 'alice' }, { interest: [0f, 0f, 4f], user: 'bob' }]"
+
+[[test.results]]
+value = "[{ total: [1, 1, 0], user: 'alice' }, { total: [0, 0, 4], user: 'bob' }]"
+
+*/
+
+CREATE engagement:1 SET user = 'alice', weight = 2, embedding = [1, 0, 0] RETURN NONE;
+CREATE engagement:2 SET user = 'alice', weight = 3, embedding = [0, 1, 0] RETURN NONE;
+CREATE engagement:3 SET user = 'bob', weight = 1, embedding = [0, 0, 4] RETURN NONE;
+
+SELECT
+	user,
+	vector::scale(
+		vector::sum(vector::scale(embedding, weight)),
+		1.0 / math::sum(weight)
+	) AS interest
+FROM engagement
+GROUP BY user
+ORDER BY user;
+
+-- alice → [0.4f, 0.6000000000000001f, 0f]
+-- bob   → [0f, 0f, 4f]
+
+SELECT user, vector::sum(embedding) AS total
+FROM engagement
+GROUP BY user
+ORDER BY user;
+
+-- alice → [1, 1, 0]
+-- bob   → [0, 0, 4]
+```
+
+> [!IMPORTANT]
+> Write the reciprocal as a float (`1.0 / math::sum(weight)`). With integer weights, `1 / math::sum(weight)` is integer division and truncates to `0`, which scales the weighted total away entirely. Float weights promote the reciprocal on their own.
+
+<br />
+
+## `vector::subtract`
+
+The `vector::subtract` function performs element-wise subtraction between two vectors, where each element in the second vector is subtracted from the corresponding element in the first vector.
+
+```syntax title="API DEFINITION"
+vector::subtract(array, $other: array) -> array
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[1, 3, 5]"
+
+*/
+
+vector::subtract([4, 5, 6], [3, 2, 1]);
+```
+
+```surql title="Output"
+[1, 3, 5]
+```
+
+<br />
+
+## `vector::distance::chebyshev`
+
+The `vector::distance::chebyshev` function computes the Chebyshev distance (also known as maximum value distance) between two vectors, which is the greatest of their differences along any coordinate dimension.
+
+```syntax title="API DEFINITION"
+vector::distance::chebyshev(array, $other: array) -> number
+```
+
+Two empty vectors return `0`.
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "6f"
+
+*/
+
+vector::distance::chebyshev([2, 4, 5, 3, 8, 2], [3, 1, 5, -3, 7, 2]);
+```
+
+```surql title="Output"
+6f
+```
+
+<br />
+
+## `vector::distance::cosine`
+
+<Since v="v4.0.0" />
+
+The `vector::distance::cosine` function computes the cosine distance between two vectors, which is `1` minus their [cosine similarity](#vectorsimilaritycosine). Vectors that point in the same direction have a distance of `0`.
+
+```syntax title="API DEFINITION"
+vector::distance::cosine(array, $other: array) -> number
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "0.8474178403755869f"
+
+*/
+
+vector::distance::cosine([10, 50, 200], [400, 100, 20]);
+```
+
+```surql title="Output"
+0.8474178403755869f
+```
+
+This is the distance that an HNSW or DISKANN index defined with `DIST COSINE` uses, so `ORDER BY vector::distance::cosine(field, $vector) LIMIT k` can be answered by such an index. See [ordering by distance](/docs/learn/data-models/vector-search/similarity-search#ordering-by-distance).
+
+<br />
+
+## `vector::distance::euclidean`
+
+The `vector::distance::euclidean` function computes the Euclidean distance between two vectors, providing a measure of the straight-line distance between two points in a multi-dimensional space.
+
+```syntax title="API DEFINITION"
+vector::distance::euclidean(array, $other: array) -> number
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "432.43496620879307f"
+
+*/
+
+vector::distance::euclidean([10, 50, 200], [400, 100, 20]);
+```
+
+```surql title="Output"
+432.43496620879307f
+```
+
+<br />
+
+## `vector::distance::hamming`
+
+The `vector::distance::hamming` function computes the Hamming distance between two vectors, measuring the minimum number of substitutions required to change one vector into the other, useful for comparing strings or codes.
+
+```syntax title="API DEFINITION"
+vector::distance::hamming(array, $other: array) -> number
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "1"
+
+*/
+
+vector::distance::hamming([1, 2, 2], [1, 2, 3]);
+```
+
+```surql title="Output"
+1
+```
+
+<br />
+
+## `vector::distance::knn`
+
+The `vector::distance::knn` function returns the distance computed during the query by the Knn operator (avoiding recomputation).
+
+```syntax title="API DEFINITION"
+vector::distance::knn() -> number
+```
+
+The following example shows this function, and its output, when used in a [`SELECT`](/docs/reference/query-language/statements/select) statement:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: pts:1, point: [1, 2, 3, 4] }]"
+
+[[test.results]]
+value = "[{ id: pts:2, point: [4, 5, 6, 7] }]"
+
+[[test.results]]
+value = "[{ id: pts:3, point: [8, 9, 10, 11] }]"
+
+[[test.results]]
+value = "[{ dist: 2f, id: pts:1 }, { dist: 4f, id: pts:2 }]"
+
+*/
+CREATE pts:1 SET point = [1,2,3,4];
+CREATE pts:2 SET point = [4,5,6,7];
+CREATE pts:3 SET point = [8,9,10,11];
+SELECT id, vector::distance::knn() AS dist FROM pts
+  WHERE point <|2,EUCLIDEAN|> [2,3,4,5];
+```
+
+```surql title="Output"
+[
+	{
+		dist: 2f,
+		id: pts:1
+	},
+	{
+		dist: 4f,
+		id: pts:2
+	}
+]
+```
+
+<br />
+
+## `vector::distance::manhattan`
+
+The `vector::distance::manhattan`  function computes the Manhattan distance (also known as the L1 norm or Taxicab geometry) between two vectors, which is the sum of the absolute differences of their corresponding elements.
+
+```syntax title="API DEFINITION"
+vector::distance::manhattan(array, $other: array) -> number
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "13"
+
+*/
+
+vector::distance::manhattan([10, 20, 15, 10, 5], [12, 24, 18, 8, 7]);
+```
+
+```surql title="Output"
+13
+```
+
+<br />
+
+## `vector::distance::mahalanobis`
+
+<Since v="v3.3.0" />
+
+The `vector::distance::mahalanobis` function computes the [Mahalanobis distance](https://en.wikipedia.org/wiki/Mahalanobis_distance) between two vectors given a covariance matrix. Unlike Euclidean distance, it scales differences by the inverse of the covariance, so correlated dimensions are not double counted.
+
+```syntax title="API DEFINITION"
+vector::distance::mahalanobis(array, $other: array, $covariance: array<array<number>>) -> number
+```
+
+The two vectors must share the same non-zero dimension. The covariance argument must be a square matrix of that dimension and must be symmetric positive-definite (validated via Cholesky decomposition). When the covariance is the identity matrix, the result matches [`vector::distance::euclidean`](#vectordistanceeuclidean).
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "2.8284271247461903f"
+
+[[test.results]]
+value = "1.632993161855452f"
+
+[[test.results]]
+value = "0f"
+
+*/
+
+-- An identity covariance matrix gives the same result as euclidean
+vector::distance::mahalanobis([1, 2], [3, 4], [[1, 0], [0, 1]]);
+//- 2.8284271247461903f
+
+vector::distance::mahalanobis([1, 2], [3, 4], [[2, 1], [1, 2]]);
+//- 1.632993161855452f
+
+vector::distance::mahalanobis([1, 2], [1, 2], [[2, 1], [1, 2]]);
+//- 0f
+```
+
+A non-square matrix, a matrix that is not symmetric positive-definite, empty vectors, or a dimension mismatch returns an error.
+
+<br />
+
+## `vector::distance::minkowski`
+
+The `vector::distance::minkowski` function computes the Minkowski distance between two vectors, a generalization of other distance metrics such as Euclidean and Manhattan when parameterised with different values of p.
+
+
+```syntax title="API DEFINITION"
+vector::distance::minkowski(array, $other: array, $p_value: number) -> number
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "4.862944131094279f"
+
+*/
+
+vector::distance::minkowski([10, 20, 15, 10, 5], [12, 24, 18, 8, 7], 3);
+```
+
+```surql title="Output"
+4.862944131094279f
+```
+
+<br />
+
+## `vector::similarity::cosine`
+
+The `vector::similarity::cosine` function computes the Cosine similarity between two vectors, indicating the cosine of the angle between them, which is a measure of how closely two vectors are oriented to each other.
+
+
+```syntax title="API DEFINITION"
+vector::similarity::cosine(array, $other: array) -> number
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "0.15258215962441316f"
+
+*/
+
+vector::similarity::cosine([10, 50, 200], [400, 100, 20]);
+```
+
+```surql title="Output"
+0.15258215962441316f
+```
+
+<br />
+
+## `vector::similarity::jaccard`
+
+The `vector::similarity::jaccard` function computes the weighted Jaccard similarity between two vectors: the sum of the smaller of each pair of corresponding elements, divided by the sum of the larger of each pair. On vectors that hold only `0` and `1`, this is the same as the binary Jaccard similarity, the size of the intersection divided by the size of the union.
+
+```syntax title="API DEFINITION"
+vector::similarity::jaccard(array, $other: array) -> number
+```
+
+From SurrealDB 4.0, the two vectors must have the same dimension, and the function treats each position as a separate element. Before 4.0, each vector was treated as a set of its distinct values, so `vector::similarity::jaccard([1,1,0,0], [1,0,1,0])` returned `1f` where it now returns `0.3333333333333333f`. Two empty vectors return `1`.
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "0.3333333333333333f"
+
+[[test.results]]
+value = "0.75f"
+
+*/
+
+-- Vectors of 0 and 1: one position in common out of three that are set in either
+vector::similarity::jaccard([1,1,0,0], [1,0,1,0]);
+//- 0.3333333333333333f
+
+-- Weighted: (1 + 2 + 3) / (2 + 2 + 4)
+vector::similarity::jaccard([1,2,3], [2,2,4]);
+//- 0.75f
+```
+
+<br />
+
+## `vector::similarity::pearson`
+
+The `vector::similarity::pearson` function computes the Pearson correlation coefficient between two vectors, reflecting the degree of linear relationship between them.
+
+
+```syntax title="API DEFINITION"
+vector::similarity::pearson(array, array) -> number
+```
+
+Both vectors must have the same dimension of at least 2, and neither may have zero variance.
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "0.9819805060619659f"
+
+*/
+
+vector::similarity::pearson([1,2,3], [1,5,7]);
+```
+
+```surql title="Output"
+0.9819805060619659f
+```
+
+<br />
+
+## `vector::similarity::spearman`
+
+<Since v="v3.3.0" />
+
+The `vector::similarity::spearman` function computes the [Spearman rank correlation](https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient) between two vectors: each vector is converted to average ranks (ties share a rank), then Pearson correlation is applied to those ranks.
+
+```syntax title="API DEFINITION"
+vector::similarity::spearman(array, $other: array) -> number
+```
+
+Both vectors must have the same dimension of at least 2, and neither may have zero variance after ranking (a constant vector returns an error).
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "1f"
+
+[[test.results]]
+value = "-1f"
+
+[[test.results]]
+value = "0.9486832980505138f"
+
+*/
+
+vector::similarity::spearman([1, 2, 3], [1, 10, 100]);
+//- 1f
+
+vector::similarity::spearman([1, 2, 3], [3, 2, 1]);
+//- -1f
+
+-- Ties use average ranks
+vector::similarity::spearman([1, 2, 2, 3], [1, 2, 3, 4]);
+//- 0.9486832980505138f
+```
+
+<br />
+
+<br /><br />

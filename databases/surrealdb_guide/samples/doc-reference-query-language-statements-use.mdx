@@ -1,0 +1,156 @@
+---
+position: 30
+title: USE
+description: "The USE statement specifies a namespace and / or a database to use for the subsequent SurrealQL statements when switching between namespaces and databases."
+---
+
+# `USE` statement
+
+The `USE` statement specifies a namespace and / or a database to use for the subsequent SurrealQL statements when switching between namespaces and databases. If you have a single namespace and database, you can define them in the [sql command](/docs/reference/cli/db/commands/sql#example-usage).
+
+Ensure that your database and namespace exist and you have [started your database](/docs/reference/cli/db/commands/start) before using the Sql command option.
+
+## Statement syntax
+
+<Tabs syncKey="use-statement">
+  <TabItem label="SurrealQL Syntax">
+
+```syntax title="SurrealQL Syntax"
+USE [ NS @ns ] [ DB @db ];
+```
+
+  </TabItem>
+  <TabItem label="Railroad Diagram">
+
+
+<RailroadDiagram ast='{"type":"Diagram","padding":[10,20,10,20],"children":[{"type":"Sequence","children":[{"type":"Terminal","text":"USE"},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"NS"},{"type":"NonTerminal","text":"@ns"}]}},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"DB"},{"type":"NonTerminal","text":"@db"}]}},{"type":"Terminal","text":";"}]}]}' />
+
+  </TabItem>
+</Tabs>
+
+## Example usage
+
+The following query shows example usage of this statement if you have multiple namespaces and databases.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "{ database: 'test', namespace: 'test' }"
+
+[env]
+clean = true
+
+*/
+
+USE NS test; -- Switch to the 'main' Namespace
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "{ database: 'test', namespace: 'test' }"
+
+[env]
+clean = true
+
+*/
+
+USE DB test; -- Switch to the 'main' Database
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "{ database: 'test', namespace: 'test' }"
+
+[env]
+clean = true
+
+*/
+
+USE NS test DB test; -- Switch to the 'test' namespace and the 'test' database
+```
+
+You can also use the [INFO Statement](/docs/reference/query-language/statements/info) to check the current namespace and database.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+INFO FOR NS; -- Check the current Namespace
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+INFO FOR DB; -- Check the current Database
+```
+
+To see which namespaces and databases exist before choosing one, run `INFO FOR ROOT` to list the namespaces, then `INFO FOR NS` to list the databases in the namespace in use.
+
+## `USE` statement behaviour when resource does not exist
+
+<Since v="v3.0.0" />
+
+A `USE` statement creates the namespace or database that it names if it does not exist yet, as long as the user has permission to define it, with the exception below for `USE NS` alone. A misspelled name therefore creates a new, empty namespace or database, and the statement succeeds.
+
+```surql
+/**[test]
+
+[env]
+clean = true
+
+[[test.results]]
+value = "{ database: 'typo', namespace: 'typo' }"
+
+[[test.results]]
+match = "$result = 'DEFINE NAMESPACE typo' OR $error = 'DEFINE NAMESPACE typo'"
+
+*/
+USE NS typo DB typo;
+//- { database: 'typo', namespace: 'typo' }
+
+(INFO FOR ROOT).namespaces.typo;
+//- 'DEFINE NAMESPACE typo'
+```
+
+From SurrealDB 4.1, `USE NS name` without a `DB` clause sets the namespace of the session and nothing else: it does not define `name` when the namespace does not exist, so `INFO FOR ROOT` does not list it, and a statement that looks the namespace up, such as `INFO FOR USER ... ON NAMESPACE`, reports it as not found until a `DEFINE NAMESPACE` statement defines it. `INFO FOR NS` on a namespace that does not exist returns empty definitions instead of an error. The RPC `use` method, and with it the `use` call of every SDK, still defines a missing namespace when the user may define it, as does `USE NS name DB db`.
+
+A user who cannot define the namespace or database, such as a user with the `VIEWER` role, also gets a successful result from `USE`, but nothing is created. The [`STRICT`](/docs/reference/query-language/statements/define/database#defining-a-strict-database) clause of `DEFINE DATABASE` applies to the tables inside a database, and does not change what `USE` does.
+
+The namespace and database named in the `surreal-ns` and `surreal-db` headers of an [HTTP request](/docs/reference/protocols/http-protocol) are not created in this way. A query that uses a namespace or database that does not exist fails with an error such as `The namespace 'mian' does not exist`.
+
+A `DEFINE` statement, such as `DEFINE TABLE` or `DEFINE FUNCTION`, also creates a namespace or database that does not exist, including one named in the HTTP headers, and the same rule applies: it does so only when the user has permission to define it. A namespace user with the `VIEWER` role who runs `DEFINE FUNCTION` in a database that does not exist gets the error `IAM error: Not enough permissions to perform this action`, and no database is created. A namespace user with the `EDITOR` role creates the database and the function.
+
+## Value returned by `USE` statement
+
+<Since v="v3.0.0" />
+
+Before SurrealDB 3.0.0, the output of a `USE` statement was `NONE`. Since then, each `USE` statement returns an object containing the current namespace and database.
+
+```surql
+/**[test]
+
+[env]
+clean = true
+
+[[test.results]]
+value = "{ database: 'main', namespace: 'main' }"
+
+*/
+USE NS main;
+```
+
+```surql title="Output"
+{ database: 'main', namespace: 'main' }
+```

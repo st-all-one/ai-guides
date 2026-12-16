@@ -1,0 +1,710 @@
+---
+position: 23
+title: Search
+description: These functions are used in conjunction with the 'matches' operator to either collect the relevance score or highlight the searched keywords within the content.
+---
+
+
+# Search functions
+
+These functions are used in conjunction with the [`@@` operator (the 'matches' operator)](/docs/reference/query-language/language-primitives/operators#matches) to either collect the relevance score or highlight the searched keywords within the content.
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Function</th>
+      <th scope="col">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#searchanalyze"><code>search::analyze()</code></a></td>
+      <td scope="row" data-label="Description">Returns the output of a defined search analyzer</td>
+    </tr>
+      <td scope="row" data-label="Function"><a href="#searchhighlight"><code>search::highlight()</code></a></td>
+      <td scope="row" data-label="Description">Highlights the matching keywords</td>
+    <tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#searchlinear"><code>search::linear()</code></a></td>
+      <td scope="row" data-label="Description"><Since v="v3.0.0" /> Performs weighted linear search</td>
+    </tr>
+      <td scope="row" data-label="Function"><a href="#searchoffsets"><code>search::offsets()</code></a></td>
+      <td scope="row" data-label="Description">Returns the position of the matching keywords</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#searchrrf"><code>search::rrf()</code></a></td>
+      <td scope="row" data-label="Description"><Since v="v3.0.0" /> Performs RRF (reciprocal rank fusion) search</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#searchscore"><code>search::score()</code></a></td>
+      <td scope="row" data-label="Description">Returns the relevance score</td>
+    </tr>
+  </tbody>
+</table>
+
+<br/>
+
+> [!NOTE]
+> Before SurrealDB version 3.0.0, the `FULLTEXT ANALYZER` clause used the syntax `SEARCH ANALYZER`.
+
+The examples below assume the following queries:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+CREATE book:1 SET title = ["Rust Web Programming"];
+DEFINE ANALYZER book_analyzer
+	TOKENIZERS blank, class, camel, punct
+	FILTERS snowball(english);
+DEFINE INDEX book_title ON book FIELDS title FULLTEXT ANALYZER book_analyzer BM25 HIGHLIGHTS;
+```
+
+## `search::analyze`
+
+The `search_analyze` function returns the output of a defined search analyzer on an input string.
+
+```syntax title="API DEFINITION"
+search::analyze($analyzer: string, $input: string) -> array<string>
+```
+
+First define the analyzer using the [`DEFINE ANALYZER`](/docs/reference/query-language/statements/define/analyzer) statement
+
+```surql title="Define book analyzer"
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+DEFINE ANALYZER book_analyzer
+	TOKENIZERS blank, class, camel, punct
+	FILTERS snowball(english);
+```
+
+Next you can pass the analyzer to the `search::analyze` function. The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	'a',
+	'hand',
+	'-',
+	'on',
+	'guid',
+	'to',
+	'develop',
+	',',
+	'packag',
+	',',
+	'and',
+	'deploy',
+	'fulli',
+	'function',
+	'rust',
+	'web',
+	'applic'
+]'''
+
+*/
+-- Setup from the example above
+DEFINE ANALYZER book_analyzer
+	TOKENIZERS blank, class, camel, punct
+	FILTERS snowball(english);
+
+search::analyze("book_analyzer", "A hands-on guide to developing, packaging, and deploying fully functional Rust web applications");
+```
+
+```surql title="Output"
+[
+	'a',
+	'hand',
+	'-',
+	'on',
+	'guid',
+	'to',
+	'develop',
+	',',
+	'packag',
+	',',
+	'and',
+	'deploy',
+	'fulli',
+	'function',
+	'rust',
+	'web',
+	'applic'
+]
+```
+
+## `search::highlight`
+
+The `search::highlight` function highlights the matching keywords for the predicate reference number.
+
+```syntax title="API DEFINITION"
+search::highlight($prepend: string,
+  $append: string,
+  $predicate: number,
+  $highlight_all: option<bool>) -> string | string[]
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		id: book:1,
+		title: '<b>Rust</b> <b>Web</b> Programming'
+	}
+]'''
+
+*/
+-- Setup from the example above
+CREATE book:1 SET title = ["Rust Web Programming"];
+DEFINE ANALYZER book_analyzer
+	TOKENIZERS blank, class, camel, punct
+	FILTERS snowball(english);
+DEFINE INDEX book_title ON book FIELDS title FULLTEXT ANALYZER book_analyzer BM25 HIGHLIGHTS;
+
+SELECT id, search::highlight('<b>', '</b>', 1) AS title
+	FROM book WHERE title @1@ 'rust web';
+```
+
+```surql title="Output"
+[
+	{
+		id: book:1,
+		title: '<b>Rust</b> <b>Web</b> Programming'
+	}
+]
+```
+
+The optional Boolean parameter can be set to `true` to explicitly request that the whole found term be highlighted, or set to `false` to highlight only the sequence of characters we are looking for. This must be used with an `edgengram` or `ngram` filter. The default value is true.
+
+From SurrealDB 4.0, when several conditions in the `WHERE` clause use the same reference number, such as `body @1@ 'dog' OR body @1@ 'cat'`, `search::highlight` and `search::offsets` cover the terms of all of them, including in a record that matches only one. `search::score` still uses only the last of these conditions.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{ h: 'lazy <dog> and <cat>', id: d:1 },
+	{ h: '<dog> only', id: d:2 },
+	{ h: 'a <cat> here', id: d:3 }
+]'''
+
+*/
+-- Setup
+DEFINE ANALYZER simple TOKENIZERS blank FILTERS lowercase;
+DEFINE INDEX d_body ON d FIELDS body FULLTEXT ANALYZER simple BM25 HIGHLIGHTS;
+INSERT INTO d [
+	{ id: d:1, body: 'lazy dog and cat' },
+	{ id: d:2, body: 'dog only' },
+	{ id: d:3, body: 'a cat here' }
+] RETURN NONE;
+
+SELECT id, search::highlight('<', '>', 1) AS h FROM d
+	WHERE body @1@ 'dog' OR body @1@ 'cat' ORDER BY id;
+```
+
+```surql title="Output"
+[
+	{ h: 'lazy <dog> and <cat>', id: d:1 },
+	{ h: '<dog> only', id: d:2 },
+	{ h: 'a <cat> here', id: d:3 }
+]
+```
+
+From SurrealDB 4.0, a query word on an index whose analyzer uses an `ngram(min, max)` filter is also split into n-grams. A word longer than `max` matches the records that hold all of its windows of length `max`, a word within `min` and `max` matches as it is, and a word shorter than `min` matches nothing. An `edgengram` filter is not applied to query words.
+
+<br />
+
+## `search::linear`
+
+```syntax title="API DEFINITION"
+search::linear($lists: array,
+  $weights: array,
+  $limit: int,
+  $norm: 'minmax' | 'zscore') -> array<object>
+```
+
+Notes on the arguments and output of this function:
+
+- **Input**:
+  - `lists` - array of result arrays. Each inner array must be pre‑sorted most‑relevant‑first (BM25 score descending, distance ascending already inverted, etc.).
+  - `weights` - An array of numeric weights corresponding to each result(must have same length as results)
+  - `limit` - Maximum number of documents to return (must be ≥ 1)
+  - `norm` - Normalisation method: "minmax" for MinMax normalisation or "zscore" for Z-score normalisation
+- **Processing:**
+  - Computes the union of all candidate ids.
+  - The function automatically extracts scores from documents using the following priority:
+    1. `distance` field - converted using `1.0 / (1.0 + distance)` (lower distance = higher score)
+    2. `ft_score` field - used directly (full-text search scores)
+    3. `score` field - used directly (generic scores)
+    4. Rank-based fallback - `1.0 / (1.0 + rank)` if no score field is found
+  - Normalisation Methods:
+    - **MinMax**: Scales scores to [0,1] range using `(score - min) / (max - min)`
+    - **Z-score**: Standardizes scores using `(score - mean) / std_dev`
+  - From SurrealDB 4.1, a score of zero or below, such as a cosine similarity or a log-probability, counts in the normalisation and in the weighted sum like any other score.
+  - When merging field data from the per‑list rows, keeps the first non‑null value encountered in the order the lists were supplied, or the last one if there are several fields with the same key.
+  - Sorts by `linear_score` descending and truncates to limit.
+  - From SurrealDB 4.1, if the query is cancelled or reaches its timeout while the function runs, the function fails with an error instead of returning a partial ranking.
+- **Output:**
+  - Array of merged result objects, each containing original fields and an added `linear_score`.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ embedding: [0.1f, 0.2f, 0.3f], id: test:1, text: 'Graph databases are great.' }]"
+
+[[test.results]]
+value = "[{ embedding: [0.05f, 0.1f, 0f], id: test:2, text: 'Relational databases store tables.' }]"
+
+[[test.results]]
+value = "[{ embedding: [0.2f, 0.1f, 0.25f], id: test:3, text: 'This document mentions graphs and networks.' }]"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[{ id: test:1, linear_score: 2f, score: 1.0304217338562012f }, { id: test:3, linear_score: 0f }]"
+
+[[test.results]]
+value = "[{ id: test:1, linear_score: 2f, score: 1.0304217338562012f }, { id: test:3, linear_score: -2f }]"
+
+*/
+
+-- Sample data --
+CREATE test:1 SET text = "Graph databases are great.", embedding = [0.10, 0.20, 0.30];
+CREATE test:2 SET text = "Relational databases store tables.", embedding = [0.05, 0.10, 0.00];
+CREATE test:3 SET text = "This document mentions graphs and networks.", embedding = [0.20, 0.10, 0.25];
+
+-- Analyzer used by the full‑text index
+DEFINE ANALYZER simple TOKENIZERS class, punct FILTERS lowercase, ascii;
+
+-- Full‑text index
+DEFINE INDEX idx_text ON TABLE test FIELDS text FULLTEXT ANALYZER simple BM25;
+
+-- Vector index (HNSW) on a 3‑dimensional embedding, using cosine distance
+DEFINE INDEX idx_embedding ON TABLE test FIELDS embedding HNSW DIMENSION 3 DIST COSINE;
+
+-- Query vector (whatever your embedding model produced for "graph databases")
+LET $qvec = [0.12, 0.18, 0.27];
+
+-- Vector search: top 2 nearest neighbours
+LET $vs = SELECT id FROM test  WHERE embedding <|2,100|> $qvec;
+
+-- Full‑text search: top 2 lexical matches
+LET $ft = SELECT id, search::score(1) as score FROM test
+          WHERE text @1@ 'graph' ORDER BY score DESC LIMIT 2;
+
+-- Fuse with Linear / minmax
+search::linear([$vs, $ft], [2, 1], 2, 'minmax');
+
+-- Fuse with Linear / zscore
+search::linear([$vs, $ft], [2, 1], 2, 'zscore');
+```
+
+Output of the final search::linear() queries:
+
+```surql title="Output"
+-------- Query 1 --------
+
+[
+	{
+		id: test:1,
+		linear_score: 2f,
+		score: 1.0304217338562012f
+	},
+	{
+		id: test:3,
+		linear_score: 0f
+	}
+]
+
+-------- Query 2 --------
+
+[
+	{
+		id: test:1,
+		linear_score: 2f,
+		score: 1.0304217338562012f
+	},
+	{
+		id: test:3,
+		linear_score: -2f
+	}
+]
+```
+
+## `search::offsets`
+
+The `search::offsets` function returns the position of the matching keywords for the predicate reference number.
+
+```syntax title="API DEFINITION"
+search::offsets($predicate: number, $highlight_all: option<bool>) -> object
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		id: book:1,
+		title: [ 'Rust Web Programming' ],
+		title_offsets: {
+			0: [
+				{ e: 4, s: 0 },
+				{ e: 8, s: 5 }
+			]
+		}
+	}
+]'''
+
+*/
+-- Setup from the example above
+CREATE book:1 SET title = ["Rust Web Programming"];
+DEFINE ANALYZER book_analyzer
+	TOKENIZERS blank, class, camel, punct
+	FILTERS snowball(english);
+DEFINE INDEX book_title ON book FIELDS title FULLTEXT ANALYZER book_analyzer BM25 HIGHLIGHTS;
+
+SELECT id, title, search::offsets(1) AS title_offsets
+	FROM book WHERE title @1@ 'rust web';
+```
+
+```surql title="Output"
+[
+	{
+		id: book:1,
+		title: [ 'Rust Web Programming' ],
+		title_offsets: {
+			0: [
+				{ e: 4, s: 0 },
+				{ e: 8, s: 5 }
+			]
+		}
+	}
+]
+```
+
+The output returns the start `s` and end `e` positions of each matched term found within the original field.
+
+The full-text index is capable of indexing both single strings and arrays of strings. In this example, the key `0` indicates that we're highlighting the first string within the `title` field, which contains an array of strings.
+
+The optional boolean parameter can be set to `true` to explicitly request that the whole found term be highlighted, or set to `false` to highlight only the sequence of characters we are looking for. This must be used with an `edgengram` or `ngram` filter.
+
+The default value is true.
+
+<br />
+
+## `search::rrf`
+
+```syntax title="API DEFINITION"
+search::rrf($lists: array, $limit: int, $k: option<int>) -> array<object>
+```
+
+Notes on the arguments and output of this function:
+
+- **Input**:
+  - lists: array of result arrays. Each inner array must be pre‑sorted most‑relevant‑first (BM25 score descending, distance ascending already inverted, etc.).
+  - limit: maximum number of fused results to return.
+  - k (optional): RRF constant; defaults to 60.
+
+See [this paper](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf) for why 60 tends to be the default `k` value:
+
+> Our intuition in choosing this formula derived from fact that while highly-ranked documents are more important, the importance of lower-ranked documents does not vanish as it would were, say, an exponential function used. The constant `k` mitigates the impact of high rankings by outlier systems.
+
+- **Processing:**
+  - Computes the union of all candidate ids.
+  - For each candidate, derives its rank in each list and computes `rff_score = Σ 1/(k + rank)`.
+  - When merging field data from the per‑list rows, keeps the first non‑null value encountered in the order the lists were supplied, or the last one if there are several fields with the same key.
+  - Sorts by `rff_score` descending and truncates to limit.
+  - From SurrealDB 4.1, if the query is cancelled or reaches its timeout while the function runs, the function fails with an error instead of returning a partial ranking.
+- **Output:**
+  - Array of merged result objects, each containing original fields and an added `rrf_score`.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ embedding: [0.1f, 0.2f, 0.3f], id: test:1, text: 'Graph databases are great.' }]"
+
+[[test.results]]
+value = "[{ embedding: [0.05f, 0.1f, 0f], id: test:2, text: 'Relational databases store tables.' }]"
+
+[[test.results]]
+value = "[{ embedding: [0.2f, 0.1f, 0.25f], id: test:3, text: 'This document mentions graphs.' }]"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[{ id: test:1, rrf_score: 0.03278688524590164f, score: 0.9808292388916016f }, { id: test:3, rrf_score: 0.016129032258064516f }]"
+
+*/
+
+-- Sample data --
+CREATE test:1 SET text = "Graph databases are great.", embedding = [0.10, 0.20, 0.30];
+CREATE test:2 SET text = "Relational databases store tables.", embedding = [0.05, 0.10, 0.00];
+CREATE test:3 SET text = "This document mentions graphs.", embedding = [0.20, 0.10, 0.25];
+
+-- Analyzer used by the full‑text index
+DEFINE ANALYZER simple TOKENIZERS class, punct FILTERS lowercase, ascii;
+
+-- Full‑text index
+DEFINE INDEX idx_text ON TABLE test FIELDS text FULLTEXT ANALYZER simple BM25;
+
+-- Vector index (HNSW) on a 3‑dimensional embedding, using cosine distance
+DEFINE INDEX idx_embedding ON TABLE test FIELDS embedding HNSW DIMENSION 3 DIST COSINE;
+
+-- Query vector (whatever your embedding model produced for "graph databases")
+LET $qvec = [0.12, 0.18, 0.27];
+
+-- Vector search: top 2 nearest neighbours
+LET $vs = SELECT id FROM test  WHERE embedding <|2,100|> $qvec;
+
+-- Full‑text search: top 2 lexical matches
+LET $ft = SELECT id, search::score(1) as score FROM test
+          WHERE text @1@ 'graph' ORDER BY score DESC LIMIT 2;
+
+-- Fuse with Reciprocal Rank Fusion (k defaults to 60 if omitted)
+search::rrf([$vs, $ft], 2, 60);
+```
+
+Output of the final search::rrf() query:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+[
+	{
+		id: test:1,
+		rrf_score: 0.03278688524590164f,
+		score: 0.9808292388916016f
+	},
+	{
+		id: test:3,
+		rrf_score: 0.016129032258064516f
+	}
+];
+```
+
+## `search::score`
+
+The `search::score` function returns the relevance score corresponding to the given 'matches' predicate reference numbers.
+
+```syntax title="API DEFINITION"
+search::score(number) -> number
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		id: book:1,
+		score: 0.5753641724586487f,
+		title: [ 'Rust Web Programming' ],
+	}
+]'''
+
+*/
+-- Setup from the example above
+CREATE book:1 SET title = ["Rust Web Programming"];
+DEFINE ANALYZER book_analyzer
+	TOKENIZERS blank, class, camel, punct
+	FILTERS snowball(english);
+DEFINE INDEX book_title ON book FIELDS title FULLTEXT ANALYZER book_analyzer BM25 HIGHLIGHTS;
+
+SELECT id, title, search::score(1) AS score FROM book
+	WHERE title @1@ 'rust web'
+	ORDER BY score DESC;
+```
+
+```surql title="Output"
+[
+	{
+		id: book:1,
+		score: 0.5753641724586487f,
+		title: [ 'Rust Web Programming' ],
+	}
+]
+```
+
+The function also works in the `RETURN` clause of an `UPDATE` whose `WHERE` clause matches with the same reference number, as do `search::highlight`, `search::offsets` and the `@1@` operator itself. There they judge each record as the statement left it, so a record whose text the statement changed no longer matches and scores `0`:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		body: 'Publish the release notes',
+		id: note:1,
+		score: 0f,
+		still_matches: false
+	},
+	{
+		body: 'Review the draft',
+		id: note:2,
+		score: 1.0226656198501587f,
+		still_matches: true
+	}
+]'''
+
+*/
+DEFINE ANALYZER simple TOKENIZERS blank FILTERS lowercase;
+DEFINE INDEX note_body ON note FIELDS body FULLTEXT ANALYZER simple BM25;
+INSERT INTO note [
+	{ id: note:1, body: 'Draft the release notes' },
+	{ id: note:2, body: 'Review the draft' },
+	{ id: note:3, body: 'Book the venue' }
+] RETURN NONE;
+
+UPDATE note SET body = body.replace('Draft', 'Publish')
+	WHERE body @1@ 'draft'
+	RETURN id, body,
+		body @1@ 'draft' AS still_matches,
+		search::score(1) AS score;
+```
+
+```surql title="Output"
+[
+	{
+		body: 'Publish the release notes',
+		id: note:1,
+		score: 0f,
+		still_matches: false
+	},
+	{
+		body: 'Review the draft',
+		id: note:2,
+		score: 1.0226656198501587f,
+		still_matches: true
+	}
+]
+```
+
+> [!NOTE]
+> Before SurrealDB 4.0, this function returns `0` for a term that appears in half or more of the indexed documents, because BM25 clamps the inverse document frequency of such a term to zero. Small datasets meet that condition easily, so every score can come back as `0` while matching itself still works. From SurrealDB 4.0, every match scores above zero. See [how common terms are weighted](/docs/learn/data-models/full-text-search/scoring-and-ranking#how-common-terms-are-weighted).
+
+<img src="~/assets/img/diagrams/light/bm25-idf-light.webp" darkSrc="~/assets/img/diagrams/bm25-idf.webp" alt="A chart of term weight against the share of documents holding the term. The SurrealDB 4.0 curve falls smoothly and stays above zero until every document holds the term. The curve from before 4.0 falls faster and is clamped to zero from half the documents onwards. A term held by 2 of 3 documents weighs 0.47 from 4.0 and 0 before it. A term held by 2 of 7 documents weighs 1.16 from 4.0 and 0.79 before it." />
+
+## See also
+
+- [Representations and codecs](/docs/learn/querying/concepts-and-guides/representations-and-codecs) - `search::analyze` as an offline preview of analyzer tokenization
+- [`DEFINE ANALYZER`](/docs/reference/query-language/statements/define/analyzer)
+
+<br />
+
+<br /><br />

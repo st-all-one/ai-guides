@@ -1,0 +1,2812 @@
+---
+position: 30
+title: Type
+description: These functions can be used for generating and coercing data to specific data types.
+---
+
+
+# Type functions
+
+> [!NOTE]
+> Since version 3.0.0-beta, the `::is::` functions (e.g. `type::is::record()`) now use underscores (e.g. `type::is_record()`) to better match the intent of the function and method syntax.
+
+These functions can be used for generating and coercing data to specific data types. These functions are useful when accepting input values in client libraries, and ensuring that they are the desired type within SQL statements.
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Function</th>
+      <th scope="col">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typearray"><code>type::array()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into an array</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typebool"><code>type::bool()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a boolean</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typebytes"><code>type::bytes()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into bytes</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typedate"><code>type::date()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a date</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typedatetime"><code>type::datetime()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a datetime</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typedecimal"><code>type::decimal()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a decimal</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeduration"><code>type::duration()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a duration</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typef16"><code>type::f16()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a 16-bit floating point number</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typef32"><code>type::f32()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a 32-bit floating point number</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typefield"><code>type::field()</code></a></td>
+      <td scope="row" data-label="Description">Projects a single field within a SELECT statement</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typefields"><code>type::fields()</code></a></td>
+      <td scope="row" data-label="Description">Projects a multiple fields within a SELECT statement</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typefile"><code>type::file()</code></a></td>
+      <td scope="row" data-label="Description">Converts two strings into a file pointer</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typefloat"><code>type::float()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a floating point number</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typegeometry"><code>type::geometry()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a geometry</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typei8"><code>type::i8()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into an 8-bit signed integer</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typei16"><code>type::i16()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a 16-bit signed integer</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typei32"><code>type::i32()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a 32-bit signed integer</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeint"><code>type::int()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into an integer</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeinterval"><code>type::interval()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into an interval</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typenumber"><code>type::number()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a number</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeof"><code>type::of()</code></a></td>
+      <td scope="row" data-label="Description">Returns the type of a value</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typepoint"><code>type::point()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a geometry point</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typerecord"><code>type::record()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a record pointer</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typestring"><code>type::string()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a string</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typetable"><code>type::table()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a table</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typetime"><code>type::time()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a time of day</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typetimestamp"><code>type::timestamp()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a timestamp</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typerange"><code>type::range()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a range</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeset"><code>type::set()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a set</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeu8"><code>type::u8()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into an 8-bit unsigned integer</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeu16"><code>type::u16()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a 16-bit unsigned integer</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeu32"><code>type::u32()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a 32-bit unsigned integer</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeu64"><code>type::u64()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a 64-bit unsigned integer</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeuuid"><code>type::uuid()</code></a></td>
+      <td scope="row" data-label="Description">Converts a value into a UUID</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_array"><code>type::is_array()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type array</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_bool"><code>type::is_bool()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type bool</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_bytes"><code>type::is_bytes()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type bytes</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_collection"><code>type::is_collection()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type collection</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_date"><code>type::is_date()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type date</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_datetime"><code>type::is_datetime()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type datetime</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_decimal"><code>type::is_decimal()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type decimal</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_duration"><code>type::is_duration()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type duration</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_f16"><code>type::is_f16()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type f16</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_f32"><code>type::is_f32()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type f32</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_float"><code>type::is_float()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type float</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_geometry"><code>type::is_geometry()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type geometry</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_i8"><code>type::is_i8()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type i8</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_i16"><code>type::is_i16()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type i16</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_i32"><code>type::is_i32()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type i32</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_int"><code>type::is_int()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type int</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_interval"><code>type::is_interval()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type interval</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_line"><code>type::is_line()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type line</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_none"><code>type::is_none()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type none</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_null"><code>type::is_null()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type null</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_multiline"><code>type::is_multiline()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type multiline</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_multipoint"><code>type::is_multipoint()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type multipoint</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_multipolygon"><code>type::is_multipolygon()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type multipolygon</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_number"><code>type::is_number()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type number</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_object"><code>type::is_object()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type object</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_point"><code>type::is_point()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type point</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_polygon"><code>type::is_polygon()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type polygon</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_range"><code>type::is_range()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type range</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_set"><code>type::is_set()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type set</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_record"><code>type::is_record()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type record</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_string"><code>type::is_string()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type string</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_time"><code>type::is_time()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type time</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_timestamp"><code>type::is_timestamp()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type timestamp</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_u8"><code>type::is_u8()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type u8</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_u16"><code>type::is_u16()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type u16</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_u32"><code>type::is_u32()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type u32</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_u64"><code>type::is_u64()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type u64</td>
+    </tr>
+    <tr>
+      <td scope="row" data-label="Function"><a href="#typeis_uuid"><code>type::is_uuid()</code></a></td>
+      <td scope="row" data-label="Description">Checks if given value is of type uuid</td>
+    </tr>
+  </tbody>
+</table>
+
+## Common tasks
+
+The table below maps common tasks to the function that does them.
+
+| Task | Function | Section |
+| ---- | -------- | ------- |
+| Find out the type of a value | `type::of()` | [type::of](#typeof) |
+| Convert a value into a string | `type::string()` | [type::string](#typestring) |
+| Convert a value into an integer | `type::int()` | [type::int](#typeint) |
+| Convert a value into a datetime | `type::datetime()` | [type::datetime](#typedatetime) |
+| Convert a value into a record pointer | `type::record()` | [type::record](#typerecord) |
+| Check that a value is a string | `type::is_string()` | [type::is_string](#typeis_string) |
+| Check that a value is a record | `type::is_record()` | [type::is_record](#typeis_record) |
+| Project a single field within a `SELECT` statement | `type::field()` | [type::field](#typefield) |
+| Project several fields within a `SELECT` statement | `type::fields()` | [type::fields](#typefields) |
+
+## `type::array`
+
+The `type::array` function converts a value into an array.
+
+```syntax title="API DEFINITION"
+type::array(array|range) -> array
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[1, 2, 3]"
+
+*/
+
+type::array(1..=3);
+```
+
+```surql title="Output"
+[1, 2, 3]
+```
+
+This is the equivalent of using [`<array>`](/docs/reference/query-language/language-primitives/casting#array) to cast a value to an array.
+
+## `type::bool`
+
+The `type::bool` function converts a value into a boolean.
+
+```syntax title="API DEFINITION"
+type::bool(bool|string) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::bool("true");
+```
+
+```surql title="Output"
+true
+```
+
+This is the equivalent of using [`<bool>`](/docs/reference/query-language/language-primitives/casting#bool) to cast a value to a boolean.
+
+<br />
+
+## `type::bytes`
+
+The `type::bytes` function converts a value into bytes.
+
+```syntax title="API DEFINITION"
+type::bytes(bytes|string) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = 'b"4120666577206279746573"'
+
+*/
+
+type::bytes("A few bytes");
+```
+
+```surql title="Output"
+b"4120666577206279746573"
+```
+
+This is the equivalent of using [`<bytes>`](/docs/reference/query-language/language-primitives/casting) to cast a value to bytes.
+
+<br />
+
+## `type::date`
+
+<Since v="v4.0.0" />
+
+The `type::date` function converts a value into a [date](/docs/reference/query-language/language-primitives/data-types/dates-and-times).
+
+```syntax title="API DEFINITION"
+type::date(date|datetime|timestamp|string) -> date
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[pd'2026-10-27', pd'2026-10-27']"
+
+*/
+[type::date('2026-10-27'), type::date(d'2026-10-27T12:30:45Z')];
+```
+
+```surql title="Output"
+[pd'2026-10-27', pd'2026-10-27']
+```
+
+A `datetime` is converted to its date in UTC, so the time of day is dropped.
+
+This is the equivalent of using [`<date>`](/docs/reference/query-language/language-primitives/casting#date-time-timestamp-and-interval-casts) to cast a value. The method form is `.to_date()`.
+
+<br />
+
+## `type::datetime`
+
+The `type::datetime` function converts a value into a datetime.
+
+```syntax title="API DEFINITION"
+type::datetime(datetime|string) -> datetime
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "d'2022-04-27T18:12:27Z'"
+
+*/
+
+type::datetime("2022-04-27T18:12:27+00:00");
+```
+
+```surql title="Output"
+d'2022-04-27T18:12:27Z'
+```
+
+This is the equivalent of using [`<datetime>`](/docs/reference/query-language/language-primitives/casting#datetime) to cast a value to a datetime.
+
+<br />
+
+## `type::decimal`
+
+The `type::decimal` function converts a value into a decimal.
+
+```syntax title="API DEFINITION"
+type::decimal(decimal|float|int|number|string) -> decimal
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "12345dec"
+
+*/
+
+type::decimal("12345");
+```
+
+```surql title="Output"
+12345dec
+```
+
+This is the equivalent of using [`<decimal>`](/docs/reference/query-language/language-primitives/casting#decimal) to cast a value to a decimal.
+
+<br />
+
+## `type::duration`
+
+The `type::duration` function converts a value into a duration.
+
+```syntax title="API DEFINITION"
+type::duration(duration|string) -> duration
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "4h"
+
+*/
+
+type::duration("4h");
+```
+
+```surql title="Output"
+4h
+```
+
+This is the equivalent of using [`<duration>`](/docs/reference/query-language/language-primitives/casting#duration) to cast a value to a duration.
+
+<br />
+
+## `type::f16`
+
+<Since v="v4.0.0" />
+
+The `type::f16` function converts a value into a 16-bit floating point number. A value that is out of range for `f16` is refused.
+
+```syntax title="API DEFINITION"
+type::f16(decimal|float|int|number|string) -> f16
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "1.5f16"
+
+*/
+
+type::f16(1.5);
+```
+
+```surql title="Output"
+1.5f16
+```
+
+This is the equivalent of using [`<f16>`](/docs/reference/query-language/language-primitives/casting#sized-number-casts) to cast a value.
+
+<br />
+
+## `type::f32`
+
+<Since v="v4.0.0" />
+
+The `type::f32` function converts a value into a 32-bit floating point number. A value that is out of range for `f32` is refused.
+
+```syntax title="API DEFINITION"
+type::f32(decimal|float|int|number|string) -> f32
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "1.5f32"
+
+*/
+
+type::f32(1.5);
+```
+
+```surql title="Output"
+1.5f32
+```
+
+This is the equivalent of using [`<f32>`](/docs/reference/query-language/language-primitives/casting#sized-number-casts) to cast a value.
+
+<br />
+
+## `type::field`
+
+The `type::field` function projects a single field within a SELECT statement.
+
+```syntax title="API DEFINITION"
+type::field(string)
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: person:test, name: { first: 'Tobie', last: 'Morgan Hitchcock' }, title: 'Mr' }]"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[{ name: { first: 'Tobie', last: 'Morgan Hitchcock' } }]"
+
+[[test.results]]
+value = "[{ firstname: 'Tobie', lastname: 'Morgan Hitchcock' }]"
+
+[[test.results]]
+value = "[['Tobie', 'Morgan Hitchcock']]"
+
+*/
+
+CREATE person:test SET title = 'Mr',
+  name.first = 'Tobie',
+  name.last = 'Morgan Hitchcock';
+
+LET $param = 'name.first';
+
+SELECT type::field($param), type::field('name.last') FROM person;
+//- [{ name: { first: 'Tobie', last: 'Morgan Hitchcock' } }]
+
+SELECT VALUE { 'firstname': type::field($param),
+  lastname: type::field('name.last') } FROM person;
+//- [{ firstname: 'Tobie', lastname: 'Morgan Hitchcock' }]
+
+SELECT VALUE [type::field($param),
+  type::field('name.last')] FROM person;
+//- [['Tobie', 'Morgan Hitchcock']]
+```
+
+<br/>
+
+From SurrealDB 3.0, this function can be used after the `OMIT` clause of a `SELECT` statement.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[{ age: 19, id: person:7iucxhs7x6ausbdlhj8a, name: 'Galen', surname: 'Pathwarden' }]"
+skip-record-id-key = true
+
+[[test.results]]
+value = "[{ age: 19, name: 'Galen', surname: 'Pathwarden' }]"
+
+*/
+
+LET $omit = "id";
+CREATE person SET name = "Galen", surname = "Pathwarden", age = 19;
+SELECT * OMIT type::field($omit) FROM person;
+```
+
+```surql title="Output"
+[
+	{
+		age: 19,
+		name: 'Galen',
+		surname: 'Pathwarden'
+	}
+]
+```
+
+<br />
+
+## `type::fields`
+
+The `type::fields` function projects one or more fields within a SELECT statement.
+
+```syntax title="API DEFINITION"
+type::fields(array<string>)
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: person:test, name: { first: 'Tobie', last: 'Morgan Hitchcock' }, title: 'Mr' }]"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[{ name: { first: 'Tobie', last: 'Morgan Hitchcock' }, title: 'Mr' }]"
+
+[[test.results]]
+value = "[{ names: ['Tobie', 'Morgan Hitchcock'] }]"
+
+[[test.results]]
+value = "[['Tobie', 'Morgan Hitchcock']]"
+
+*/
+
+CREATE person:test SET title = 'Mr',
+  name.first = 'Tobie',
+  name.last = 'Morgan Hitchcock';
+
+LET $param = ['name.first', 'name.last'];
+
+SELECT type::fields($param), type::fields(['title']) FROM person;
+//- [{ name: { first: 'Tobie', last: 'Morgan Hitchcock' }, title: 'Mr' }]
+
+SELECT VALUE { 'names': type::fields($param) } FROM person;
+//- [{ names: ['Tobie', 'Morgan Hitchcock'] }]
+
+SELECT VALUE type::fields($param) FROM person;
+//- [['Tobie', 'Morgan Hitchcock']]
+```
+
+<br/>
+
+From SurrealDB 3.0, this function can be used after the `OMIT` clause of a `SELECT` statement.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[{ age: 19, id: person:826qwse66s6igdeh977j, name: 'Galen', surname: 'Pathwarden' }]"
+skip-record-id-key = true
+
+[[test.results]]
+value = "[{ name: 'Galen', surname: 'Pathwarden' }]"
+
+*/
+
+LET $omit = ["id", "age"];
+CREATE person SET name = "Galen", surname = "Pathwarden", age = 19;
+SELECT * OMIT type::fields($omit) FROM person;
+```
+
+```surql title="Output"
+[
+	{
+		name: 'Galen',
+		surname: 'Pathwarden'
+	}
+]
+```
+
+<br />
+
+## `type::file`
+
+<Since v="v3.0.0" />
+
+The `type::file` function converts two strings representing a bucket name and a key into a [file pointer](/docs/reference/query-language/language-primitives/data-types/files).
+
+```syntax title="API DEFINITION"
+type::file($bucket: string, $key: string) -> file
+```
+
+An example of a file pointer created using this function:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = 'f"my_bucket:/file_name"'
+
+*/
+
+type::file("my_bucket", "file_name")
+```
+
+```surql title="Output"
+f"my_bucket:/file_name"
+```
+
+The following query shows the equivalent file pointer when created using the `f` prefix:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::file("my_bucket", "file_name") == f"my_bucket:/file_name";
+```
+
+```surql title="Output"
+true
+```
+
+Once a [bucket has been defined](/docs/reference/query-language/statements/define/bucket), operations using one of the [file functions](/docs/reference/query-language/functions/database-functions/file) can be performed on the file pointer.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = 'b"536F6D65206461746120696E73696465"'
+
+*/
+
+DEFINE BUCKET my_bucket BACKEND "memory";
+
+type::file("my_bucket", "file_name").put("Some data inside");
+type::file("my_bucket", "file_name").get();
+```
+
+```surql title="Output"
+b"536F6D65206461746120696E73696465"
+```
+
+<br />
+
+## `type::float`
+
+The `type::float` function converts a value into a float.
+
+```syntax title="API DEFINITION"
+type::float(decimal|float|int|number|string) -> float
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "12345f"
+
+*/
+
+type::float("12345");
+```
+
+```surql title="Output"
+12345f
+```
+This is the equivalent of using [`<float>`](/docs/reference/query-language/language-primitives/casting#float) to cast a value to a float.
+
+<br />
+
+## `type::geometry`
+
+The `type::geometry` function converts a value into a [geometry](/docs/reference/query-language/language-primitives/data-types/geometries). It accepts a geometry, or an object written in the GeoJSON form of one, and returns an error for any other value.
+
+```syntax title="API DEFINITION"
+type::geometry(any) -> geometry
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "(1f, 2f)"
+
+[[test.results]]
+value = "{ type: 'LineString', coordinates: [[1f, 2f], [3f, 4f]] }"
+
+[[test.results]]
+match = "$result = 'Could not cast into `geometry` using input `\\'abc\\'`' OR $error = 'Could not cast into `geometry` using input `\\'abc\\'`'"
+
+*/
+type::geometry({ type: 'Point', coordinates: [1, 2] });
+//- (1f, 2f)
+
+type::geometry({ type: 'LineString', coordinates: [[1, 2], [3, 4]] });
+//- { type: 'LineString', coordinates: [[1f, 2f], [3f, 4f]] }
+
+type::geometry('abc');
+//- 'Could not cast into `geometry` using input `\'abc\'`'
+```
+
+<br />
+
+## `type::i8`
+
+<Since v="v4.0.0" />
+
+The `type::i8` function converts a value into an 8-bit signed integer. A value that is out of range for `i8`, or that has a fractional part, is refused.
+
+```syntax title="API DEFINITION"
+type::i8(decimal|float|int|number|string) -> i8
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "-128i8"
+
+*/
+
+type::i8('-128');
+```
+
+```surql title="Output"
+-128i8
+```
+
+This is the equivalent of using [`<i8>`](/docs/reference/query-language/language-primitives/casting#sized-number-casts) to cast a value.
+
+<br />
+
+## `type::i16`
+
+<Since v="v4.0.0" />
+
+The `type::i16` function converts a value into a 16-bit signed integer. A value that is out of range for `i16`, or that has a fractional part, is refused.
+
+```syntax title="API DEFINITION"
+type::i16(decimal|float|int|number|string) -> i16
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "1000i16"
+
+*/
+
+type::i16(1000);
+```
+
+```surql title="Output"
+1000i16
+```
+
+This is the equivalent of using [`<i16>`](/docs/reference/query-language/language-primitives/casting#sized-number-casts) to cast a value.
+
+<br />
+
+## `type::i32`
+
+<Since v="v4.0.0" />
+
+The `type::i32` function converts a value into a 32-bit signed integer. A value that is out of range for `i32`, or that has a fractional part, is refused.
+
+```syntax title="API DEFINITION"
+type::i32(decimal|float|int|number|string) -> i32
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "100000i32"
+
+*/
+
+type::i32(100000);
+```
+
+```surql title="Output"
+100000i32
+```
+
+This is the equivalent of using [`<i32>`](/docs/reference/query-language/language-primitives/casting#sized-number-casts) to cast a value.
+
+<br />
+
+## `type::int`
+
+The `type::int` function converts a value into an integer.
+
+```syntax title="API DEFINITION"
+type::int(decimal|float|int|number|string) -> int
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "12345"
+
+*/
+
+type::int("12345");
+```
+
+```surql title="Output"
+12345
+```
+This is the equivalent of using [`<int>`](/docs/reference/query-language/language-primitives/casting#int) to cast a value to an int.
+
+<br />
+
+## `type::interval`
+
+<Since v="v4.0.0" />
+
+The `type::interval` function converts a value into an interval.
+
+```syntax title="API DEFINITION"
+type::interval(interval|duration|time|string) -> interval
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[ivl'P2D', ivl'PT1H30M']"
+
+*/
+[type::interval('2 days'), type::interval(1h30m)];
+```
+
+```surql title="Output"
+[ivl'P2D', ivl'PT1H30M']
+```
+
+This is the equivalent of using [`<interval>`](/docs/reference/query-language/language-primitives/casting#date-time-timestamp-and-interval-casts) to cast a value. The method form is `.to_interval()`.
+
+<br />
+
+## `type::number`
+
+The `type::number` function converts a value into a number.
+
+```syntax title="API DEFINITION"
+type::number(decimal|float|int|number|string) -> number
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "12345"
+
+*/
+
+type::number("12345");
+```
+
+```surql title="Output"
+12345
+```
+
+This is the equivalent of using [`<number>`](/docs/reference/query-language/language-primitives/casting#number) to cast a value to a number.
+
+<br />
+
+## `type::of`
+
+<Since v="v3.0.0" />
+
+The `type::of` function returns a string denoting the type of a value.
+
+```syntax title="API DEFINITION"
+type::of(value) -> string
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+type::of(2022dec);        -- 'decimal';
+type::of(["some", 9]);    -- 'array';
+type::of((50.0, 9.9));    -- 'geometry<point>'
+```
+
+## `type::point`
+
+The `type::point` function converts a value into a geometry point.
+
+```syntax title="API DEFINITION"
+type::point(array|point) -> point
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "(51.509865, -0.118092)"
+
+*/
+
+type::point([ 51.509865, -0.118092 ]);
+```
+
+```surql title="Output"
+(51.509865, -0.118092)
+```
+
+<br />
+
+## `type::range`
+
+The `type::range` function converts a value into a [range](/docs/reference/query-language/language-primitives/data-types/ranges). It accepts a single argument, either a range or an array with two values. If the argument is an array, it will be converted into a range, similar to [casting](/docs/reference/query-language/language-primitives/casting).
+
+```syntax title="API DEFINITION"
+type::range(range|array) -> range<record>
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "1..2"
+
+[[test.results]]
+value = "1..10"
+
+[[test.results]]
+error = "Could not cast into `range` using input `[1, 9, 4]`"
+
+*/
+
+type::range([1, 2]);
+//- 1..2
+
+type::range(1..10);
+//- 1..10
+
+type::range([1,9,4]);
+//- 'Could not cast into `range` using input `[1, 9, 4]`'
+```
+
+<br />
+
+## `type::record`
+
+> [!NOTE]
+> This function was known as `type::thing` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::record` function converts a value into a record pointer definition.
+
+```syntax title="API DEFINITION"
+type::record($table: any, $key: any) -> record
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+LET $tb = "person";
+LET $id = "tobie";
+RETURN type::record($tb, $id);
+```
+
+An example of this function being used to turn an array of objects into records to be created or upserted:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+FOR $data IN [
+	{
+		id: 9,
+		name: 'Billy'
+	},
+	{
+		id: 10,
+		name: 'Bobby'
+	}
+] {
+	UPSERT type::record('person', $data.id) CONTENT $data;
+};
+```
+
+An example of the same except in which the `num` field is to be used as the record's ID. In this case, it can be mapped with the [`array::map()`](/docs/reference/query-language/functions/database-functions/array#arraymap) function to rename `num` as `id` so that the following `CONTENT` clause does not create both a `num` and an `id` with the same value.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+FOR $data IN [
+	{
+		name: 'Billy',
+		num: 9
+	},
+    {
+		name: 'Bobby',
+		num: 10
+	},
+].map(|$o| {
+    id: $o.num,
+    name: $o.name
+}) {
+    UPSERT type::record('person', $data.id) CONTENT $data;
+};
+```
+
+If the second argument passed into `type::record` is a record ID, the latter part of the ID (the record identifier) will be extracted and used.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "person:mat"
+
+*/
+type::record("person", person:mat);
+```
+
+```surql title="Output"
+person:mat
+```
+
+The output of the above function call will thus be `person:mat`, not `person:person:mat`.
+
+When the first argument is already a record ID and the second is a string, the string is treated as a **table constraint**: the function returns the record only if it belongs to that table, and errors otherwise. This form is common in access-control clauses such as `SELECT * FROM type::record($id, "user")`, where `$id` must be a `user` record and not an ID from another table.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "person:tobie"
+
+[[test.results]]
+error = true
+
+*/
+type::record(person:tobie, 'person');
+//- person:tobie
+
+type::record(person:tobie, 'cat');
+```
+
+```surql title="Error output"
+"Found person:tobie: expected a record in table 'cat' for the Record ID but this is not a valid id"
+```
+
+<br/>
+
+## `type::set`
+
+The `type::set` function converts a value into a [set](/docs/reference/query-language/language-primitives/data-types/sets). It accepts an array or a set, and returns an error for any other value. A set holds each value once and in order, so duplicates are dropped.
+
+```syntax title="API DEFINITION"
+type::set(any) -> set
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "{1, 2, 3}"
+
+[[test.results]]
+value = "{1, 3}"
+
+[[test.results]]
+match = "$result = 'Could not cast into `set` using input `\\'abc\\'`' OR $error = 'Could not cast into `set` using input `\\'abc\\'`'"
+
+*/
+type::set([3, 1, 1, 2]);
+//- {1, 2, 3}
+
+type::set({ 3, 1 });
+//- {1, 3}
+
+type::set('abc');
+//- 'Could not cast into `set` using input `\'abc\'`'
+```
+
+<br />
+
+## `type::string`
+
+The `type::string` function converts any value except `NONE`, `NULL`, and `bytes` into a string.
+
+```syntax title="API DEFINITION"
+type::string(any) -> string
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "'12345'"
+
+*/
+
+type::string(12345);
+```
+
+```surql title="Output"
+'12345'
+```
+
+This is the equivalent of using [`<string>`](/docs/reference/query-language/language-primitives/casting#string) to cast a value to a string.
+
+<br />
+
+## `type::string_lossy`
+
+<Since v="v3.0.0" />
+
+The `type::string_lossy` function converts any value except `NONE`, `NULL`, and `bytes` into a string. In the case of bytes, it will not return an error if the bytes are not valid UTF-8. Instead, invalid bytes will be replaced with the character `�` (`U+FFFD REPLACEMENT CHARACTER`, used in Unicode to represent a decoding error).
+
+```syntax title="API DEFINITION"
+type::string(any) -> string
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "'Sur�rea�lDB'"
+
+[[test.results]]
+value = "'SurrealDB'"
+
+*/
+
+-- Contains some invalid bytes
+type::string_lossy(<bytes>[83,
+  117,
+  114,
+  255,
+  114,
+  101,
+  97,
+  254,
+  108,
+  68,
+  66]);
+-- valid bytes
+type::string_lossy(<bytes>[ 83,
+  117,
+  114,
+  114,
+  101,
+  97,
+  108,
+  68,
+  66 ]);
+```
+
+```surql title="Output"
+-------- Query --------
+
+'Sur�rea�lDB'
+
+-------- Query --------
+
+'SurrealDB'
+```
+
+This is similar to using [`<string>`](/docs/reference/query-language/language-primitives/casting#string) to cast a value to a string, except that an input of bytes will not fail.
+
+<br />
+
+## `type::table`
+
+The `type::table` function converts a value into a table name.
+
+```syntax title="API DEFINITION"
+type::table(record|string) -> string
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[person, cat]"
+
+*/
+
+[
+  type::table("person"),
+  type::table(cat:one)
+];
+```
+
+```surql title="Output"
+[person, cat]
+```
+
+As of version 2.0, SurrealDB no longer eagerly parses strings into record IDs. As such, the output of the last item ("dog:two") in the following example will differ. In version 1.x, it will be eagerly parsed into a record ID after which the `dog` table name will be returned, while in later editions it will be treated as a string and converted into the table name `dog:two`. As of version 3.0, a number is no longer accepted as input, because a number on its own is not a valid table name.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[cat, dog, `dog:two`]"
+
+*/
+
+[
+  type::table(cat:one),
+  type::table("dog"),
+  type::table("dog:two"),
+];
+```
+
+```surql title="Output"
+[
+	cat,
+	dog,
+	`dog:two`
+]
+```
+
+<br />
+
+## `type::time`
+
+<Since v="v4.0.0" />
+
+The `type::time` function converts a value into a time of day.
+
+```syntax title="API DEFINITION"
+type::time(time|datetime|timestamp|string) -> time
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[pt'12:30:00', pt'12:30:45']"
+
+*/
+[type::time('12:30:00'), type::time(d'2026-10-27T12:30:45Z')];
+```
+
+```surql title="Output"
+[pt'12:30:00', pt'12:30:45']
+```
+
+This is the equivalent of using [`<time>`](/docs/reference/query-language/language-primitives/casting#date-time-timestamp-and-interval-casts) to cast a value. The method form is `.to_time()`.
+
+<br />
+
+## `type::timestamp`
+
+<Since v="v4.0.0" />
+
+The `type::timestamp` function converts a value into a timestamp.
+
+```syntax title="API DEFINITION"
+type::timestamp(timestamp|date|datetime|string) -> timestamp
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[ts'2026-10-27T12:30:00', ts'2026-10-27T00:00:00']"
+
+*/
+[type::timestamp('2026-10-27T12:30:00'), type::timestamp(pd'2026-10-27')];
+```
+
+```surql title="Output"
+[ts'2026-10-27T12:30:00', ts'2026-10-27T00:00:00']
+```
+
+This is the equivalent of using [`<timestamp>`](/docs/reference/query-language/language-primitives/casting#date-time-timestamp-and-interval-casts) to cast a value. The method form is `.to_timestamp()`.
+
+<br />
+
+## `type::u8`
+
+<Since v="v4.0.0" />
+
+The `type::u8` function converts a value into an 8-bit unsigned integer. A value that is out of range for `u8`, or that has a fractional part, is refused.
+
+```syntax title="API DEFINITION"
+type::u8(decimal|float|int|number|string) -> u8
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "255u8"
+
+*/
+
+type::u8(255);
+```
+
+```surql title="Output"
+255u8
+```
+
+This is the equivalent of using [`<u8>`](/docs/reference/query-language/language-primitives/casting#sized-number-casts) to cast a value.
+
+<br />
+
+## `type::u16`
+
+<Since v="v4.0.0" />
+
+The `type::u16` function converts a value into a 16-bit unsigned integer. A value that is out of range for `u16`, or that has a fractional part, is refused.
+
+```syntax title="API DEFINITION"
+type::u16(decimal|float|int|number|string) -> u16
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "1000u16"
+
+*/
+
+type::u16(1000);
+```
+
+```surql title="Output"
+1000u16
+```
+
+This is the equivalent of using [`<u16>`](/docs/reference/query-language/language-primitives/casting#sized-number-casts) to cast a value.
+
+<br />
+
+## `type::u32`
+
+<Since v="v4.0.0" />
+
+The `type::u32` function converts a value into a 32-bit unsigned integer. A value that is out of range for `u32`, or that has a fractional part, is refused.
+
+```syntax title="API DEFINITION"
+type::u32(decimal|float|int|number|string) -> u32
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "100000u32"
+
+*/
+
+type::u32(100000);
+```
+
+```surql title="Output"
+100000u32
+```
+
+This is the equivalent of using [`<u32>`](/docs/reference/query-language/language-primitives/casting#sized-number-casts) to cast a value.
+
+<br />
+
+## `type::u64`
+
+<Since v="v4.0.0" />
+
+The `type::u64` function converts a value into a 64-bit unsigned integer. A value that is out of range for `u64`, or that has a fractional part, is refused.
+
+```syntax title="API DEFINITION"
+type::u64(decimal|float|int|number|string) -> u64
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "18446744073709551615u64"
+
+*/
+
+type::u64('18446744073709551615');
+```
+
+```surql title="Output"
+18446744073709551615u64
+```
+
+This is the equivalent of using [`<u64>`](/docs/reference/query-language/language-primitives/casting#sized-number-casts) to cast a value.
+
+<br />
+
+## `type::uuid`
+
+The `type::uuid` function converts a value into a UUID.
+
+```syntax title="API DEFINITION"
+type::uuid(string|uuid) -> uuid
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "u'0191f946-936f-7223-bef5-aebbc527ad80'"
+
+*/
+
+type::uuid("0191f946-936f-7223-bef5-aebbc527ad80");
+```
+
+```surql title="Output"
+u'0191f946-936f-7223-bef5-aebbc527ad80'
+```
+<br />
+
+## `type::is_array`
+
+> [!NOTE]
+> This function was known as `type::is::array` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_array` function checks if the passed value is of type `array`.
+
+```syntax title="API DEFINITION"
+type::is_array(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_array([ 'a', 'b', 'c' ]);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_bool`
+
+> [!NOTE]
+> This function was known as `type::is::bool` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_bool` function checks if the passed value is of type `bool`.
+
+```syntax title="API DEFINITION"
+type::is_bool(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_bool(true);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_bytes`
+
+> [!NOTE]
+> This function was known as `type::is::bytes` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_bytes` function checks if the passed value is of type `bytes`.
+
+```syntax title="API DEFINITION"
+type::is_bytes(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "false"
+
+*/
+
+type::is_bytes("I am not bytes");
+```
+
+```surql title="Output"
+false
+```
+
+<br />
+
+## `type::is_collection`
+
+> [!NOTE]
+> This function was known as `type::is::collection` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_collection` function checks if the passed value is of type `collection`.
+
+```syntax title="API DEFINITION"
+type::is_collection(any) -> bool
+```
+
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "false"
+
+*/
+
+type::is_collection("I am not a collection");
+```
+
+```surql title="Output"
+false
+```
+
+<br />
+
+## `type::is_date`
+
+<Since v="v4.0.0" />
+
+The `type::is_date` function checks if the passed value is of type `date`.
+
+```syntax title="API DEFINITION"
+type::is_date(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[true, false]"
+
+*/
+[type::is_date(pd'2026-10-27'), type::is_date(d'2026-10-27')];
+```
+
+```surql title="Output"
+[true, false]
+```
+
+<br />
+
+## `type::is_datetime`
+
+> [!NOTE]
+> This function was known as `type::is::datetime` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_datetime` function checks if the passed value is of type `datetime`.
+
+```syntax title="API DEFINITION"
+type::is_datetime(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_datetime(time::now());
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_decimal`
+
+> [!NOTE]
+> This function was known as `type::is::decimal` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_decimal` function checks if the passed value is of type `decimal`.
+
+```syntax title="API DEFINITION"
+type::is_decimal(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_decimal(<decimal>
+  13.5719384719384719385639856394139476937756394756);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_duration`
+
+> [!NOTE]
+> This function was known as `type::is::duration` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_duration` function checks if the passed value is of type `duration`.
+
+```syntax title="API DEFINITION"
+type::is_duration(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "false"
+
+*/
+
+type::is_duration('1970-01-01T00:00:00');
+```
+
+```surql title="Output"
+false
+```
+
+<br />
+
+## `type::is_f16`
+
+<Since v="v4.0.0" />
+
+The `type::is_f16` function checks if the passed value is of type `f16`.
+
+```syntax title="API DEFINITION"
+type::is_f16(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_f16(1.5f16);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_f32`
+
+<Since v="v4.0.0" />
+
+The `type::is_f32` function checks if the passed value is of type `f32`.
+
+```syntax title="API DEFINITION"
+type::is_f32(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_f32(1.5f32);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_float`
+
+> [!NOTE]
+> This function was known as `type::is::float` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_float` function checks if the passed value is of type `float`. From SurrealDB 4.0, a [sized float](/docs/reference/query-language/language-primitives/data-types/numbers#sized-numbers) such as `1.5f32` is not of type `float`, so this function returns `false` for it. Use [`type::is_number()`](#typeis_number) to accept a number of any type.
+
+```syntax title="API DEFINITION"
+type::is_float(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_float(<float> 41.5);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_geometry`
+
+> [!NOTE]
+> This function was known as `type::is::geometry` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_geometry` function checks if the passed value is of type `geometry`.
+
+```syntax title="API DEFINITION"
+type::is_geometry(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_geometry((-0.118092, 51.509865));
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_i8`
+
+<Since v="v4.0.0" />
+
+The `type::is_i8` function checks if the passed value is of type `i8`.
+
+```syntax title="API DEFINITION"
+type::is_i8(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_i8(5i8);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_i16`
+
+<Since v="v4.0.0" />
+
+The `type::is_i16` function checks if the passed value is of type `i16`.
+
+```syntax title="API DEFINITION"
+type::is_i16(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_i16(5i16);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_i32`
+
+<Since v="v4.0.0" />
+
+The `type::is_i32` function checks if the passed value is of type `i32`.
+
+```syntax title="API DEFINITION"
+type::is_i32(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_i32(5i32);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_int`
+
+> [!NOTE]
+> This function was known as `type::is::int` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_int` function checks if the passed value is of type `int`. From SurrealDB 4.0, a [sized integer](/docs/reference/query-language/language-primitives/data-types/numbers#sized-numbers) such as `5u8` or `5u64` is not of type `int`, so this function returns `false` for it. Use [`type::is_number()`](#typeis_number) to accept a number of any type.
+
+```syntax title="API DEFINITION"
+type::is_int(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_int(<int> 123);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_interval`
+
+<Since v="v4.0.0" />
+
+The `type::is_interval` function checks if the passed value is of type `interval`.
+
+```syntax title="API DEFINITION"
+type::is_interval(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[true, false]"
+
+*/
+[type::is_interval(ivl'1 day'), type::is_interval(1d)];
+```
+
+```surql title="Output"
+[true, false]
+```
+
+<br />
+
+## `type::is_line`
+
+> [!NOTE]
+> This function was known as `type::is::line` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_line` function checks if the passed value is of type `line`.
+
+```syntax title="API DEFINITION"
+type::is_line(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "false"
+
+*/
+
+type::is_line("I am not a line");
+```
+
+```surql title="Output"
+false
+```
+
+<br />
+
+## `type::is_none`
+
+> [!NOTE]
+> This function was known as `type::is::none` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+
+The `type::is_none` function checks if the passed value is of type `none`.
+
+```syntax title="API DEFINITION"
+type::is_none(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_none(NONE);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_null`
+
+> [!NOTE]
+> This function was known as `type::is::null` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_null` function checks if the passed value is of type `null`.
+
+```syntax title="API DEFINITION"
+type::is_null(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_null(NULL);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_multiline`
+
+> [!NOTE]
+> This function was known as `type::is::multiline` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_multiline` function checks if the passed value is of type `multiline`.
+
+```syntax title="API DEFINITION"
+type::is_multiline(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "false"
+
+*/
+
+type::is_multiline("I am not a multiline");
+```
+
+```surql title="Output"
+false
+```
+
+<br />
+
+## `type::is_multipoint`
+
+> [!NOTE]
+> This function was known as `type::is::multipoint` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_multipoint` function checks if the passed value is of type `multipoint`.
+
+```syntax title="API DEFINITION"
+type::is_multipoint(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "false"
+
+*/
+
+type::is_multipoint("I am not a multipoint");
+```
+
+```surql title="Output"
+false
+```
+
+<br />
+
+## `type::is_multipolygon`
+
+> [!NOTE]
+> This function was known as `type::is::multipolygon` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_multipolygon` function checks if the passed value is of type `multipolygon`.
+
+```syntax title="API DEFINITION"
+type::is_multipolygon(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "false"
+
+*/
+
+type::is_multipolygon("I am not a multipolygon");
+```
+
+```surql title="Output"
+false
+```
+
+<br />
+
+## `type::is_number`
+
+> [!NOTE]
+> This function was known as `type::is::number` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_number` function checks if the passed value is of type `number`.
+
+```syntax title="API DEFINITION"
+type::is_number(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_number(123);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_object`
+
+> [!NOTE]
+> This function was known as `type::is::object` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_object` function checks if the passed value is of type `object`.
+
+```syntax title="API DEFINITION"
+type::is_object(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_object({ hello: 'world' });
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_point`
+
+> [!NOTE]
+> This function was known as `type::is::point` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_point` function checks if the passed value is of type `point`.
+
+```syntax title="API DEFINITION"
+type::is_point(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_point((-0.118092, 51.509865));
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_polygon`
+
+> [!NOTE]
+> This function was known as `type::is::polygon` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_polygon` function checks if the passed value is of type `polygon`.
+
+```syntax title="API DEFINITION"
+type::is_polygon(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "false"
+
+*/
+
+type::is_polygon("I am not a polygon");
+```
+
+```surql title="Output"
+false
+```
+
+## `type::is_range`
+
+> [!NOTE]
+> This function was known as `type::is::range` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_range` function checks if the passed value is of type `range`.
+
+```syntax title="API DEFINITION"
+type::is_range(any) -> bool
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_range(0..1);
+//- true
+
+-- method syntax
+(0..1).is_range();
+//- true
+```
+
+## `type::is_record`
+
+> [!NOTE]
+> This function was known as `type::is::record` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_record` function checks if the passed value is of type `record`.
+
+```syntax title="API DEFINITION"
+type::is_record(any, $table: option<string>) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_record(user:tobie);
+```
+
+```surql title="Output"
+true
+```
+
+
+### Validate a table
+
+
+```surql title="Check if user:tobie is a record on the test table"
+/**[test]
+
+[[test.results]]
+value = "false"
+
+*/
+
+type::is_record(user:tobie, 'test');
+
+-- false
+```
+
+<br />
+
+## `type::is_set`
+
+The `type::is_set` function checks if the passed value is of type `set`.
+
+```syntax title="API DEFINITION"
+type::is_set(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+[[test.results]]
+value = "false"
+
+*/
+type::is_set(<set>[1, 2]);
+//- true
+
+type::is_set([1, 2]);
+//- false
+```
+
+<br />
+
+## `type::is_string`
+
+> [!NOTE]
+> This function was known as `type::is::string` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_string` function checks if the passed value is of type `string`.
+
+```syntax title="API DEFINITION"
+type::is_string(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_string("abc");
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_time`
+
+<Since v="v4.0.0" />
+
+The `type::is_time` function checks if the passed value is of type `time`.
+
+```syntax title="API DEFINITION"
+type::is_time(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[true, false]"
+
+*/
+[type::is_time(pt'12:30:00'), type::is_time(12h)];
+```
+
+```surql title="Output"
+[true, false]
+```
+
+<br />
+
+## `type::is_timestamp`
+
+<Since v="v4.0.0" />
+
+The `type::is_timestamp` function checks if the passed value is of type `timestamp`.
+
+```syntax title="API DEFINITION"
+type::is_timestamp(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[true, false]"
+
+*/
+[type::is_timestamp(ts'2026-10-27T12:30:00'), type::is_timestamp(pd'2026-10-27')];
+```
+
+```surql title="Output"
+[true, false]
+```
+
+<br />
+
+## `type::is_u8`
+
+<Since v="v4.0.0" />
+
+The `type::is_u8` function checks if the passed value is of type `u8`. A number of another type with the same value, such as `5` or `5u16`, is not a `u8`.
+
+```syntax title="API DEFINITION"
+type::is_u8(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "false"
+
+*/
+
+type::is_u8(5);
+```
+
+```surql title="Output"
+false
+```
+
+<br />
+
+## `type::is_u16`
+
+<Since v="v4.0.0" />
+
+The `type::is_u16` function checks if the passed value is of type `u16`.
+
+```syntax title="API DEFINITION"
+type::is_u16(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_u16(5u16);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_u32`
+
+<Since v="v4.0.0" />
+
+The `type::is_u32` function checks if the passed value is of type `u32`.
+
+```syntax title="API DEFINITION"
+type::is_u32(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_u32(5u32);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_u64`
+
+<Since v="v4.0.0" />
+
+The `type::is_u64` function checks if the passed value is of type `u64`.
+
+```syntax title="API DEFINITION"
+type::is_u64(any) -> bool
+```
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_u64(5u64);
+```
+
+```surql title="Output"
+true
+```
+
+<br />
+
+## `type::is_uuid`
+
+> [!NOTE]
+> This function was known as `type::is::uuid` in versions of SurrealDB before 3.0.0. The behaviour has not changed.
+
+The `type::is_uuid` function checks if the passed value is of type `uuid`.
+
+```syntax title="API DEFINITION"
+type::is_uuid(any) -> bool
+```
+
+The following example shows this function, and its output:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "true"
+
+*/
+
+type::is_uuid(u"018a6680-bef9-701b-9025-e1754f296a0f");
+```
+
+```surql title="Output"
+true
+```
+
+<br /><br />
+
+## Method chaining
+
+Method chaining allows functions to be called using the `.` dot operator on a value of a certain type instead of the full path of the function followed by the value.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "false"
+
+[[test.results]]
+value = "false"
+
+*/
+
+-- Traditional syntax
+type::is_record(r"person:aeon", "cat");
+
+-- Method chaining syntax
+r"person:aeon".is_record("cat");
+```
+
+```surql title="Output"
+false
+```

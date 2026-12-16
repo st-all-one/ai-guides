@@ -1,0 +1,176 @@
+---
+position: 13
+title: Testing
+description: "Ways to test a SurrealDB database, starting with the SDKs, which is where most testing happens."
+---
+
+# Testing SurrealDB
+
+Most testing of a SurrealDB database happens through the SDKs.
+
+## SDKs
+
+Database testing by users is most frequently done using an SDK, particularly for the languages in which SurrealDB can be used [in embedded mode](/docs/integrate/embedding). This allows testing to be conducted in just a few lines of code.
+
+```rust title="Rust example"
+use surrealdb::{
+    engine::any::connect,
+    types::{ToSql, Value},
+};
+
+#[tokio::test]
+async fn test_db() {
+    let db = connect("memory").await.unwrap();
+    db.use_ns("main").use_db("main").await.unwrap();
+
+    let created = db
+        .query("CREATE ONLY person:one RETURN VALUE id")
+        .await
+        .unwrap()
+        .take::<Value>(0)
+        .unwrap()
+        .to_sql();
+    assert_eq!(created, "person:one");
+}
+```
+
+For a larger example of a test suite made by a SurrealDB user, see [this repo](https://github.com/kotolex/surrealist/tree/644a97f5d899f3ad7e011cb82d11ce7d1d482ebc/tests/unit_tests) which tests hundreds of assertions using the Python SDK.
+
+## Testing via direct SurrealQL queries
+
+Testing can also be done through direct SurrealQL queries to the database. While the CLI and SurrealDB Studio are the most convenient tools to use, sending in queries via the [HTTP endpoints](/docs/reference/protocols/http-protocol) may be more convenient when needing to test output depending on certain environments such as queries as a record user vs. as a database-level system user or a root user.
+
+While you are exploring behaviour in SurrealQL, [`.expect()`](/docs/reference/query-language/functions/database-functions/value#valueexpect) on intermediate results or at the end of a method chain makes it obvious which step failed before you wrap the same logic in an SDK test or a transaction with `THROW`.
+
+### Using manual transactions for testing
+
+As failed transactions automatically roll back any changes made, a transaction with a final `THROW` statement can be used as a confirmation that no errors have taken place inside a group of queries.
+
+Take the following example that creates a unique index and then inserts some records to make sure that the database logic is functioning as expected. However, as names are not necessarily unique, the index soon gives an error and cancels the transaction before `THROW` can be reached.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+error = "The query was not executed due to a failed transaction"
+
+[[test.results]]
+error = true
+match = "string::starts_with($error, \"Database index `unique_name` already contains 'Agatha Christie'\")"
+
+[[test.results]]
+error = "The query was not executed due to a cancelled transaction"
+
+[[test.results]]
+error = "Cannot COMMIT: the transaction was aborted due to a prior error"
+
+*/
+
+BEGIN TRANSACTION;
+DEFINE INDEX unique_name ON TABLE person FIELDS name UNIQUE;
+
+INSERT INTO person [
+    { name: 'Agatha Christie', born: pd'1890-09-15' },
+    { name: 'Billy Billerson', born: pd'1979-09-11' },
+	-- Pretend there are is 10,000 more objects here
+    { name: 'Agatha Christie', born: pd'1955-05-15' },
+];
+
+THROW "Reached the end";
+COMMIT TRANSACTION;
+```
+
+The output is not the expected 'An error occurred: Reached the end' message, showing that not all queries were successful.
+
+```surql title="Output"
+"Database index `unique_name` already contains
+'Agatha Christie', with record `person:qs4bpvl96sf9x40b3567`"
+```
+
+If the index is redefined to be less strict, the statements will work and the expected output will be reached, confirming that no errors occurred during the test.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+error = "The query was not executed due to a failed transaction"
+
+[[test.results]]
+error = "The query was not executed due to a failed transaction"
+
+[[test.results]]
+error = "An error occurred: Reached the end"
+
+[[test.results]]
+error = "Cannot COMMIT: the transaction was aborted due to a prior error"
+
+*/
+
+BEGIN TRANSACTION;
+DEFINE INDEX OVERWRITE unique_person ON TABLE person FIELDS name, born UNIQUE;
+
+INSERT INTO person [
+    { name: 'Agatha Christie', born: pd'1890-09-15' },
+    { name: 'Billy Billerson', born: pd'1979-09-11' },
+    { name: 'Agatha Christie', born: pd'1955-05-15' },
+];
+
+THROW "Reached the end";
+//- 'An error occurred: Reached the end'
+COMMIT TRANSACTION;
+```
+
+## Start each test from a clean database
+
+A test gives the same result on every run when it starts from an empty database that holds only the schema. Two setups give this:
+
+- An in-memory engine, such as `connect("memory")` in the Rust example above, which starts empty and is discarded when the test ends.
+- A server started with `surreal start memory` and loaded with the schema file before the tests run, using [`surreal import`](/docs/reference/cli/db/commands/import). Restarting the server resets it.
+
+Keep the schema in `.surql` files rather than inside the test code, so that the tests exercise the same `DEFINE` statements that production uses.
+
+## Testing that the schema rejects bad data
+
+A schema is only a guarantee if bad data is refused. A test for a constraint creates a record that breaks it and checks for the error, then creates a valid one and checks that it succeeds. The error is the expected result of the first statement, so the test fails if SurrealDB accepts the record.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = true
+
+*/
+-- Setup
+DEFINE TABLE product SCHEMAFULL;
+DEFINE FIELD price ON product TYPE number ASSERT $value > 0;
+
+CREATE product:free SET price = -5;
+```
+
+```surql title="Error output"
+Found -5 for field `price`, with record `product:free`, but field must conform to: $value > 0
+```
+
+Do the same for each `ASSERT`, `UNIQUE` index, `READONLY` field and `PERMISSIONS` clause that the application relies on. For permissions, run the same statement as each kind of user, such as a record user, a database user and root, and check that each gets the result its permissions allow. The HTTP endpoints and the SDKs can sign in as a chosen user, which a single `surreal sql` session cannot do.
+
+## Validating `.surql` files
+
+One or more `.surql` files can be validated by the CLI using the [`surreal db validate`](/docs/reference/cli/db/commands/validate) command.
+
+## SurrealDB internal testing
+
+Each PR submitted to the SurrealDB repo runs a series of [language tests](https://github.com/surrealdb/surrealdb/tree/main/language-tests) that carries out thousands of assertions. As an internal tool, the language test suite is and will continue to be developed with only the needs of the SurrealDB developer team in mind. It is in no way meant to be a tool for community use.
+
+That said, the code for the suite is publicly available and SurrealDB users sometimes gravitate towards it due to the convenience of being able to run tests over multiple `.surql` files in a variety of situations without needing to recompile any code. If you are considering doing the same, be sure to note that these tests are unit tests with output that may differ slightly from that received as a response from a running database instance.

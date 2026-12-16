@@ -1,0 +1,3680 @@
+---
+position: 10
+title: Idioms
+description: "Accessing and manipulating data using idioms (paths) in SurrealQL."
+---
+
+# Idioms
+
+Idioms in SurrealQL use paths to access and manipulate data within records. They allow you to navigate through nested data structures, access fields and array elements, call methods, and perform complex queries. Idioms are similar to expressions in other query languages that provide a path to data within documents or records.
+
+An idiom is composed of a sequence of **parts** that define the path to a value within a record or data structure. Each part specifies how to navigate to the next piece of data. Idioms can be used in various parts of SurrealQL. The most common use case is in data retrieval queries such as `SELECT` statements, but they can also be used in the `WHERE` clause, `SET` clause, and more.
+
+An idiom is made up of one or more **parts**, each of which can be one of several types:
+
+- [**Field**](#field-access): Access a field by name.
+- [**Index**](#index-access): Access an element of an array by its index.
+- [**All**](#all-elements): Access all elements or fields.
+- [**Last**](#last-element): Access the last element of an array.
+- [**Where**](/docs/reference/query-language/language-primitives/data-types/arrays#mapping-and-filtering-on-arrays): Filter elements based on a condition.
+- [**Method**](#method-chaining): Call a method on the current data.
+- [**Graph**](#graph-navigation): Navigate through graph relationships.
+- [**Destructure**](#destructuring): Destructure nested objects.
+- [**Optional**](#optional-parts): Indicate that the following part is optional.
+- [**Recurse**](#recursive-paths): Recursively traverse paths such as graph and record links.
+
+Each part is documented below with examples.
+
+The table below shows which part of an idiom fits a task, and where this page covers it.
+
+| Task | Part | Section |
+| --- | --- | --- |
+| Read a nested field | `.field` | [Field access](#field-access) |
+| Read an array element by position | `[0]` | [Index access](#index-access) |
+| Read the last element of an array | `[$]` | [Last element](#last-element) |
+| Read every element or field | `.*` or `[*]` | [All elements](#all-elements) |
+| Read or write an object field whose name comes from a parameter | `[$name]` | [Object keys from a parameter](#object-keys-from-a-parameter) |
+| Call a function on a value | `.method()` | [Method chaining](#method-chaining) |
+| Flatten nested arrays by one level | `...` | [Flattening](#flattening) |
+| Stop a path safely when a part is missing | `.?` | [Optional parts](#optional-parts) |
+| Pick several fields into a new object | `.{ }` | [Destructuring](#destructuring) |
+| Follow graph edges | `->` and `<-` | [Graph navigation](#graph-navigation) |
+| Follow links or edges to a set depth | `{..}` and `@` | [Recursive paths](#recursive-paths) |
+| Collect every path, the unique nodes or the shortest path | `+path`, `+collect`, `+shortest` | [Path and unique node collection, shortest path](#path-and-unique-node-collection-shortest-path) |
+
+## Field access
+
+Since SurrealDB is a document database at its core, each record is stored on an underlying key-value store storage engine with the ability to store arbitrary arrays, objects, and many other types of data. To access a field in an object, use a dot `.` followed by the field name.
+
+This is mostly helpful when accessing fields within a record, but can also be used to access fields within an array.
+
+For example, using the `CREATE` statement to add a record into the `person` table:
+
+```surql title="Query"
+/**[test]
+
+[[test.results]]
+value = "[{ address: { city: 'New York', country: 'USA' }, age: 30, id: person:oakmq2g0njddr5ysmils, name: 'John Doe' }]"
+skip-record-id-key = true
+
+*/
+
+CREATE person CONTENT {
+    name: "John Doe",
+    age: 30,
+    address: {
+      city: "New York",
+      country: "USA"
+    }
+};
+```
+
+```surql title="Output"
+[
+	{
+		address: {
+			city: 'New York',
+			country: 'USA'
+		},
+		age: 30,
+		id: person:g87bnds1gcgrnoj4p5q3,
+		name: 'John Doe'
+	}
+]
+```
+
+To access the `city` field within the `address` object, you can use the following idiom:
+
+```surql title="Query"
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+  {
+    "address": {
+      "city": "New York"
+    }
+  }
+]'''
+
+*/
+-- Setup from the example above
+CREATE person CONTENT {
+    name: "John Doe",
+    age: 30,
+    address: {
+      city: "New York",
+      country: "USA"
+    }
+};
+
+SELECT address.city FROM person;
+```
+
+```surql title="Output"
+[
+  {
+    "address": {
+      "city": "New York"
+    }
+  }
+]
+```
+
+In this example, `person.name` is an idiom that accesses the `name` field of the `person` record.
+
+## Index access
+
+To access an element in an array by its index, use square brackets `[]` with the index inside. For example, take a `school` record with some student results.
+
+```surql title="Query"
+/**[test]
+
+[[test.results]]
+value = "[{ id: student:m1rdvvs0el37kiifume4, results: [{ date: '2017-06-18T08:00:00Z', name: 'Algorithmics', score: 76 }, { date: '2018-03-21T08:00:00Z', name: 'Concurrent Programming', score: 83 }, { date: '2018-09-17T08:00:00Z', name: 'Advanced Computer Science 101', score: 69 }, { date: '2019-04-20T08:00:00Z', name: 'Distributed Databases', score: 73 }] }]"
+skip-record-id-key = true
+
+*/
+
+CREATE student SET results = [
+	{ score: 76, date: "2017-06-18T08:00:00Z", name: "Algorithmics" },
+	{ score: 83, date: "2018-03-21T08:00:00Z", name: "Concurrent Programming" },
+	{ score: 69, date: "2018-09-17T08:00:00Z", name: "Advanced Computer Science 101" },
+	{ score: 73, date: "2019-04-20T08:00:00Z", name: "Distributed Databases" },
+];
+```
+
+```surql title="Output"
+[
+	{
+		id: student:urxaykt4qkbr8rs2o68j,
+		results: [
+			{
+				date: '2017-06-18T08:00:00Z',
+				name: 'Algorithmics',
+				score: 76
+			},
+			{
+				date: '2018-03-21T08:00:00Z',
+				name: 'Concurrent Programming',
+				score: 83
+			},
+			{
+				date: '2018-09-17T08:00:00Z',
+				name: 'Advanced Computer Science 101',
+				score: 69
+			},
+			{
+				date: '2019-04-20T08:00:00Z',
+				name: 'Distributed Databases',
+				score: 73
+			}
+		]
+	}
+]
+```
+
+To access the first student in the `results` array, you can use the following idiom:
+
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		results: {
+			score: 76
+		}
+	}
+]'''
+
+*/
+-- Setup from the example above
+CREATE student SET results = [
+	{ score: 76, date: "2017-06-18T08:00:00Z", name: "Algorithmics" },
+	{ score: 83, date: "2018-03-21T08:00:00Z", name: "Concurrent Programming" },
+	{ score: 69, date: "2018-09-17T08:00:00Z", name: "Advanced Computer Science 101" },
+	{ score: 73, date: "2019-04-20T08:00:00Z", name: "Distributed Databases" },
+];
+
+SELECT results[0].score FROM student;
+```
+
+```surql title="Output"
+[
+	{
+		results: {
+			score: 76
+		}
+	}
+]
+```
+
+Here, `results[0].score` accesses the score of the first student in the `results` array.
+
+Note: the opposite of `[0]` is `[$]`, which returns the last element in an array. See [Last element](#last-element) below.
+
+### Object keys from a parameter
+
+Square brackets also take a string, which reads or writes the object field with that name. The string can come from a parameter, so the key does not have to be known when the query is written. In an `UPDATE`, this sets or increments a field chosen at run time, and creates it if it does not exist yet:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		counts: { a: 2, b: 5 },
+		id: stats:1
+	}
+]'''
+
+*/
+CREATE stats:1 SET counts = { a: 1 };
+
+LET $key = "a";
+UPDATE stats:1 SET counts[$key] += 1;
+
+LET $key = "b";
+UPDATE stats:1 SET counts[$key] = 5;
+```
+
+```surql title="Output"
+[
+	{
+		counts: { a: 2, b: 5 },
+		id: stats:1
+	}
+]
+```
+
+## All elements
+
+To access all elements in an array or all fields in an object, use `.*`. This is useful when you want to access all the elements in an array or all the fields in an object. The form `[*]`, as in `results[*]` or `items[*].name`, is another spelling of the same path part and gives the same result everywhere, including in `DEFINE FIELD` and `DEFINE INDEX`, which store it as `.*`.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		results: [
+			{
+				date: '2017-06-18T08:00:00Z',
+				name: 'Algorithmics',
+				score: 76
+			},
+			{
+				date: '2018-03-21T08:00:00Z',
+				name: 'Concurrent Programming',
+				score: 83
+			},
+			{
+				date: '2018-09-17T08:00:00Z',
+				name: 'Advanced Computer Science 101',
+				score: 69
+			},
+			{
+				date: '2019-04-20T08:00:00Z',
+				name: 'Distributed Databases',
+				score: 73
+			}
+		]
+	}
+]'''
+
+*/
+-- Setup from the example above
+CREATE student SET results = [
+	{ score: 76, date: "2017-06-18T08:00:00Z", name: "Algorithmics" },
+	{ score: 83, date: "2018-03-21T08:00:00Z", name: "Concurrent Programming" },
+	{ score: 69, date: "2018-09-17T08:00:00Z", name: "Advanced Computer Science 101" },
+	{ score: 73, date: "2019-04-20T08:00:00Z", name: "Distributed Databases" },
+];
+
+SELECT results.* FROM student;
+```
+
+```surql title="Output"
+[
+	{
+		results: [
+			{
+				date: '2017-06-18T08:00:00Z',
+				name: 'Algorithmics',
+				score: 76
+			},
+			{
+				date: '2018-03-21T08:00:00Z',
+				name: 'Concurrent Programming',
+				score: 83
+			},
+			{
+				date: '2018-09-17T08:00:00Z',
+				name: 'Advanced Computer Science 101',
+				score: 69
+			},
+			{
+				date: '2019-04-20T08:00:00Z',
+				name: 'Distributed Databases',
+				score: 73
+			}
+		]
+	}
+]
+```
+
+This idiom selects all elements in the `score` array.
+
+The `.*` idiom is often seen in definitions and error messages.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = '''{ events: {  }, fields: { friends: 'DEFINE FIELD friends ON person TYPE array<record<person>> PERMISSIONS FULL', "friends.*": 'DEFINE FIELD friends.* ON person TYPE record<person> PERMISSIONS FULL' }, indexes: {  }, lives: {  }, tables: {  } }'''
+
+*/
+
+DEFINE FIELD friends ON TABLE person TYPE array<record<person>>;
+INFO FOR TABLE person;
+```
+
+The output for `INFO FOR TABLE person` includes an automatically generated definition for `friends.*`, namely every item inside the `friends` field.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+{
+	events: {},
+	fields: {
+		friends: 'DEFINE FIELD friends ON person TYPE array<record<person>>
+		  PERMISSIONS FULL',
+		"friends.*": 'DEFINE FIELD friends.* ON person TYPE record<person>
+		  PERMISSIONS FULL'
+	},
+	indexes: {},
+	lives: {},
+	tables: {}
+};
+```
+
+### Using `.*` to return values
+
+The `.*` idiom in SurrealDB allows you to target all entries in an array, or the whole of an object. It can be used in various contexts such as querying, field definitions, and data manipulation.
+
+When `.*` is applied to `NONE`, `NULL`, or a scalar value, the result is `NONE`.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- These three return NONE
+NONE.*;
+NULL.*;
+"Some string".*;
+```
+
+In mixed arrays, `.*` fetches linked records but leaves non-record elements unchanged. A record that does not exist evaluates to `NONE`.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[1, NONE, 'x']"
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[1, { id: person:one, name: 'Geralt' }, 'x']"
+
+*/
+DEFINE TABLE person;
+
+-- person:one does not exist yet,
+-- will evaluate to NONE
+[1, person:one, "x"].*;
+//- [1, NONE, 'x']
+
+CREATE person:one SET name = "Geralt";
+
+-- person:one now exists, so its fields are fetched
+[1, person:one, "x"].*;
+//- [1, { id: person:one, name: 'Geralt' }, 'x']
+```
+
+From SurrealDB 4.0, a record id on a table that is not defined is an error rather than `NONE`, which is why the example defines `person` first.
+
+### Using `.*` on an object
+
+From SurrealDB 3.0, `.*` applied to an object returns the object itself, so a path that continues after it, such as `$obj.*.name`, reads `name` from the object and not from each of its values. In SurrealDB 2.x, `.*` returned an array of the object's values instead.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "{ a: 1, b: 2 }"
+
+*/
+{ a: 1, b: 2 }.*;
+```
+
+```surql title="Output"
+{ a: 1, b: 2 }
+```
+
+
+To get the values of an object, use the [`object::values()`](/docs/reference/query-language/functions/database-functions/object#objectvalues) function, or the `.values()` method, as in `$obj.values().name`.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[1, 2]"
+
+*/
+
+{ a: 1, b: 2 }.values();
+```
+
+```surql title="Output"
+[1, 2]
+```
+
+#### Defining fields with `.*`
+
+You can define fields using `.*` to specify constraints or types for all properties within an object field.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+*/
+
+DEFINE FIELD obj ON test TYPE object;
+DEFINE FIELD obj.* ON test TYPE number;
+```
+
+Here, we define a field `obj` of type `object` on the `test` table, and then specify that all properties within `obj` (`obj.*`) must be of type `number`.
+
+With this done, attempting to insert a non-number value into any property of `obj` will result in an error.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+CREATE test:1 SET obj.a = 'a';
+
+-- Error
+"Couldn't coerce value for field `obj.*` of `test:1`: Expected `number` but found `'a'`"
+```
+
+#### Using `.*` in different contexts
+
+Depending on where `.*` is used, it can have different effects on the order of operations.
+
+For example, if we want to return all the properties of the `person:tobie` record, we can do the following:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "{ id: person:tobie, name: 'Tobie' }"
+
+[[test.results]]
+value = "{ id: person:tobie, name: 'Tobie' }"
+
+[[test.results]]
+value = "{ id: person:tobie, name: 'Tobie' }"
+
+[[test.results]]
+value = "{ id: person:tobie, name: 'Tobie' }"
+
+[[test.results]]
+value = "{ id: person:tobie, name: 'Tobie' }"
+
+*/
+
+CREATE ONLY person:tobie SET name = 'Tobie';
+SELECT * FROM ONLY person:tobie.*;    -- This works
+SELECT * FROM ONLY (person:tobie.*);  -- Equivalent to above
+SELECT *
+  FROM ONLY { id: person:tobie, name: 'Tobie' }; -- Equivalent to above
+(SELECT * FROM ONLY person:tobie).*; -- Equivalent to above
+```
+
+```surql title="Output"
+{
+	id: person:tobie,
+	name: 'Tobie'
+}
+```
+
+## Last element
+
+You can use `[$]` to access the last element of an array (the opposite of `[0]`, which selects the first). This works anywhere idiom access is supported: field paths, `SELECT` projections, and `RETURN` expressions.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "73"
+
+*/
+
+[76, 83, 69, 73][$];
+```
+
+```surql title="Output"
+73
+```
+
+Referring to the `student` record above, the following idiom returns the score of the latest result:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		results: {
+			score: 73
+		}
+	}
+]'''
+
+*/
+-- Setup from the example above
+CREATE student SET results = [
+	{ score: 76, date: "2017-06-18T08:00:00Z", name: "Algorithmics" },
+	{ score: 83, date: "2018-03-21T08:00:00Z", name: "Concurrent Programming" },
+	{ score: 69, date: "2018-09-17T08:00:00Z", name: "Advanced Computer Science 101" },
+	{ score: 73, date: "2019-04-20T08:00:00Z", name: "Distributed Databases" },
+];
+
+SELECT results[$].score FROM student;
+```
+
+```surql title="Output"
+[
+	{
+		results: {
+			score: 73
+		}
+	}
+]
+```
+
+`[$]` applies to arrays and sets. Sets are ordered, but their index operator follows sort order rather than insertion order: `[0]` returns the smallest value and `[$]` returns the greatest. You can also use [`set::last()`](/docs/reference/query-language/functions/database-functions/set#setlast) on sets. See [sets](/docs/reference/query-language/language-primitives/data-types/sets#using-the-index-operator-on-sets) for detail.
+
+## Flattening
+
+`...` after an array flattens it by one level, in the same way as [`array::flatten()`](/docs/reference/query-language/functions/database-functions/array#arrayflatten). Each nested array is replaced by its elements, and elements that are not arrays stay where they are:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[1, 2, 3, [4]]"
+
+*/
+[[1, 2], 3, [[4]], []]...;
+```
+
+```surql title="Output"
+[1, 2, 3, [4]]
+```
+
+Only one level is removed, so `[[4]]` becomes `[4]`. Repeat the part to remove more: `$value......` flattens twice. Unlike `.flatten()`, which returns an error for a value that is not an array, `...` returns any other value unchanged, including a [set](/docs/reference/query-language/language-primitives/data-types/sets).
+
+A common use is to collect the values of an array field across several records into one array:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "['a', 'b', 'b', 'c']"
+
+*/
+CREATE post:1 SET tags = ['a', 'b'];
+CREATE post:2 SET tags = ['b', 'c'];
+
+(SELECT VALUE tags FROM post)...;
+```
+
+```surql title="Output"
+['a', 'b', 'b', 'c']
+```
+
+In a path that reads a field from each element of an array, the parts after that field apply to each element rather than to the whole result. `post:1.comments.tags...` flattens the `tags` of each comment separately, and so leaves the result nested. Put the path in parentheses to flatten the result as a whole:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[['x'], ['y', 'z']]"
+
+[[test.results]]
+value = "['x', 'y', 'z']"
+
+*/
+CREATE post:3 SET comments = [{ tags: ['x'] }, { tags: ['y', 'z'] }];
+
+post:3.comments.tags...;
+//- [['x'], ['y', 'z']]
+
+(post:3.comments.tags)...;
+//- ['x', 'y', 'z']
+```
+
+At the end of a field in a [`DEFINE INDEX`](/docs/reference/query-language/statements/define/indexes#unique-index) statement, `...` makes the index hold an array as one value rather than one entry for each element, so that a `UNIQUE` index compares whole arrays.
+
+## Method chaining
+
+To call a method on the current data, use a dot `.` followed by the method name and parentheses `()` with arguments. SurrealDB supports method chaining, so you can call multiple methods (functions) on the same data. Learn more about [method chaining](/docs/reference/query-language/functions/database-functions#method-syntax) in the functions section. The "Method chain" example under [Examples of binding power](/docs/reference/query-language/language-primitives/operators#examples-of-binding-power) steps through a chain of `map`, `filter` and `fold` one call at a time.
+
+For example, the following creates a new `person` record and then calls `uppercase()` on its name field.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ address: { city: 'New York', country: 'USA' }, age: 30, id: person:john, name: 'John Doe' }]"
+
+[[test.results]]
+value = "[{ address: { city: 'New York', country: 'USA' }, age: 30, id: person:john, name: 'JOHN DOE' }]"
+
+*/
+
+CREATE person:john CONTENT {
+    name: "John Doe",
+    age: 30,
+    address: {
+      city: "New York",
+      country: "USA"
+    }
+};
+
+SELECT *, name.uppercase() FROM person;
+```
+
+```surql title="Output"
+[
+	{
+		address: {
+			city: 'New York',
+			country: 'USA'
+		},
+		age: 30,
+		id: person:john,
+		name: 'JOHN DOE'
+	}
+]
+```
+
+In the example above, `uppercase()` is a method called on `person.name` to convert it to uppercase. Although this method is called as `.uppercase()`, it is actually the [`string::uppercase()`](/docs/reference/query-language/functions/database-functions/string#stringuppercase) function that is called.
+
+SurrealDB will automatically recognize that the idiom part `.uppercase()` refers to the `string::uppercase()` function and call this function when the query is executed. What this means is that the following two queries are equivalent:
+
+```surql title="Using method chaining"
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE person:john CONTENT {
+    name: "John Doe",
+    age: 30,
+    address: {
+      city: "New York",
+      country: "USA"
+    }
+};
+
+SELECT *, name.uppercase() FROM person;
+```
+
+```surql title="Using function"
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE person:john CONTENT {
+    name: "John Doe",
+    age: 30,
+    address: {
+      city: "New York",
+      country: "USA"
+    }
+};
+
+SELECT *, string::uppercase(name) FROM person;
+```
+
+To learn more about string method chaining in SurrealQL, see the [string functions](/docs/reference/query-language/functions/database-functions/string#method-chaining) section.
+
+## Optional parts
+
+> [!NOTE]
+> Until SurrealDB 3.0.0, this operator was a single `?` question mark. Since this version, it was changed to `.?` to avoid conflicts with the `??` operator when parsing.
+
+The `.?` operator is used to indicate that a part is optional (it may not exist). It also allows you to safely access nested data without having to check if the nested data exists and exit an idiom path early when the result is NONE.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE person:john CONTENT {
+    name: "John Doe",
+    age: 30,
+    address: {
+      city: "New York",
+      country: "USA"
+    }
+};
+
+SELECT person.spouse.?.name FROM person;
+```
+
+This idiom safely accesses `person.spouse.name` if `spouse` exists; otherwise, it returns `NONE`.
+
+## Using optional parts
+
+If some `person` records have a `spouse` field and others do not:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE person:john CONTENT {
+    name: "John Doe",
+    age: 30,
+    address: {
+      city: "New York",
+      country: "USA"
+    }
+};
+
+SELECT name, spouse.?.name AS spouse_name FROM person;
+```
+
+This idiom will return `NONE` for `spouse_name` if the `spouse` field is not present.
+
+A method called on a missing field fails, because there is no method for `NONE`. A `.?` before the method skips the call when the field is `NONE` or `NULL`. This is how an index column that ends in method calls accepts records without the field, as in `DEFINE INDEX ... FIELDS kind.?.trim().lowercase()`. See [Computed values on an optional field](/docs/reference/query-language/statements/define/indexes#computed-values-on-an-optional-field).
+
+## Graph navigation
+
+SurrealDB can also be used in the context of graph databases, where data is stored and navigated using graph traversal idioms. The [`RELATE` statement](/docs/reference/query-language/statements/relate) is used to create relationships between records. This allows you to traverse related records efficiently without needing to pull data from multiple tables and merging that data together using SQL JOINs.
+
+For example, let's consider the following data:
+
+```surql title="Create a new planet, city, and explorer records"
+/**[test]
+
+[[test.results]]
+value = "[{ id: planet:unknown_planet }]"
+
+[[test.results]]
+value = "[{ id: city:el_dorado, name: 'El Dorado' }]"
+
+[[test.results]]
+value = "[{ id: explorer:drake, name: 'Drake' }]"
+
+[[test.results]]
+value = "[{ id: explorer:local_guide, name: 'Local Guide' }]"
+
+[[test.results]]
+value = "[{ id: discovered:4y6p19onn8a0zlgf80rg, in: explorer:drake, out: planet:unknown_planet }]"
+skip-record-id-key = true
+
+[[test.results]]
+value = "[{ id: visited:lnjo8yonp28501y75slq, in: explorer:drake, out: city:el_dorado }]"
+skip-record-id-key = true
+
+[[test.results]]
+value = "[{ id: assisted:5cr7hphseo7t2m87yhwd, in: explorer:local_guide, out: explorer:drake }]"
+skip-record-id-key = true
+
+*/
+
+CREATE planet:unknown_planet;
+CREATE city:el_dorado          SET name = "El Dorado";
+CREATE explorer:drake          SET name = "Drake";
+CREATE explorer:local_guide    SET name = "Local Guide";
+
+RELATE explorer:drake->discovered->planet:unknown_planet;
+RELATE explorer:drake->visited->city:el_dorado;
+RELATE explorer:local_guide->assisted->explorer:drake;
+
+```
+
+```surql title="Retrieve all relationships from Drake"
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		actions: [
+			discovered:sh9zbsz5u705cxv6qgoi,
+			visited:hmtttiqqfa4mt9is1a7j
+		],
+		involved_in: [
+			assisted:1pv8k3p1wpuf0guf5bvm,
+			discovered:sh9zbsz5u705cxv6qgoi,
+			visited:hmtttiqqfa4mt9is1a7j
+		],
+		id: explorer:drake,
+		was: [
+			assisted:1pv8k3p1wpuf0guf5bvm
+		],
+		name: 'Drake'
+	}
+]'''
+skip-record-id-key = true
+
+*/
+-- Setup from the example above
+CREATE planet:unknown_planet;
+CREATE city:el_dorado          SET name = "El Dorado";
+CREATE explorer:drake          SET name = "Drake";
+CREATE explorer:local_guide    SET name = "Local Guide";
+
+RELATE explorer:drake->discovered->planet:unknown_planet;
+RELATE explorer:drake->visited->city:el_dorado;
+RELATE explorer:local_guide->assisted->explorer:drake;
+
+SELECT 
+    *,
+    ->? AS actions,
+    <-? AS was,
+    <->? AS involved_in
+FROM explorer:drake;
+```
+
+```surql title="Output"
+[
+	{
+		actions: [
+			discovered:sh9zbsz5u705cxv6qgoi,
+			visited:hmtttiqqfa4mt9is1a7j
+		],
+		involved_in: [
+			assisted:1pv8k3p1wpuf0guf5bvm,
+			discovered:sh9zbsz5u705cxv6qgoi,
+			visited:hmtttiqqfa4mt9is1a7j
+		],
+		id: explorer:drake,
+		was: [
+			assisted:1pv8k3p1wpuf0guf5bvm
+		],
+		name: 'Drake'
+	}
+]
+```
+
+Explanation:
+
+- `*`: Selects all fields of `explorer:drake`.
+- `->? AS actions`: Retrieves all outgoing relationships from Drake and aliases them as actions.
+- `<-? AS was`: Retrieves all incoming relationships to Drake and aliases them as was.
+- `<->? AS involved_in`: Retrieves all relationships connected to Drake, regardless of direction, and aliases them as `involved_in`.
+
+### Naming an edge with a marker
+
+<Since v="v4.1.0" />
+
+A step of a graph lookup can name the edge that it takes. A marker is written as `($name = edge_table)` in place of the edge table, and the name can be read by the later steps, by a `WHERE` clause on the next step, and by the modifiers of a [recursive path](#modifiers).
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[place:c, place:t]"
+
+*/
+-- Setup
+CREATE place:a, place:b, place:c, place:t;
+RELATE place:a->road->place:b SET km = 10;
+RELATE place:b->road->place:t SET km = 40;
+RELATE place:a->road->place:c SET km = 15;
+RELATE place:c->road->place:t SET km = 20;
+RELATE place:a->road->place:t SET km = 60;
+
+SELECT VALUE ->($r = road)->place[WHERE $r.km > 12] FROM ONLY place:a;
+```
+
+```surql title="Output"
+[place:c, place:t]
+```
+
+The query follows the roads out of `place:a` and keeps the places that are reached by a road of more than 12 km. The names `$auth`, `$access`, `$token` and `$session` are protected and cannot be used as markers.
+
+## Destructuring
+
+When working with nested data, you can destructure objects using the `.` and `{ ... }` idioms.
+
+For example,
+
+```surql title="Create a new person record"
+/**[test]
+
+[[test.results]]
+value = "[{ age: 21, id: person:1, name: 'John', obj: { a: 1, b: 2, c: { d: 3, e: 4, f: 5 } } }]"
+
+*/
+
+CREATE person:1 SET name = 'John', age = 21, obj = { a: 1, b: 2, c: { d: 3, e: 4, f: 5 } };
+```
+
+```surql title="Output"
+[
+	{
+		age: 21,
+		id: person:1,
+		name: 'John',
+		obj: {
+			a: 1,
+			b: 2,
+			c: {
+				d: 3,
+				e: 4,
+				f: 5
+			}
+		}
+	}
+]
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+{
+	obj: {
+		a: 1,
+		c: {
+			e: 4,
+			f: 5
+		}
+	}
+}'''
+
+*/
+-- Setup from the example above
+CREATE person:1 SET name = 'John', age = 21, obj = { a: 1, b: 2, c: { d: 3, e: 4, f: 5 } };
+
+SELECT obj.{ a, c.{ e, f } } FROM ONLY person:1;
+```
+
+```surql title="Output"
+{
+	obj: {
+		a: 1,
+		c: {
+			e: 4,
+			f: 5
+		}
+	}
+}
+```
+
+You can also OMIT fields that you don't want to destructure using the `OMIT` clause.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+{
+	age: 21,
+	id: person:1,
+	name: 'John',
+	obj: {
+		a: 1,
+		b: 2,
+		c: {
+			e: 4
+		}
+	}
+}'''
+
+*/
+-- Setup from the example above
+CREATE person:1 SET name = 'John', age = 21, obj = { a: 1, b: 2, c: { d: 3, e: 4, f: 5 } };
+
+SELECT * OMIT obj.c.{ d, f } FROM ONLY person:1;
+```
+
+```surql title="Output"
+{
+	age: 21,
+	id: person:1,
+	name: 'John',
+	obj: {
+		a: 1,
+		b: 2,
+		c: {
+			e: 4
+		}
+	}
+}
+```
+
+Extending the example in the [Graph Navigation](#graph-navigation) section, we can use the `->` idiom to navigate through the graph and destructure the `city` field.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		"->visited": {
+			"->city": [
+				{
+					id: city:el_dorado,
+					name: 'El Dorado'
+				}
+			]
+		}
+	}
+]'''
+
+*/
+-- Setup from the example above
+CREATE city:el_dorado          SET name = "El Dorado";
+CREATE explorer:drake          SET name = "Drake";
+
+RELATE explorer:drake->visited->city:el_dorado;
+
+SELECT ->visited->city.{name, id}
+FROM explorer:drake;
+```
+
+```surql title="Output"
+[
+	{
+		"->visited": {
+			"->city": [
+				{
+					id: city:el_dorado,
+					name: 'El Dorado'
+				}
+			]
+		}
+	}
+]
+```
+
+### Using aliases when destructuring
+
+The keyword `AS` is necessary inside `SELECT` statements when [using an alias](/docs/reference/query-language/statements/select#basic-usage) (a new name for a field).
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "{ location: (50, -5.4), num_people: 500 }"
+
+*/
+
+LET $town = {
+    location: (50.0, -5.4),
+    population: 500
+};
+
+SELECT 
+	location,
+	population AS num_people
+FROM ONLY $town;
+```
+
+```surql title="Output"
+{
+	location: (50, -5.4),
+	num_people: 500
+}
+```
+
+However, as destructuring involves defining the output shape of a new object, no `AS` keyword is needed. Instead, only the names of the fields are needed. Aliasing is done by choosing a new name, a `:` (colon) and the path to the value.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "{ location: (50, -5.4), num_people: 500 }"
+
+*/
+
+LET $town = {
+    location: (50.0, -5.4),
+    population: 500
+};
+
+RETURN $town.{
+    location,
+    num_people: population
+};
+```
+
+Conceptually, this is somewhat close to a `RETURN` statement.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "{ location: (50, -5.4), num_people: 500 }"
+
+*/
+
+LET $town = {
+    location: (50.0, -5.4),
+    population: 500
+};
+
+RETURN {
+    location: $town.location,
+    num_people: $town.population,
+};
+```
+
+### Destructuring the current item in a SELECT query
+
+The current record in a `SELECT` query can be accessed and destructured using the `@` operator.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: star:sun, name: 'The Sun' }]"
+
+[[test.results]]
+value = "[{ id: planet:earth, name: 'Earth' }]"
+
+[[test.results]]
+value = "[{ id: orbits:f82ipgyn1mfd7mj5tt51, in: planet:earth, out: star:sun }]"
+skip-record-id-key = true
+
+[[test.results]]
+value = "[{ id: planet:earth, name: 'Earth', orbits: [star:sun] }]"
+
+[[test.results]]
+value = '''[{ "": { id: planet:earth, name: 'Earth', orbits: [star:sun] } }]'''
+
+*/
+
+CREATE star:sun SET name = "The Sun";
+CREATE planet:earth SET name = "Earth";
+RELATE planet:earth->orbits->star:sun;
+
+-- Regular SELECT query
+SELECT 
+    name,
+    id,
+    ->orbits->star AS orbits
+FROM planet;
+
+-- SELECT query using `@` and destructuring
+SELECT @.{
+    name,
+    id,
+    orbits: ->orbits->star
+} FROM planet;
+```
+
+While the difference between the two methods is often cosmetic - aside from the note on aliases mentioned just above - using `@` to access the current record does lead to a different style of query that may be preferable. While a regular `SELECT` query first returns an array of results that can then be operated on, a `SELECT` query that uses `@` to access the current record can perform these operations first.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE star:sun SET name = "The Sun";
+CREATE planet:earth SET name = "Earth";
+RELATE planet:earth->orbits->star:sun;
+
+-- Use the .values() method to turn each record into
+-- an array of values, then return all inside an array
+SELECT @.{
+    name,
+    id,
+    orbits: ->orbits->star
+}.values()
+    FROM planet;
+
+-- Grab all records first, then use .map() to convert
+-- each one into an array of values
+(SELECT 
+    name,
+    id,
+    ->orbits->star AS orbits
+FROM planet)
+    .map(|$obj| $obj.values());
+```
+
+Most importantly, however, the `@` operator is often necessary when using [recursive paths](#recursive-paths).
+
+### Using expressions while destructuring
+
+<Since v="v3.0.0" />
+
+While the fields inside a destructuring operation have always been accessible, expressions were not. As of version `3.0.0.beta`, this limitation no longer exists.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: person:one, name: 'Aeon' }]"
+
+[[test.results]]
+value = "{ accessed_at: d'2025-10-02T06:18:26.751462Z', name: 'Aeon', name_length: 4 }"
+skip-datetime = true
+
+*/
+
+CREATE person:one SET name = "Aeon";
+
+person:one.{
+    name,
+	-- worked because 'name' can be accessed
+    name_length: name.len(),
+	-- an expression: did not work before, works now
+    accessed_at: time::now()
+};
+```
+
+```surql title="Output"
+{
+	accessed_at: d'2025-04-24T05:11:20.101Z',
+	name: 'Aeon',
+	name_length: 4
+}
+```
+
+Expressions inside a destructuring operation have the same [predefined parameters](/docs/reference/query-language/language-primitives/parameters#parent-this) as any other expression, such as `$this` to the current object and `$parent` to the previous one.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ age: 18, id: person:one }]"
+
+[[test.results]]
+value = "[{ age: 40, id: person:two }]"
+
+[[test.results]]
+value = "[{ age: 18, id: person:three }]"
+
+[[test.results]]
+value = "{ age: 18, id: person:one, same_age: [{ age: 18, id: person:one }, { age: 18, id: person:three }] }"
+
+[[test.results]]
+value = "{ age: 18, id: person:one, same_age: [{ age: 18, id: person:three }] }"
+
+*/
+
+CREATE person:one SET age = 18;
+CREATE person:two SET age = 40;
+CREATE person:three SET age = 18;
+
+-- Find all 'person' records of the same age as 'person:one'
+-- Here 'person:one' is the $parent of the inner operation
+person:one.{
+	id,
+    age,
+    same_age: SELECT * FROM person WHERE age = $parent.age
+};
+
+-- Now use array::complement to filter out the 'person:one' current record,
+-- which is the parameter $this
+person:one.{
+	id,
+    age,
+    same_age: array::complement(SELECT * FROM person
+      WHERE age = $parent.age, [$this])
+};
+```
+
+```surql title="Output"
+-------- Query --------
+
+{
+	age: 18,
+	id: person:one,
+	same_age: [
+		{
+			age: 18,
+			id: person:one
+		},
+		{
+			age: 18,
+			id: person:three
+		}
+	]
+}
+
+-------- Query --------
+
+{
+	age: 18,
+	id: person:one,
+	same_age: [
+		{
+			age: 18,
+			id: person:three
+		}
+	]
+}
+```
+
+### Keeping the other fields
+
+<Since v="v4.0.0" />
+
+A `...` entry at the end of a pattern keeps every field that the other entries did not name. This changes one field of an object and leaves the rest of the object as it was, without listing each of its fields:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+{
+	address: {
+		city: 'Calgary'
+	},
+	email: 'ann@example.com',
+	id: person:ann,
+	name: 'Ann'
+}'''
+
+*/
+CREATE person:ann SET
+	name = 'Ann',
+	email = 'ann@example.com',
+	address = { city: 'Calgary', street: '1 Main St' };
+
+person:ann.{ address: address.{ city }, ... };
+```
+
+```surql title="Output"
+{
+	address: {
+		city: 'Calgary'
+	},
+	email: 'ann@example.com',
+	id: person:ann,
+	name: 'Ann'
+}
+```
+
+The same works on a record link, to fetch only some fields of the linked record:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+{
+	author: {
+		name: 'Ann'
+	},
+	id: post:one,
+	title: 'Hello'
+}'''
+
+*/
+-- Setup from the example above
+CREATE person:ann SET
+	name = 'Ann',
+	email = 'ann@example.com',
+	address = { city: 'Calgary', street: '1 Main St' };
+
+CREATE post:one SET title = 'Hello', author = person:ann;
+
+post:one.{ author: author.{ name }, ... };
+```
+
+```surql title="Output"
+{
+	author: {
+		name: 'Ann'
+	},
+	id: post:one,
+	title: 'Hello'
+}
+```
+
+An entry claims the name it gives its output, not the field it reads. An alias with a new name therefore leaves the original field to `...`, so both appear in the result:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+{
+	author: person:ann,
+	id: post:one,
+	title: 'Hello',
+	writer: person:ann
+}'''
+
+*/
+-- Setup from the examples above
+CREATE person:ann SET
+	name = 'Ann',
+	email = 'ann@example.com',
+	address = { city: 'Calgary', street: '1 Main St' };
+CREATE post:one SET title = 'Hello', author = person:ann;
+
+post:one.{ writer: author, ... };
+```
+
+```surql title="Output"
+{
+	author: person:ann,
+	id: post:one,
+	title: 'Hello',
+	writer: person:ann
+}
+```
+
+`...` has to be the last entry in the pattern. It cannot be used in an [`OMIT`](/docs/reference/query-language/clauses/omit) clause, because it names no single field to remove.
+
+## Recursive paths
+
+A recursive path allows record link or graph traversal down to a specified depth, as opposed to manually putting together a query to navigate down each level.
+
+Using recursive graph traversal can be thought of as the equivalent of "show me all the third-generation descendants of Mr. Brown" as opposed to "show me the children and children's children and children's children's children of Mr. Brown".
+
+The following shows a recursive query that returns the names of people known by records that the record `person:tobie` knows.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+-- Get all names of people second to Tobie
+person:tobie.{2}(->friends_with->person).name;
+```
+
+Other graph databases call these queries variable-length patterns or k-hop queries. Cypher's `(a)-[:knows*1..3]->(b)`, which gives every record one to three hops away, is `.{1..3+collect}` in SurrealQL. Without `+collect`, a range returns only the records at the deepest level it reaches:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[person:b, person:c, person:d]"
+
+[[test.results]]
+value = "[person:d]"
+
+*/
+CREATE person:a, person:b, person:c, person:d;
+RELATE person:a->knows->person:b;
+RELATE person:b->knows->person:c;
+RELATE person:c->knows->person:d;
+
+-- Every record one to three hops away
+person:a.{1..3+collect}->knows->person;
+//- [person:b, person:c, person:d]
+
+-- Only the records at the deepest level reached
+person:a.{1..3}->knows->person;
+//- [person:d]
+```
+
+The same queries can also be written in [GQL](/docs/learn/querying/gql/overview), whose variable-length quantifier is `->{1,3}`.
+
+As the syntax of recursive queries tends to be complex to the untrained eye, the explanation below goes in order of difficulty, beginning with what queries were necessary before recursive paths were added in SurrealDB version 2.1.
+
+### Overview
+
+Take the following example that creates one planet, two countries, two states/provinces in each of these countries, and two cities in each of those states/provinces. The `CREATE` statements are followed by `UPDATE` statements to set record links between them, and `RELATE` to create bidirectional graph relations between them.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+CREATE
+	-- One planet
+	planet:earth,
+	-- Two countries
+	country:us, country:canada,
+	-- Four states/provinces
+	state:california, state:texas,
+	province:ontario, province:bc,
+	-- Eight cities
+	city:los_angeles, city:san_francisco,
+	city:houston,     city:dallas,
+	city:vancouver,   city:victoria,
+	city:toronto,     city:ottawa;
+
+-- Give them each names like 'earth', 'us', 'bc', etc.
+UPDATE planet, country, state, province, city SET name = id.id();
+
+-- Record and graph links from planet to country
+UPDATE planet:earth     SET next = [country:us, country:canada];
+RELATE planet:earth     ->has->    [country:us, country:canada];
+
+-- Record and graph links from country to state/province
+UPDATE country:us       SET next = [state:california, state:texas];
+UPDATE country:canada   SET next = [province:ontario, province:bc];
+RELATE country:us       ->has->    [state:california, state:texas];
+RELATE country:canada   ->has->    [province:bc, province:ontario];
+
+-- Record and graph links from state/province to city
+UPDATE state:california SET next = [city:los_angeles, city:san_francisco];
+UPDATE state:texas      SET next = [city:houston, city:dallas];
+UPDATE province:ontario SET next = [city:toronto, city:ottawa];
+UPDATE province:bc      SET next = [city:vancouver, city:victoria];
+RELATE state:california ->has->    [city:los_angeles, city:san_francisco];
+RELATE state:texas      ->has->    [city:houston, city:dallas];
+RELATE province:bc      ->has->    [city:vancouver, city:victoria];
+RELATE province:ontario ->has->    [city:toronto, city:ottawa];
+```
+
+While traversing each of these paths can be done manually, it requires a good deal of typing and knowing the exact depth to traverse.
+
+Here is an example using record links:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		cities: [
+			[
+				[
+					city:los_angeles,
+					city:san_francisco
+				],
+				[
+					city:houston,
+					city:dallas
+				]
+			],
+			[
+				[
+					city:toronto,
+					city:ottawa
+				],
+				[
+					city:vancouver,
+					city:victoria
+				]
+			]
+		],
+		countries: [
+			country:us,
+			country:canada
+		],
+		states_provinces: [
+			[
+				state:california,
+				state:texas
+			],
+			[
+				province:ontario,
+				province:bc
+			]
+		]
+	}
+]'''
+
+*/
+-- Setup from the example above
+CREATE
+	-- One planet
+	planet:earth,
+	-- Two countries
+	country:us, country:canada,
+	-- Four states/provinces
+	state:california, state:texas,
+	province:ontario, province:bc,
+	-- Eight cities
+	city:los_angeles, city:san_francisco,
+	city:houston,     city:dallas,
+	city:vancouver,   city:victoria,
+	city:toronto,     city:ottawa;
+UPDATE planet:earth     SET next = [country:us, country:canada];
+UPDATE country:us       SET next = [state:california, state:texas];
+UPDATE country:canada   SET next = [province:ontario, province:bc];
+UPDATE state:california SET next = [city:los_angeles, city:san_francisco];
+UPDATE state:texas      SET next = [city:houston, city:dallas];
+UPDATE province:ontario SET next = [city:toronto, city:ottawa];
+UPDATE province:bc      SET next = [city:vancouver, city:victoria];
+
+SELECT 
+	next AS countries,
+	next.next AS states_provinces,
+	next.next.next AS cities
+FROM planet:earth;
+```
+
+```surql title="Output"
+[
+	{
+		cities: [
+			[
+				[
+					city:los_angeles,
+					city:san_francisco
+				],
+				[
+					city:houston,
+					city:dallas
+				]
+			],
+			[
+				[
+					city:toronto,
+					city:ottawa
+				],
+				[
+					city:vancouver,
+					city:victoria
+				]
+			]
+		],
+		countries: [
+			country:us,
+			country:canada
+		],
+		states_provinces: [
+			[
+				state:california,
+				state:texas
+			],
+			[
+				province:ontario,
+				province:bc
+			]
+		]
+	}
+]
+```
+
+And here is an example using graph links.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE
+	-- One planet
+	planet:earth,
+	-- Two countries
+	country:us, country:canada,
+	-- Four states/provinces
+	state:california, state:texas,
+	province:ontario, province:bc,
+	-- Eight cities
+	city:los_angeles, city:san_francisco,
+	city:houston,     city:dallas,
+	city:vancouver,   city:victoria,
+	city:toronto,     city:ottawa;
+RELATE planet:earth     ->has->    [country:us, country:canada];
+RELATE country:us       ->has->    [state:california, state:texas];
+RELATE country:canada   ->has->    [province:bc, province:ontario];
+RELATE state:california ->has->    [city:los_angeles, city:san_francisco];
+RELATE state:texas      ->has->    [city:houston, city:dallas];
+RELATE province:bc      ->has->    [city:vancouver, city:victoria];
+RELATE province:ontario ->has->    [city:toronto, city:ottawa];
+
+SELECT 
+	-- Show all `country` records located at `out`
+	->has->country AS countries,
+	-- Show all `province` or `state` records located at `out`	
+	->has->country->has->(province, state) AS state_provinces,
+	-- Or use (?) to show any type of record located at `out`
+	->has->(?)->has->(?)->has->(?) AS cities
+FROM planet:earth;
+```
+
+```surql title="Possible output"
+[
+	{
+		cities: [
+			city:toronto,
+			city:ottawa,
+			city:vancouver,
+			city:victoria,
+			city:dallas,
+			city:houston,
+			city:los_angeles,
+			city:san_francisco
+		],
+		countries: [
+			country:canada,
+			country:us
+		],
+		state_provinces: [
+			province:ontario,
+			province:bc,
+			state:texas,
+			state:california
+		]
+	}
+]
+```
+
+### Basics of recursive paths
+
+Using a recursive path allows you to instead set the number of steps to follow instead of manually typing. A recursive path is made by isolating `{}` braces in between two dots, inside which the number of steps is indicated.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE
+	-- One planet
+	planet:earth,
+	-- Two countries
+	country:us, country:canada,
+	-- Four states/provinces
+	state:california, state:texas,
+	province:ontario, province:bc,
+	-- Eight cities
+	city:los_angeles, city:san_francisco,
+	city:houston,     city:dallas,
+	city:vancouver,   city:victoria,
+	city:toronto,     city:ottawa;
+UPDATE planet:earth     SET next = [country:us, country:canada];
+UPDATE country:us       SET next = [state:california, state:texas];
+UPDATE country:canada   SET next = [province:ontario, province:bc];
+UPDATE state:california SET next = [city:los_angeles, city:san_francisco];
+UPDATE state:texas      SET next = [city:houston, city:dallas];
+UPDATE province:ontario SET next = [city:toronto, city:ottawa];
+UPDATE province:bc      SET next = [city:vancouver, city:victoria];
+RELATE planet:earth     ->has->    [country:us, country:canada];
+RELATE country:us       ->has->    [state:california, state:texas];
+RELATE country:canada   ->has->    [province:bc, province:ontario];
+RELATE state:california ->has->    [city:los_angeles, city:san_francisco];
+RELATE state:texas      ->has->    [city:houston, city:dallas];
+RELATE province:bc      ->has->    [city:vancouver, city:victoria];
+RELATE province:ontario ->has->    [city:toronto, city:ottawa];
+
+-- Two steps down the record links at the `next` field
+planet:earth.{2}.next;
+-- Two steps down the `has` graph relation
+planet:earth.{2}->has->(?);
+```
+
+```surql title="Possible output"
+[
+	state:california,
+	state:texas,
+	province:ontario,
+	province:bc
+]
+```
+
+The number of steps can be any integer from 1 to 256.
+
+```surql
+/**[test]
+
+[[test.results]]
+match = "$result = 'Found 0 for bound but expected at least 1.' OR $error = 'Found 0 for bound but expected at least 1.'"
+
+[[test.results]]
+match = "$result = 'Found 500 for bound but expected 256 at most.' OR $error = 'Found 500 for bound but expected 256 at most.'"
+
+*/
+planet:earth.{0}->has->(?);
+//- 'Found 0 for bound but expected at least 1.'
+planet:earth.{500}->has->(?);
+//- 'Found 500 for bound but expected 256 at most.'
+```
+
+A range can be inserted into the braces to indicate a desired minimum and maximum depth.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	city:toronto,
+	city:ottawa,
+	city:vancouver,
+	city:victoria,
+	city:dallas,
+	city:houston,
+	city:los_angeles,
+	city:san_francisco
+]'''
+
+*/
+-- Returns [] because no 4th-level relations exist
+planet:earth.{4}->has->(?);
+-- Returns `city` records located at depth 3
+planet:earth.{1..4}->has->(?);
+-- Open-ended range: also returns `city` records at depth 3
+planet:earth.{..}->has->(?);
+```
+
+```surql title="Output"
+[
+	city:toronto,
+	city:ottawa,
+	city:vancouver,
+	city:victoria,
+	city:dallas,
+	city:houston,
+	city:los_angeles,
+	city:san_francisco
+]
+```
+
+In the planet example, the depths line up as follows. A fixed depth returns the records at that depth, and a range returns the records where the walk stops:
+
+<img src="~/assets/img/diagrams/light/recursive-depth-light.webp" darkSrc="~/assets/img/diagrams/recursive-depth.webp" alt="The planet tree in rows by depth. Depth 0 is planet:earth, depth 1 the two countries, depth 2 the four states and provinces, and depth 3 the eight cities. planet:earth.{2}->has->(?) returns depth 2. planet:earth.{1..4}->has->(?) and planet:earth.{..}->has->(?) both return depth 3, where the walk stops. planet:earth.{4}->has->(?) returns an empty array, because no city has a has edge." />
+
+### Using () to provide instructions at each depth
+
+Parentheses can be added to a recursive query. To explain their use, consider the following example that attempts to traverse up to a depth of 3 and return the `name` of the records at that level.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+planet:earth.{1..3}->has->(?).name;
+```
+
+Unfortunately, the output shows that the query stopped at a depth of one. This is because the query is instructing the database to recurse the entire `->has->(?).name` path between 1 and 3 times, but after the first recursion it has reached a string. And a string on its own is of no use in a `->has->(?)` graph query which expects a record ID.
+
+```surql title="Output"
+[
+	'canada',
+	'us'
+]
+```
+
+In fact, the above query is equivalent to the following statement which encloses `->has->(?).name` in parentheses.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+planet:earth.{1..3}(->has->(?).name);
+```
+
+To make the query work, we can shrink the area enclosed in the parentheses to `->has->(?)`, isolating the part to recurse before moving on to `.name`. It will repeat as many times as instructed and only then move on to the `name` field.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = '''
+[
+	'toronto',
+	'ottawa',
+	'vancouver',
+	'victoria',
+	'dallas',
+	'houston',
+	'los_angeles',
+	'san_francisco'
+]'''
+
+*/
+planet:earth.{1..3}(->has->(?)).name;
+```
+
+```surql title="Output"
+[
+	'toronto',
+	'ottawa',
+	'vancouver',
+	'victoria',
+	'dallas',
+	'houston',
+	'los_angeles',
+	'san_francisco'
+]
+```
+
+The syntax for the query above can be broken down as follows.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+-- starting point
+planet:earth
+-- desired depth
+	.{1..3}
+-- instructions for current document
+	(->has->(?))
+-- leftover idiom path
+	.{name, id};
+```
+
+### Using `@` to refer to the current record
+
+The `@` symbol is used in recursive queries to refer to the current document. This is needed in recursive `SELECT` queries, as without it there is no way to know the context.
+
+```surql notest title="Unparsable queries"
+-- Parse error: what is the `.` referring to?
+-- DB: "Call recursive query on a `planet`? Its `name` field? Something else?"
+SELECT .{1..3}(->has->(?)) FROM planet;
+
+-- A similar query that can't be parsed
+-- DB: "Call .len() on what?"
+SELECT .len() FROM planet;
+```
+
+Adding `@` allows the parser to know that the current `planet` record is the starting point for the rest of the query.
+
+```surql title="Parsable queries"
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE
+	-- One planet
+	planet:earth,
+	-- Two countries
+	country:us, country:canada,
+	-- Four states/provinces
+	state:california, state:texas,
+	province:ontario, province:bc,
+	-- Eight cities
+	city:los_angeles, city:san_francisco,
+	city:houston,     city:dallas,
+	city:vancouver,   city:victoria,
+	city:toronto,     city:ottawa;
+-- Give them each names like 'earth', 'us', 'bc', etc.
+UPDATE planet, country, state, province, city SET name = id.id();
+RELATE planet:earth     ->has->    [country:us, country:canada];
+RELATE country:us       ->has->    [state:california, state:texas];
+RELATE country:canada   ->has->    [province:bc, province:ontario];
+RELATE state:california ->has->    [city:los_angeles, city:san_francisco];
+RELATE state:texas      ->has->    [city:houston, city:dallas];
+RELATE province:bc      ->has->    [city:vancouver, city:victoria];
+RELATE province:ontario ->has->    [city:toronto, city:ottawa];
+
+-- Will now call `.{1..3}(has->(?))` on every planet record it finds
+SELECT @.{1..3}(->has->(?)) AS cities FROM planet;
+-- Will now call `.len()` on every `name` field it finds
+SELECT name.len()           AS length FROM planet;
+```
+
+### Using `{}` and `.@` to combine results
+
+Inside the structure of a recursive graph query, the `@` symbol is used in the form of `.@` at the end of a path to inform the database that this is the path to be repeated during the recursion. This allows not just the fields on the final depth of the query to be returned, but each one along the way as well.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE
+	-- One planet
+	planet:earth,
+	-- Two countries
+	country:us, country:canada,
+	-- Four states/provinces
+	state:california, state:texas,
+	province:ontario, province:bc,
+	-- Eight cities
+	city:los_angeles, city:san_francisco,
+	city:houston,     city:dallas,
+	city:vancouver,   city:victoria,
+	city:toronto,     city:ottawa;
+-- Give them each names like 'earth', 'us', 'bc', etc.
+UPDATE planet, country, state, province, city SET name = id.id();
+RELATE planet:earth     ->has->    [country:us, country:canada];
+RELATE country:us       ->has->    [state:california, state:texas];
+RELATE country:canada   ->has->    [province:bc, province:ontario];
+RELATE state:california ->has->    [city:los_angeles, city:san_francisco];
+RELATE state:texas      ->has->    [city:houston, city:dallas];
+RELATE province:bc      ->has->    [city:vancouver, city:victoria];
+RELATE province:ontario ->has->    [city:toronto, city:ottawa];
+
+planet:earth
+	.{1..2}
+	.{
+		name, 
+		id,
+-- Query with ->has->(?) on the current record
+		contains: ->has->(?).@
+	};
+```
+
+```surql title="Possible output"
+{
+	contains: [
+		{
+			contains: [
+				province:ontario,
+				province:bc
+			],
+			id: country:canada,
+			name: 'canada'
+		},
+		{
+			contains: [
+				state:texas,
+				state:california
+			],
+			id: country:us,
+			name: 'us'
+		}
+	],
+	id: planet:earth,
+	name: 'earth'
+}
+```
+
+The following two rules of thumb explain how the syntax inside the structure of the query works.
+
+- The individual fields inside a recursive query are simply populated at each point,
+- The field with `.@` is used as the gateway to the next depth.
+
+To see this visually, here is the unfolded output of the query above. The `name` and `id` fields appear at each point, while `contains` is used to move on to the next depth.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE
+	-- One planet
+	planet:earth,
+	-- Two countries
+	country:us, country:canada,
+	-- Four states/provinces
+	state:california, state:texas,
+	province:ontario, province:bc,
+	-- Eight cities
+	city:los_angeles, city:san_francisco,
+	city:houston,     city:dallas,
+	city:vancouver,   city:victoria,
+	city:toronto,     city:ottawa;
+-- Give them each names like 'earth', 'us', 'bc', etc.
+UPDATE planet, country, state, province, city SET name = id.id();
+RELATE planet:earth     ->has->    [country:us, country:canada];
+RELATE country:us       ->has->    [state:california, state:texas];
+RELATE country:canada   ->has->    [province:bc, province:ontario];
+RELATE state:california ->has->    [city:los_angeles, city:san_francisco];
+RELATE state:texas      ->has->    [city:houston, city:dallas];
+RELATE province:bc      ->has->    [city:vancouver, city:victoria];
+RELATE province:ontario ->has->    [city:toronto, city:ottawa];
+
+-- Original query
+planet:earth.{1..2}.{ name, id, contains: ->has->(?).@ };
+
+-- Unfolds to:
+planet:earth
+	.{
+		name, 
+		id,
+		contains: ->has->(?).{
+		  name, 
+		  id,
+		  contains: ->has->(?)
+	    }
+	};
+```
+
+Similarly, only one `.@` can be present inside such a query, as this is the path that is used to follow the recursive query until the end.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE
+	-- One planet
+	planet:earth,
+	-- Two countries
+	country:us, country:canada,
+	-- Four states/provinces
+	state:california, state:texas,
+	province:ontario, province:bc,
+	-- Eight cities
+	city:los_angeles, city:san_francisco,
+	city:houston,     city:dallas,
+	city:vancouver,   city:victoria,
+	city:toronto,     city:ottawa;
+-- Give them each names like 'earth', 'us', 'bc', etc.
+UPDATE planet, country, state, province, city SET name = id.id();
+RELATE planet:earth     ->has->    [country:us, country:canada];
+RELATE country:us       ->has->    [state:california, state:texas];
+RELATE country:canada   ->has->    [province:bc, province:ontario];
+RELATE state:california ->has->    [city:los_angeles, city:san_francisco];
+RELATE state:texas      ->has->    [city:houston, city:dallas];
+RELATE province:bc      ->has->    [city:vancouver, city:victoria];
+RELATE province:ontario ->has->    [city:toronto, city:ottawa];
+
+planet:earth
+	.{1..2}
+	.{
+		name, 
+		id,
+-- Query with ->has->(?) on the current record
+		contains: ->has->(?).@,
+        contains2: ->has->(?).@
+	};
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+'Tried to use a `@` repeat recurse symbol in a position where it is not supported'
+```
+
+Here are some more simple examples of recursive queries and notes on the output they generate.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ friends: [person:jaime, person:micha], id: person:tobie, name: 'Tobie' }, { friends: [person:mary], id: person:jaime, name: 'Jaime' }, { friends: [person:john], id: person:micha, name: 'Micha' }, { id: person:john, name: 'John' }, { id: person:mary, name: 'Mary' }, { id: person:tim, name: 'Tim' }]"
+
+[[test.results]]
+value = "[{ id: knows:1, in: person:tobie, out: person:jaime }, { id: knows:2, in: person:tobie, out: person:micha }, { id: knows:3, in: person:micha, out: person:john }, { id: knows:4, in: person:jaime, out: person:mary }, { id: knows:5, in: person:mary, out: person:tim }]"
+
+[[test.results]]
+value = "['Tim']"
+
+[[test.results]]
+value = "['Tim']"
+
+[[test.results]]
+value = "['Tim']"
+
+[[test.results]]
+value = "['Tim']"
+
+[[test.results]]
+value = "{ connections: [{ connections: [{ connections: [{ connections: [], id: person:tim, name: 'Tim' }], id: person:mary, name: 'Mary' }], id: person:jaime, name: 'Jaime' }, { connections: [{ connections: [], id: person:john, name: 'John' }], id: person:micha, name: 'Micha' }], id: person:tobie, name: 'Tobie' }"
+
+[[test.results]]
+value = "[{ names_2nds: ['Tim'] }, { names_2nds: [] }, { names_2nds: ['Tim'] }, { names_2nds: ['John'] }, { names_2nds: [] }, { names_2nds: ['Tim'] }]]"
+
+[[test.results]]
+error = false
+
+*/
+
+INSERT INTO person [
+	{ id: person:tobie, name: 'Tobie', friends: [person:jaime, person:micha] },
+	{ id: person:jaime, name: 'Jaime', friends: [person:mary] },
+	{ id: person:micha, name: 'Micha', friends: [person:john] },
+	{ id: person:john, name: 'John' },
+	{ id: person:mary, name: 'Mary' },
+	{ id: person:tim, name: 'Tim' },
+];
+
+INSERT RELATION INTO knows [
+	{ id: knows:1, in: person:tobie, out: person:jaime },
+	{ id: knows:2, in: person:tobie, out: person:micha },
+	{ id: knows:3, in: person:micha, out: person:john },
+	{ id: knows:4, in: person:jaime, out: person:mary },
+	{ id: knows:5, in: person:mary, out: person:tim },
+];
+
+-- Any depth
+person:tobie.{..}(->knows->person).name;
+
+-- Minimum 2, maximum 5 iterations of recursion (or either)
+person:tobie.{2..6}(->knows->person).name;
+person:tobie.{2..}(->knows->person).name;
+person:tobie.{..6}(->knows->person).name;
+
+-- Generate complex recursive tree structures:
+-- Fetches connections up to 3 levels deep, 
+-- collecting their name, id, and connections along the way
+-- 3 levels, because the first iteration is used to collect
+-- the details for person:tobie
+person:tobie.{..4}.{ id, name, connections: ->knows->person.@ };
+
+-- @ is a shortcut to the current document, and acts as a shorthand to start an idiom path.
+-- The "." can optionally be omitted
+SELECT @{1..4}(->knows->person).name AS names_2nds FROM person;
+
+-- Recursive idioms work with any idiom parts, not limited to graphs
+-- Here, we recursively fetch friends and then collect their names
+person:tobie.{1..5}(.friend).name;
+```
+
+### Behaviour of recursive queries
+
+Recursive queries follow a few rules to determine how far to traverse and what to return. They are:
+
+- Every step must produce a record, or an array of records. A record link and a graph traversal both satisfy this, while a step that lands on any other value ends the query with `Expected a record ID during recursive traversal`. This is what a recursive path can follow, so a path that projects a field partway through, such as `person:one.{1..2}.likes.name`, fails on the second iteration (which begins at the string `name` as opposed to a record ID) rather than returning names.
+- `NONE`, `NULL`, and arrays which are empty or contain only `NONE` and/or `NULL` are considered a dead end.
+- An iteration with the same value as the previous one is also considered a dead end.
+- If an iteration with a dead end does not reach the minimum depth, it returns `NONE`.
+- If it has already passed the minimum depth, it returns the last valid value.
+- During each iteration, if it encounters an array value, all dead end values are automatically filtered out, ensuring no empty paths are included.
+
+### Filtering recursive fields
+
+Recursive syntax is not just useful in creating recursive queries, but parsing them as well. Take the following example that creates some `person` records, gives each of them two friends, and then traverses the `friends_with` graph for the first `person` records to find its friends, friends of friends, and friends of friends of friends. Since every level except the last contains another `connections` field, adding a `.{some_number}.connections` to a `RETURN` statement is all that is needed to drill down to a certain depth.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+CREATE |person:1..21| RETURN NONE;
+FOR $person IN SELECT * FROM person {
+    LET $friends = (SELECT * FROM person
+      WHERE id != $person.id ORDER BY rand() LIMIT 2);
+    RELATE $person->friends_with->$friends;
+};
+
+LET $third_degree = person:1.{..3}.{
+	id,
+	connections: ->friends_with->person.@
+};
+-- Object containing array of arrays of arrays of 'person'
+RETURN $third_degree;
+-- All connections: an array of arrays of arrays of 'person'
+RETURN $third_degree.connections;
+-- Secondary connections: an array of arrays of 'person'
+RETURN $third_degree.{2}.connections;
+-- Tertiary connections: an array of 'person'
+RETURN $third_degree.{3}.connections;
+-- Tertiary connections with aliased fields and original 'person' info
+RETURN $third_degree.{
+		original_person: id, 
+		third_degree_friends: connections.{2}.connections
+};
+```
+
+Possible output of the final query:
+
+```surql title="Output for third_degree_friends query"
+{
+	original_person: person:1,
+	third_degree_friends: [
+		person:13,
+		person:3,
+		person:14,
+		person:10,
+		person:8,
+		person:3,
+		person:3,
+		person:14
+	]
+}
+```
+
+### Path and unique node collection, shortest path
+
+SurrealDB has a number of built-in algorithms that allow recursive queries to collect all paths, all unique nodes, and to find the shortest path to a record. These can be used by adding the following keywords to the part of the recursive syntax that specifies the depth to recurse:
+
+- `{..+path}`: used to collect all walked paths.
+- `{..+collect}`: used to collect all unique nodes walked.
+- `{..+shortest=record:id}`: used to find the shortest path to a specified record id, such as `person:tobie` or `person:one`.
+
+The originating (first) record is excluded from these paths by default. However, it can be included by adding `+inclusive` to the syntax above.
+
+- `{..+path+inclusive}`
+- `{..+collect+inclusive}`
+- `{..+shortest=record:id+inclusive}`
+
+To demonstrate the output of these three algorithms, take the following example showing a small network of friends. The network begins with `person:you`, followed by two friends (`person:friend1`, `person:friend2`), then three acquaintances known by these friends (`person:acquaintance1`, `person:acquaintance2`, `person:acquaintance3`), and finally a movie star (`person:star`) who is known by only one of the acquaintances.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: person:you }, { id: person:friend1 }, { id: person:friend2 }, { id: person:acquaintance1 }, { id: person:acquaintance2 }, { id: person:acquaintance3 }, { id: person:star }]"
+
+[[test.results]]
+value = "[{ id: knows:t0vskyuxfo8ep690qmvn, in: person:you, out: person:friend1 }, { id: knows:lmrbc2ulucbisj3d4g8c, in: person:you, out: person:friend2 }]"
+skip-record-id-key = true
+
+[[test.results]]
+value = "[{ id: knows:ii6hy975mujo4ebj31c6, in: person:friend1, out: person:friend2 }]"
+skip-record-id-key = true
+
+[[test.results]]
+value = "[{ id: knows:34sl0hiziybz7qptund0, in: person:friend2, out: person:acquaintance1 }, { id: knows:i8obr2oigpouoz2a8x7c, in: person:friend2, out: person:acquaintance2 }, { id: knows:2b5xde4qq5lorz2d2icw, in: person:friend2, out: person:acquaintance3 }]"
+skip-record-id-key = true
+
+[[test.results]]
+value = "[{ id: knows:vfmcfxumr4ptpdeo2979, in: person:acquaintance3, out: person:star }]"
+skip-record-id-key = true
+
+*/
+
+CREATE 
+	person:you, 
+	person:friend1, person:friend2, 
+	person:acquaintance1, person:acquaintance2, person:acquaintance3, 
+	person:star;
+
+-- You have two friends
+RELATE person:you->knows->[person:friend1, person:friend2];
+-- The first friend is shy and only knows one other person
+RELATE person:friend1->knows->person:friend2;
+-- The second friend is very social and knows many people you barely know
+RELATE person:friend2->knows->[person:acquaintance1, person:acquaintance2, person:acquaintance3];
+-- One of those people knows the movie star
+RELATE person:acquaintance3->knows->person:star;
+```
+
+This representation of this small network of friends allows us to visualise the issues that these three algorithms solve. Using `+path` will output all of the possible paths from `person:you`, `+collect` will collect all of the records in this network, and `+shortest=person:star` will find the shortest path.
+
+<img src="~/assets/img/diagrams/light/recursive-path-algorithms-light.webp" darkSrc="~/assets/img/diagrams/recursive-path-algorithms.webp" alt="The same friend network drawn three times. person:you knows friend1 and friend2, friend1 knows friend2, friend2 knows acquaintance1, acquaintance2 and acquaintance3, and acquaintance3 knows star. With +path, the output is six paths, one for each route to a record with no further edge. With +shortest=person:star, the path friend2, acquaintance3, star is highlighted. With +collect, the records are numbered in output order: friend1, friend2, acquaintance2, acquaintance1, acquaintance3, star." />
+
+After specifying an algorithm to use, such as `{..+path}`, add the path that should be followed, in this case `->knows->person`.
+
+#### +path
+
+Adding `+path` will output all of the possible paths starting from `person:you`.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = '''
+[
+	[
+		person:friend2,
+		person:acquaintance2
+	],
+	[
+		person:friend2,
+		person:acquaintance1
+	],
+	[
+		person:friend1,
+		person:friend2,
+		person:acquaintance2
+	],
+	[
+		person:friend1,
+		person:friend2,
+		person:acquaintance1
+	],
+	[
+		person:friend2,
+		person:acquaintance3,
+		person:star
+	],
+	[
+		person:friend1,
+		person:friend2,
+		person:acquaintance3,
+		person:star
+	]
+]'''
+
+*/
+person:you.{..+path}->knows->person;
+```
+
+```surql title="Output"
+[
+	[
+		person:friend2,
+		person:acquaintance2
+	],
+	[
+		person:friend2,
+		person:acquaintance1
+	],
+	[
+		person:friend1,
+		person:friend2,
+		person:acquaintance2
+	],
+	[
+		person:friend1,
+		person:friend2,
+		person:acquaintance1
+	],
+	[
+		person:friend2,
+		person:acquaintance3,
+		person:star
+	],
+	[
+		person:friend1,
+		person:friend2,
+		person:acquaintance3,
+		person:star
+	]
+]
+```
+
+#### +shortest
+
+As the output of the previous example is fairly short, we can see that there are two ways to get from `person:you` to the movie star at `person:star`, one of which is one step shorter than the other.
+
+To get the database to find the shortest path instead, change the algorithm to `+shortest=person:star`.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = '''
+[
+	person:friend2,
+	person:acquaintance3,
+	person:star
+]'''
+
+*/
+person:you.{..+shortest=person:star}->knows->person;
+```
+
+```surql title="Output"
+[
+	person:friend2,
+	person:acquaintance3,
+	person:star
+]
+```
+
+The part after `+shortest` can also take a parameter if it is a record ID. The following example will return the same result as the previous one.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE 
+	person:you, 
+	person:friend1, person:friend2, 
+	person:acquaintance1, person:acquaintance2, person:acquaintance3, 
+	person:star;
+RELATE person:you->knows->[person:friend1, person:friend2];
+RELATE person:friend1->knows->person:friend2;
+RELATE person:friend2->knows->[person:acquaintance1, person:acquaintance2, person:acquaintance3];
+RELATE person:acquaintance3->knows->person:star;
+
+LET $you = person:you;
+LET $star = person:star;
+$you.{..+shortest=$star}->knows->person;
+```
+
+Where several paths have the same shortest length, `+shortest` returns only one of them. From SurrealDB 4.1, the [`+ranks=1`](#modifiers) modifier returns all of them. Before 4.1, take the length of the shortest path and use it as the depth for `+path`, which then returns every path of exactly that many steps. Then keep the paths that end at the target. The depth must be a literal number, so this takes two queries. With one more edge added to the network above, two paths of three steps reach `person:star`:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "3"
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+RELATE person:friend1->knows->person:acquaintance3;
+
+LET $shortest = person:you.{..+shortest=person:star}->knows->person;
+$shortest.len();
+//- 3
+
+LET $paths = person:you.{3+path}->knows->person;
+$paths.filter(|$p| $p.last() = person:star);
+```
+
+```surql title="Possible output"
+[
+	[person:friend2, person:acquaintance3, person:star],
+	[person:friend1, person:acquaintance3, person:star]
+]
+```
+
+The paths are stored in a parameter before filtering because a method written directly after a recursive path is applied inside the recursion, not to its result.
+
+#### +collect
+
+Using `+collect` will collect all of the unique collected records. As this collection is created by moving recursively one level at a time, the output will show the closest connections first and least close connections at the end.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = '''
+[
+	person:friend1,
+	person:friend2,
+	person:acquaintance2,
+	person:acquaintance1,
+	person:acquaintance3,
+	person:star
+]'''
+
+*/
+person:you.{..+collect}->knows->person;
+```
+
+```surql title="Output"
+[
+	person:friend1,
+	person:friend2,
+	person:acquaintance2,
+	person:acquaintance1,
+	person:acquaintance3,
+	person:star
+]
+```
+
+#### +inclusive
+
+Adding `+inclusive` will show the same output, except that the original `person:you` record will also be present.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+person:you.{..+shortest=person:star+inclusive}->knows->person;
+person:you.{..+collect+inclusive}->knows->person;
+```
+
+```surql title="Output"
+-------- Query --------
+
+[
+	person:you,
+	person:friend2,
+	person:acquaintance3,
+	person:star
+]
+
+-------- Query --------
+
+[
+	person:you,
+	person:friend1,
+	person:friend2,
+	person:acquaintance2,
+	person:acquaintance1,
+	person:acquaintance3,
+	person:star
+]
+```
+
+#### Modifiers
+
+<Since v="v4.1.0" />
+
+A recursion takes modifiers after its depth range. A modifier is written `+name` or `+name=value`, and any number of them can follow the range, in any order. A value is a record, a number or an expression in parentheses. All outputs follow the same rules, so a target, a cycle mode or a cut means the same for `+path`, `+collect` and `+shortest`.
+
+With several modifiers, each can go on its own line after the depth range, which is also how `--pretty` prints them. The depth range stays directly after the `{`, with no space or line break before it.
+
+The example below builds up a query on a small road network, one modifier at a time. Without modifiers, `+shortest` finds the path with the fewest steps, which is the direct road. The `+weight` modifier gives each step a cost, read from the edge through a [marker](#naming-an-edge-with-a-marker), and `+shortest` then finds the cheapest path. The `+budget` modifier sets the most that a path may cost, and the result is `NONE` when no path stays within it:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[place:t]"
+
+[[test.results]]
+value = "[place:c, place:t]"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[place:c, place:t]"
+
+*/
+-- Setup
+CREATE place:a, place:b, place:c, place:t;
+RELATE place:a->road->place:b SET km = 10;
+RELATE place:b->road->place:t SET km = 40;
+RELATE place:a->road->place:c SET km = 15;
+RELATE place:c->road->place:t SET km = 20;
+RELATE place:a->road->place:t SET km = 60;
+
+place:a.{..+shortest=place:t}(->road->place);
+//- [place:t]
+
+place:a.{..+shortest=place:t+weight=($e.km)}(->($e = road)->place);
+//- [place:c, place:t]
+
+place:a.{..
+	+shortest=place:t
+	+weight=($e.km)
+	+budget=30
+}(->($e = road)->place);
+//- NONE
+
+place:a.{..
+	+shortest=place:t
+	+weight=($e.km)
+	+budget=35
+}(->($e = road)->place);
+//- [place:c, place:t]
+```
+
+The modifiers are grouped below by what they do.
+
+##### Which paths to follow
+
+| Modifier | Meaning |
+| --- | --- |
+| `+walk` | A path may repeat a node. It applies to the default output and to `+path` only. |
+| `+acyclic` | A path repeats no node, and does not return to the node it started from. |
+| `+simple` | A path repeats no node, except that it may end at the node it started from. |
+
+##### Where to stop
+
+| Modifier | Meaning |
+| --- | --- |
+| `+until=X` | The goal. `X` is a record, an array of records, or a condition in parentheses that reads the reached node. A path stops when it reaches the goal. |
+| `+prune=C` | A barrier. A path stops at a node that matches the condition `C`, and the node is kept. |
+
+##### Which paths to keep
+
+| Modifier | Meaning |
+| --- | --- |
+| `+limit=N` | Keeps `N` paths. |
+| `+ranks=N` | Keeps every path of the `N` shortest lengths, so `+ranks=1` keeps all the paths that tie for shortest. |
+| `+each` | Applies `+limit` to each target on its own. It needs `+until` or `+shortest=X`. |
+
+##### What a step costs
+
+| Modifier | Meaning |
+| --- | --- |
+| `+weight=E` | The cost of a step, as an expression. The search tries the cheapest paths first. |
+| `+heuristic=E` | An estimate of the cost still to go to the target, which turns the search into an A* search. |
+| `+budget=N` | The most that a path may cost in total. |
+
+##### The nodes at each depth
+
+The `+levels` modifier is an output of its own. It returns the nodes found at each depth, as one array for each depth.
+
+##### Expressions
+
+An expression in a modifier can read `$from`, the node that a step leaves, `$path`, the nodes walked so far, and `$target`, the target of the search. The reached node is the document, so `role = 'vp'` reads the field `role` of that node. A step can be named with a marker so that an expression reads the edge it took, as in `+weight=($e.km)`. A combination of modifiers that has no meaning is a parse error that names the modifier which does not fit.
+
+The next example uses a small rail network. It shows every shortest route from Amsterdam to Paris, every ring that returns to Amsterdam without visiting another city twice, and the cities found at each depth:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[[city:ber, city:par], [city:bru, city:par]]"
+
+[[test.results]]
+value = "[[city:ber, city:par, city:ams], [city:bru, city:par, city:ams]]"
+
+[[test.results]]
+value = "[[city:bru, city:ber], [city:par], [city:ams, city:lyo]]"
+
+*/
+-- Setup
+CREATE city:ams, city:bru, city:ber, city:par, city:lyo;
+RELATE city:ams->train->city:bru;
+RELATE city:ams->train->city:ber;
+RELATE city:bru->train->city:par;
+RELATE city:ber->train->city:par;
+RELATE city:par->train->city:lyo;
+RELATE city:par->train->city:ams;
+
+array::sort(city:ams.{..+shortest=city:par+ranks=1}(->train->city));
+//- [[city:ber, city:par], [city:bru, city:par]]
+
+array::sort(city:ams.{..+path+until=city:ams+simple}(->train->city));
+//- [[city:ber, city:par, city:ams], [city:bru, city:par, city:ams]]
+
+city:ams.{..+levels}(->train->city);
+//- [[city:bru, city:ber], [city:par], [city:ams, city:lyo]]
+```
+
+The paths are sorted because the order in which tied paths are found is not fixed. A `+prune` condition stops a walk at the first node that matches. The following example follows the chain of managers from an engineer upwards, and stops at the first vice president:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[person:cy, person:bea]"
+
+*/
+-- Setup
+CREATE person:ann SET role = 'ceo';
+CREATE person:bea SET role = 'vp', manager = person:ann;
+CREATE person:cy SET role = 'engineer', manager = person:bea;
+CREATE person:di SET role = 'engineer', manager = person:cy;
+
+person:di.{..+collect+prune=(role = 'vp')}(.manager);
+```
+
+The modifier expressions run with the permissions of the statement, so a record user's marker or weight never reads an edge that the user cannot read. Every recursion stays under the idiom recursion limit.
+
+#### Other notes
+
+The unbounded syntax `..` can be replaced with a bounded range to ensure that the recursive query only goes down to a certain depth. For example, using `..2` with `+collect` will show all first- and second-degree relations starting from `person:you`:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+person:you.{..2+collect}->knows->person;
+```
+
+```surql title="All first- and second-degree relations"
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+[
+	person:friend1,
+	person:friend2,
+	person:acquaintance2,
+	person:acquaintance1,
+	person:acquaintance3
+]
+```
+
+Doing the same with `+shortest=person:star` will return an empty array, because there is no path from `person:you` to `person:star` that only requires two hops.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[]"
+
+*/
+person:you.{..2+shortest=person:star}->knows->person;
+```
+
+```surql title="Output"
+[]
+```
+
+As shown in [a previous section](#using--to-provide-instructions-at-each-depth), parentheses can be used to show which path should be repeated during the recursion. After the path inside the parentheses, the destructuring operator, methods and so on can be used to modify the output. The query can also be written over multiple lines if desired.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = '''
+[
+	'YOU',
+	'FRIEND2',
+	'ACQUAINTANCE3',
+	'STAR'
+]'''
+
+*/
+-- Start with you
+person:you
+-- Get the shortest path
+	.{..+shortest=person:star+inclusive}
+-- by following ->knows->person
+	(->knows->person)
+-- then grab the names
+	.name
+-- and capitalize each one
+	.map(|$n| $n.uppercase());
+```
+
+```surql title="Output"
+[
+	'YOU',
+	'FRIEND2',
+	'ACQUAINTANCE3',
+	'STAR'
+]
+```
+
+#### Do not use `.@` with algorithms
+
+As these three methods use their own algorithms to follow a path, any attempt to construct your own path using `.@` will result in an error. For example, choosing `+path` along with a field `connections: ->knows->person.@` will return an error because `+path` on its own will use its own recursive planner to output every possible path as an array of arrays, while `->knowns->person.@` is an instruction to put together arrays of each record and the next result from the `->knows->person` path at any possible depth.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = true
+
+*/
+person:you.{..+path}.{
+    id,
+    connections: ->knows->person.@
+};
+```
+
+```surql title="Error output"
+'Cannot construct a recursion plan when an instruction is provided'
+```
+
+Here is the output of both of these queries at a single depth to show the difference in output.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE 
+	person:you, 
+	person:friend1, person:friend2, 
+	person:acquaintance1, person:acquaintance2, person:acquaintance3, 
+	person:star;
+RELATE person:you->knows->[person:friend1, person:friend2];
+RELATE person:friend1->knows->person:friend2;
+RELATE person:friend2->knows->[person:acquaintance1, person:acquaintance2, person:acquaintance3];
+RELATE person:acquaintance3->knows->person:star;
+
+person:you.{..1}.{
+    id,
+    connections: ->knows->person.@
+};
+
+person:you.{..1+path}->knows->person;
+```
+
+```surql title="Possible output"
+-------- Query --------
+
+{
+	connections: [
+		person:friend2,
+		person:friend1
+	],
+	id: person:you
+}
+
+-------- Query --------
+
+[
+	[
+		person:friend2
+	],
+	[
+		person:friend1
+	]
+]
+```
+
+#### Example using record links
+
+As is the case with other recursive queries, these three algorithms can be used in the same way with any other path that can be repeated, such as record links. The following example shows the same network of friends as the one above, except that it uses record links instead of graph queries. To traverse these paths, a simple `.knows` is all that is required.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: person:you, knows: [person:friend1, person:friend2] }]"
+
+[[test.results]]
+value = "[{ id: person:friend1, knows: [person:friend2] }]"
+
+[[test.results]]
+value = "[{ id: person:friend2, knows: [person:acquaintance1, person:acquaintance2, person:acquaintance3] }]"
+
+[[test.results]]
+value = "[{ id: person:acquaintance1 }, { id: person:acquaintance2 }, { id: person:star }]"
+
+[[test.results]]
+value = "[{ id: person:acquaintance3, knows: [person:star] }]"
+
+[[test.results]]
+value = "[person:friend2, person:acquaintance3, person:star]"
+
+[[test.results]]
+value = "[[person:friend2, person:acquaintance1], [person:friend2, person:acquaintance2], [person:friend1, person:friend2, person:acquaintance1], [person:friend1, person:friend2, person:acquaintance2], [person:friend2, person:acquaintance3, person:star], [person:friend1, person:friend2, person:acquaintance3, person:star]]"
+
+[[test.results]]
+value = "[person:friend1, person:friend2, person:acquaintance1, person:acquaintance2, person:acquaintance3, person:star]"
+
+*/
+
+CREATE person:you SET knows = [person:friend1, person:friend2];
+CREATE person:friend1 SET knows = [person:friend2];
+CREATE person:friend2 SET knows = [person:acquaintance1, person:acquaintance2, person:acquaintance3];
+CREATE person:acquaintance1, person:acquaintance2, person:star;
+CREATE person:acquaintance3 SET knows = [person:star];
+
+person:you.{..+shortest=person:star}.knows;
+person:you.{..+path}.knows;
+person:you.{..+collect}.knows;
+```
+
+## Combining idiom parts
+
+Idioms can combine multiple parts to navigate complex data structures.
+
+Suppose we have the following data:
+
+```surql title="Create a new person record"
+/**[test]
+
+[[test.results]]
+value = "[{ friends: [{ age: 25, id: 'person:6', name: 'Frank' }, { age: 19, id: 'person:7', name: 'Grace' }, { age: 17, id: 'person:8', name: 'Heidi' }], id: person:5, name: 'Eve' }]"
+
+*/
+
+CREATE person:5 CONTENT {
+    name: "Eve",
+    friends: [
+        {
+            id: "person:6",
+            name: "Frank",
+            age: 25
+        },
+        {
+            id: "person:7",
+            name: "Grace",
+            age: 19
+        },
+        {
+            id: "person:8",
+            name: "Heidi",
+            age: 17
+        }
+    ]
+};
+```
+
+```surql title="Output"
+[
+	{
+		friends: [
+			{
+				age: 25,
+				id: 'person:6',
+				name: 'Frank'
+			},
+			{
+				age: 19,
+				id: 'person:7',
+				name: 'Grace'
+			},
+			{
+				age: 17,
+				id: 'person:8',
+				name: 'Heidi'
+			}
+		],
+		id: person:5,
+		name: 'Eve'
+	}
+]
+```
+
+To get the names of friends who are over 18:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		friends: {
+			name: [
+				'Frank',
+				'Grace'
+			]
+		}
+	}
+]'''
+
+*/
+-- Setup from the example above
+CREATE person:5 CONTENT {
+    name: "Eve",
+    friends: [
+        {
+            id: "person:6",
+            name: "Frank",
+            age: 25
+        },
+        {
+            id: "person:7",
+            name: "Grace",
+            age: 19
+        },
+        {
+            id: "person:8",
+            name: "Heidi",
+            age: 17
+        }
+    ]
+};
+
+SELECT friends[WHERE age > 18].name FROM person WHERE id = person:5;
+```
+
+```surql title="Output"
+[
+	{
+		friends: {
+			name: [
+				'Frank',
+				'Grace'
+			]
+		}
+	}
+]
+```
+
+## Notes on idioms
+
+- **Chaining**: Idioms can be chained to traverse deeply nested structures.
+- **Performance**: Be mindful of performance when using complex idioms; indexing fields can help.
+- **NONE safety**: Use optional parts (`?`) to handle `NONE` or missing data gracefully.
+- **Methods**: Use built-in methods for data manipulation within idioms.
+- **Type casting**: Use type casting if necessary to ensure data is in the correct format.
+
+## Best practices
+
+- **Use destructuring**: When selecting multiple fields, destructuring improves readability.
+- **Limit optional parts**: Use optional parts judiciously to avoid masking data issues.
+- **Validate data**: Ensure data conforms to expected structures, especially when dealing with optional fields.
+- **Index fields**: Index fields that are frequently accessed or used in `WHERE` clauses for better performance.
+
+## Summary
+
+An idiom is a path built from parts: fields, indexes, filters, methods, graph traversals, destructuring, optional parts and recursion. These parts can be combined in a single path to access nested fields, filter arrays or traverse graph relationships.

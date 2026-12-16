@@ -1,0 +1,394 @@
+---
+position: 7
+title: Custom functions
+description: "Define and call database functions with fn::, optional arguments, return types, permissions, transactions and Rust extensions."
+---
+
+# Custom functions
+
+[`DEFINE FUNCTION`](/docs/reference/query-language/statements/define/function) registers reusable SurrealQL under a name beginning with the `fn::` prefix. You need appropriate access (root / namespace / database owner or editor), and you must [`USE`](/docs/reference/query-language/statements/use) the right namespace and database first. For more clauses and edge cases, see the reference documentation.
+
+The examples on this page build the functions of a small lending library, in which members borrow books.
+
+## Define and call
+
+Custom functions are always named with the `fn::` prefix. The first function works out when a loan is due back, three weeks after the book was borrowed:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "d'2026-12-07T10:00:00Z'"
+
+*/
+DEFINE FUNCTION fn::due_date($borrowed: datetime) -> datetime {
+	$borrowed + 3w
+};
+
+fn::due_date(d'2026-11-16T10:00:00Z');
+```
+
+```surql title="Output"
+d'2026-12-07T10:00:00Z'
+```
+
+A function can take more than one parameter, and its body can use `LET`, subqueries and anything else a block can hold. The function below checks whether a member has a loan of a book, where each loan is a `loan` relation from a member to a book:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "true"
+
+[[test.results]]
+value = "false"
+
+*/
+CREATE member:ana SET name = 'Ana';
+CREATE book:dune SET title = 'Dune';
+CREATE book:emma SET title = 'Emma';
+RELATE member:ana->loan->book:dune;
+
+DEFINE FUNCTION fn::has_loan($member: record<member>, $book: record<book>) -> bool {
+	LET $loans = SELECT VALUE id FROM loan WHERE in = $member AND out = $book;
+	$loans.len() > 0
+};
+
+fn::has_loan(member:ana, book:dune);
+//- true
+
+fn::has_loan(member:ana, book:emma);
+//- false
+```
+
+## Optional trailing arguments
+
+If the last parameters use `option<T>`, callers may omit them. An omitted argument is `NONE` inside the body, so the [`??` operator](/docs/reference/query-language/language-primitives/operators) can give it a default. `a ?? b` returns `a`, unless `a` is `NONE` or `NULL`, in which case it returns `b`. A `0`, an empty string or `false` is a value and is kept. Here the fine for a late book is 20 per day unless the caller passes another rate:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "150"
+
+[[test.results]]
+value = "60"
+
+*/
+DEFINE FUNCTION fn::fine($days_late: int, $per_day: option<int>) -> int {
+	$days_late * ($per_day ?? 20)
+};
+
+fn::fine(3, 50);
+//- 150
+
+fn::fine(3);
+//- 60
+```
+
+## Annotated return types
+
+Adding `-> type` is recommended for extra type safety, as well as readability. A function whose parameters are both `int` can clearly only return an `int` when it adds them, but the annotation tells a casual reader so without making them work it out.
+
+The annotation also checks the value the function returns. The second function below accepts any input, so a call with two strings passes the argument checks, and the return type catches the result instead:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "5"
+
+[[test.results]]
+error = "Incorrect arguments for function fn::total_copies(). Failed to coerce argument `$shelf`: Expected `int` but found `'3'`"
+
+[[test.results]]
+error = "Couldn't coerce return value from function `fn::total_copies_any`: Expected `int` but found `'32'`"
+
+*/
+DEFINE FUNCTION fn::total_copies($shelf: int, $store: int) -> int {
+	$shelf + $store
+};
+
+-- Accept any input; coercion to the return type happens when returning
+DEFINE FUNCTION fn::total_copies_any($shelf: any, $store: any) -> int {
+	$shelf + $store
+};
+
+fn::total_copies(3, 2);
+//- 5
+
+fn::total_copies("3", "2");
+//- "Incorrect arguments for function fn::total_copies(). Failed to coerce argument `$shelf`: Expected `int` but found `'3'`"
+
+fn::total_copies_any("3", "2");
+//- "Couldn't coerce return value from function `fn::total_copies_any`: Expected `int` but found `'32'`"
+```
+
+You can also return [literal union types](/docs/reference/query-language/language-primitives/data-types/literals) for structured data or a fallback string instead of [throwing](/docs/reference/query-language/statements/throw):
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "{ copies: 4, title: 'Dune' }"
+
+[[test.results]]
+value = "'No book with the key emma'"
+
+*/
+CREATE book:dune SET title = 'Dune', copies = 4;
+
+DEFINE FUNCTION fn::book_summary($key: string)
+	-> { title: string, copies: int } | string {
+	LET $book = type::record("book", $key);
+	IF $book.exists() {
+		$book.{ title, copies }
+	} ELSE {
+		"No book with the key " + $key
+	}
+};
+
+fn::book_summary("dune");
+//- { copies: 4, title: 'Dune' }
+
+fn::book_summary("emma");
+//- 'No book with the key emma'
+```
+
+## Recursion
+
+Though not a commonly used pattern in SurrealQL, a function may call itself. Below, each book in a series links to the book before it. The function follows those links back to the first book, then adds each title on the way back, which gives the series in reading order:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "['Dune', 'Dune Messiah', 'Children of Dune']"
+
+*/
+CREATE book:dune SET title = 'Dune';
+CREATE book:messiah SET title = 'Dune Messiah', prequel = book:dune;
+CREATE book:children SET title = 'Children of Dune', prequel = book:messiah;
+
+DEFINE FUNCTION fn::reading_order($book: record<book>) -> array<string> {
+	IF $book.prequel = NONE {
+		[$book.title]
+	} ELSE {
+		fn::reading_order($book.prequel).append($book.title)
+	}
+};
+
+fn::reading_order(book:children);
+```
+
+```surql title="Output"
+['Dune', 'Dune Messiah', 'Children of Dune']
+```
+
+## Permissions
+
+`PERMISSIONS` controls whether [record users](/docs/learn/security/authentication/users#record-users) may invoke the function: `FULL` (typical default), `NONE`, or `WHERE` with a boolean expression (often involving `$auth`).
+
+The body of a function runs with the permissions of the user who calls it, so a record user who calls a function that reads a table still sees only the records that the table's permissions allow. A function defined with `SECURITY DEFINER` runs its body without table and field permission checks instead, and `PERMISSIONS` then decides who may call it. [`DEFINE FUNCTION`](/docs/reference/query-language/statements/define/function#running-the-body-without-table-permissions) describes both modes.
+
+In the library, no member may read the email addresses of the other members, and only librarians may list the overdue loans. Neither clause limits a system user such as root, so both calls below return their records when root runs them:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "['ana@example.com']"
+
+[[test.results]]
+value = "[loan:one]"
+
+*/
+CREATE member:ana SET email = 'ana@example.com';
+RELATE member:ana->loan:one->book:dune SET due = d'2026-01-10T00:00:00Z';
+RELATE member:ana->loan:two->book:emma SET due = d'2099-01-10T00:00:00Z';
+
+-- PERMISSIONS NONE: record users cannot call this
+DEFINE FUNCTION fn::member_emails() -> array<string> {
+	SELECT VALUE email FROM member
+} PERMISSIONS NONE;
+
+-- PERMISSIONS WHERE: record users can call this when the expression is true
+DEFINE FUNCTION fn::overdue_loans() -> array<record<loan>> {
+	SELECT VALUE id FROM loan WHERE due < time::now()
+} PERMISSIONS WHERE $auth.librarian = true;
+
+fn::member_emails();
+//- ['ana@example.com']
+
+fn::overdue_loans();
+//- [loan:one]
+```
+
+## Creating or replacing a definition
+
+Clauses like `IF NOT EXISTS` and `OVERWRITE` can be used when defining a function. Without either of them, defining a function that already exists is an error. Below, the library changes its loan period from three weeks to four:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "d'2026-12-07T10:00:00Z'"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "d'2026-12-14T10:00:00Z'"
+
+*/
+DEFINE FUNCTION fn::due_date($borrowed: datetime) -> datetime {
+	$borrowed + 3w
+};
+
+-- IF NOT EXISTS: the function exists already, so nothing changes
+DEFINE FUNCTION IF NOT EXISTS fn::due_date($borrowed: datetime) -> datetime {
+	$borrowed + 4w
+};
+fn::due_date(d'2026-11-16T10:00:00Z');
+//- d'2026-12-07T10:00:00Z'
+
+-- OVERWRITE: replace the existing definition with this one
+DEFINE FUNCTION OVERWRITE fn::due_date($borrowed: datetime) -> datetime {
+	$borrowed + 4w
+};
+fn::due_date(d'2026-11-16T10:00:00Z');
+//- d'2026-12-14T10:00:00Z'
+```
+
+## Each call is one transaction
+
+A function body runs as a single transaction, as if it began with `BEGIN` and ended with `COMMIT`, although neither appears in the definition. The body commits when it finishes, and rolls back if anything inside it fails. This makes a function a good place for a change that must be made in several steps.
+
+A transfer between two accounts updates both balances, and throws if the first account has too little. The `THROW` cancels both updates, so the failed call leaves both balances as they were:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+match = "$result = 'An error occurred: Insufficient funds' OR $error = 'An error occurred: Insufficient funds'"
+
+[[test.results]]
+value = "[100, 0]"
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[60, 40]"
+
+*/
+CREATE account:ana SET balance = 100;
+CREATE account:bo SET balance = 0;
+
+DEFINE FUNCTION fn::transfer(
+	$from: record<account>,
+	$to: record<account>,
+	$amount: int
+) -> none {
+	UPDATE $from SET balance -= $amount;
+	UPDATE $to SET balance += $amount;
+	IF $from.balance < 0 {
+		THROW "Insufficient funds";
+	};
+};
+
+fn::transfer(account:ana, account:bo, 150);
+//- 'An error occurred: Insufficient funds'
+
+SELECT VALUE balance FROM account ORDER BY id;
+//- [100, 0]
+
+fn::transfer(account:ana, account:bo, 40);
+SELECT VALUE balance FROM account ORDER BY id;
+//- [60, 40]
+```
+
+`BEGIN`, `COMMIT` and `CANCEL` are not allowed inside a function body, so use `THROW` to roll back from inside a function. When a function is called inside a [manual transaction](/docs/learn/querying/concepts-and-guides/transactions), its changes belong to that transaction and commit or roll back with it. The [`DEFINE FUNCTION` reference](/docs/reference/query-language/statements/define/function#transactional-behaviour) has more examples.
+
+## Functions as API middleware
+
+Handlers for [`DEFINE API`](/docs/reference/query-language/statements/define/api) middleware are ordinary `fn::` functions with a specific signature. See [custom middleware](/docs/reference/query-language/statements/define/api#custom-middleware) and the learn page on [middleware](/docs/learn/querying/custom-apis/middleware) for more details.
+
+## Writing a function in Rust
+
+A function written in SurrealQL is not the only kind. For logic that is easier to write in Rust, such as heavy computation or an existing library, an [extension](/docs/learn/extensions) packages Rust code that SurrealDB calls with an `ext::` path in the same way as an `fn::` function. Extensions are experimental, and the [extensions guides](/docs/learn/extensions/guides/using-surrealdb-extensions) explain how to enable and use them.

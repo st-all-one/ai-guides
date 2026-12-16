@@ -1,0 +1,759 @@
+---
+position: 6
+title: DEFINE CONFIG
+description: "This statement allows you to set external configurations on the database, either for API middleware and permissions, or for how the database's tables and functions are exposed via the GraphQL API."
+---
+
+# `DEFINE CONFIG` statement
+
+The `DEFINE CONFIG` statement allows you to set external configurations on your database. It can be used to configure API middleware and permissions, or to configure how the database's tables and functions are exposed via the GraphQL API.
+
+## Requirements
+
+- You **must** be authenticated as a **root**, **namespace**, or **database** user before you can use the `DEFINE CONFIG GRAPHQL` statement.
+- You **must** select your **namespace** and **database** before you can use the `DEFINE CONFIG GRAPHQL` statement.
+- You **must** define at least one table in your database for the GraphQL API to function.
+- You **must** have started the SurrealDB instance with GraphQL enabled.
+
+## Statement syntax
+
+<Tabs syncKey="define-config-statement">
+  <TabItem label="SurrealQL Syntax">
+
+```syntax title="SurrealQL Syntax"
+DEFINE CONFIG [ OVERWRITE | IF NOT EXISTS ]
+  ( API
+      [ MIDDLEWARE @function(...), ... ]
+      PERMISSIONS [ NONE | FULL | @expression ]
+  | GRAPHQL
+      TABLES [ AUTO | NONE | INCLUDE @table,
+        ... | EXCLUDE @table,
+        ... ]
+      FUNCTIONS [ AUTO | NONE | INCLUDE @function,
+        ... | EXCLUDE @function,
+        ... ]
+      [ DEPTH @integer ]
+      [ COMPLEXITY @integer ]
+      [ INTROSPECTION NONE ]
+  | DEFAULT
+      NAMESPACE @namespace
+      DATABASE @database
+  )
+```
+
+  </TabItem>
+  <TabItem label="Railroad Diagram">
+
+
+<RailroadDiagram ast='{"type":"Diagram","padding":[10,20,10,20],"children":[{"type":"Sequence","children":[{"type":"Terminal","text":"DEFINE"},{"type":"Terminal","text":"CONFIG"},{"type":"Optional","child":{"type":"Choice","index":1,"children":[{"type":"Terminal","text":"OVERWRITE"},{"type":"Sequence","children":[{"type":"Terminal","text":"IF"},{"type":"Terminal","text":"NOT"},{"type":"Terminal","text":"EXISTS"}]}]}},{"type":"Choice","index":1,"children":[{"type":"Sequence","children":[{"type":"Terminal","text":"API"},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"MIDDLEWARE"},{"type":"NonTerminal","text":"@expression, .."}]}},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"PERMISSIONS"},{"type":"Choice","index":1,"children":[{"type":"Terminal","text":"NONE"},{"type":"Terminal","text":"FULL"},{"type":"NonTerminal","text":"@expression"}]}]}}]},{"type":"Sequence","children":[{"type":"Terminal","text":"GRAPHQL"},{"type":"Optional","child":{"type":"Choice","index":1,"children":[{"type":"Terminal","text":"AUTO"},{"type":"Terminal","text":"NONE"}]}},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"TABLES"},{"type":"Choice","index":1,"children":[{"type":"Terminal","text":"AUTO"},{"type":"Terminal","text":"NONE"},{"type":"Sequence","children":[{"type":"Terminal","text":"INCLUDE"},{"type":"NonTerminal","text":"table1, table2, ..."}]},{"type":"Sequence","children":[{"type":"Terminal","text":"EXCLUDE"},{"type":"NonTerminal","text":"table1, table2, ..."}]}]}]}},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"FUNCTIONS"},{"type":"Choice","index":1,"children":[{"type":"Terminal","text":"AUTO"},{"type":"Terminal","text":"NONE"},{"type":"Sequence","children":[{"type":"Terminal","text":"INCLUDE"},{"type":"NonTerminal","text":"fn::function1, fn::function2, ..."}]},{"type":"Sequence","children":[{"type":"Terminal","text":"EXCLUDE"},{"type":"NonTerminal","text":"fn::function1, fn::function2, ..."}]}]}]}}]}]}]}]}' />
+
+  </TabItem>
+</Tabs>
+
+## DEFINE CONFIG API
+
+The `DEFINE CONFIG API` statement can be used to set middleware and permissions in order to alter the behaviour of the database for guest and [record users](/docs/reference/query-language/statements/define/access/record). This middleware can be used in cases such as rate limiting on the query language and setting how many resources a client can read or alter at a time.
+
+`DEFINE CONFIG API` is often used in conjunction with a [flag](/docs/learn/security/authorization/capabilities) or [environment variable](/docs/reference/server/environment-variables) to disable arbitrary queries, thereby forcing record and anonymous users to interact with the database via API endpoints alone.
+
+The following is an example of a `DEFINE CONFIG` statement that includes a timeout and a single header in the responses of all API endpoints.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+*/
+
+DEFINE CONFIG API
+    MIDDLEWARE 
+        api::timeout(10s),
+        api::res::headers({
+            'Access-Control-Allow-Origin': '*'
+        });
+```
+
+To set the actual API endpoints and their middleware, a `DEFINE API` statement is used for each endpoint. For more details and examples, see [`DEFINE API`](/docs/reference/query-language/statements/define/api) and [API functions](/docs/reference/query-language/functions/database-functions/api).
+
+The behaviour of API endpoints can be tested using the `api::invoke` method, or through a regular HTTP call to the endpoint that [includes the namespace and database name](/docs/reference/protocols/http-protocol#custom).
+
+This next example uses `DEFINE CONFIG` to set a single response header, followed by two endpoints that return different output.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+match = "$result.status = 200 && $result.headers['access-control-allow-origin'] = '*'"
+
+[[test.results]]
+match = "$result.status = 200 && $result.body = { some: 'data' } && $result.headers['access-control-allow-origin'] = '*'"
+
+*/
+
+DEFINE CONFIG API
+    MIDDLEWARE 
+        api::res::headers({
+            'Access-Control-Allow-Origin': '*'
+        });
+
+DEFINE API "/test" FOR get THEN {};
+DEFINE API "/test2" FOR get THEN {
+    {
+        body: {
+            some: "data"
+        }
+    }
+};
+
+api::invoke("/test");
+api::invoke("/test2");
+```
+
+The query shows that the endpoints return a combination of the `DEFINE CONFIG` middleware and the response object set in the `DEFINE API` statements.
+
+```surql title="Example output"
+-------- Query --------
+
+{
+	body: NONE,
+	headers: {
+		"access-control-allow-origin": '*',
+		"x-surreal-request-id": '6db5a2ca-70d6-40a0-ac92-c96283786469'
+	},
+	request_id: '6db5a2ca-70d6-40a0-ac92-c96283786469',
+	status: 200
+}
+
+-------- Query --------
+
+{
+	body: {
+		some: 'data'
+	},
+	headers: {
+		"access-control-allow-origin": '*',
+		"x-surreal-request-id": 'd8096c89-2c84-42ca-9420-26f1bae72e1b'
+	},
+	request_id: 'd8096c89-2c84-42ca-9420-26f1bae72e1b',
+	status: 200
+}
+```
+
+Note that the middleware and permissions inside individual `DEFINE API` statements will override the middleware in a `DEFINE CONFIG API` statement. In the following example, the default `10s` timeout is set to a single microsecond for the `"/test"` endpoint, giving the intended query no time to complete.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup
+CREATE |person:10000| RETURN NONE;
+
+DEFINE CONFIG API
+    MIDDLEWARE 
+        api::timeout(10s),
+        api::res::headers({
+            'Access-Control-Allow-Origin': '*'
+        });
+
+DEFINE API OVERWRITE "/test"
+    FOR get 
+        MIDDLEWARE
+            api::timeout(1µs)
+        THEN {
+            RETURN {
+                status: 200,
+                body: { 
+                    data: (SELECT * FROM person),
+                    however: "This will probably never return because
+                      the timeout is 1 microsecond"
+                }
+            };
+        };
+
+api::invoke("/test");
+```
+
+```surql title="Possible output"
+{
+	body: 'The query was not executed because it exceeded the timeout: 1µs',
+	headers: {
+		"access-control-allow-origin": '*',
+		"x-surreal-request-id": 'aa81ce70-bc03-4a4f-a631-19b753707905'
+	},
+	request_id: 'aa81ce70-bc03-4a4f-a631-19b753707905',
+	status: 500
+}
+```
+
+## DEFINE CONFIG DEFAULT
+
+The `DEFINE CONFIG DEFAULT` statement sets the namespace and database that a connection selects when it asks for the defaults instead of naming a pair itself. The configuration is stored at the root level, so you must be authenticated as a root user to define it.
+
+```surql
+/**[test]
+
+[env]
+clean = true
+
+[[test.results]]
+error = false
+
+*/
+DEFINE CONFIG DEFAULT NAMESPACE my_namespace DATABASE my_database;
+```
+
+A client asks for these defaults by sending a `USE` with neither a namespace nor a database - the SDK methods `use_defaults()` in [Rust](/docs/reference/rust/methods/use-defaults) and the equivalent in the other SDKs. The defaults only fill in what is missing: a session that already selected a namespace, from a token for example, keeps that selection.
+
+## DEFINE CONFIG GRAPHQL
+
+The configuration set using `DEFINE CONFIG GRAPHQL` is required to enable GraphQL functionality in your database, and specifies which tables and functions should be included or excluded from the GraphQL schema.
+
+The GraphQL configuration defined using this statement dictates how clients interact with your database through GraphQL queries and mutations.
+
+### Important notes
+
+- The `DEFINE CONFIG GRAPHQL` statement **must** be executed before any GraphQL queries can be made.
+- If you attempt to use the GraphQL API without defining the configuration, you will receive a `NotConfigured` error.
+- If no tables are defined in the database, you will receive an error stating "No tables found in database" when attempting to use the GraphQL API.
+- Cursor pagination, batched requests over HTTP and the range operators of the `id` filter are available from SurrealDB 3.1.0.
+- Before SurrealDB 3.1.0, the schema named its fields differently, such as `_get_person` and `createManyPerson`. Those names are no longer generated for typical tables, so after an upgrade from 3.0.x, regenerate client stubs and saved queries.
+
+### Example usage
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+*/
+
+-- Define GraphQL configuration
+DEFINE CONFIG GRAPHQL AUTO;
+```
+
+The above statement will automatically include all tables and functions in the GraphQL schema, and show up in the database as `DEFINE CONFIG GRAPHQL TABLES AUTO FUNCTIONS AUTO`.
+
+### `TABLES` configuration
+
+The `TABLES` clause in the `DEFINE CONFIG GRAPHQL` statement specifies how tables are exposed via GraphQL. There are four options for the `TABLES` configuration:
+
+- `AUTO`: Automatically include all tables in the GraphQL schema.
+- `NONE`: Do not include any tables in the GraphQL schema.
+- `INCLUDE`: Specify a list of tables to include in the GraphQL schema.
+- `EXCLUDE`: Specify a list of tables to exclude from the GraphQL schema.
+
+#### `AUTO`
+
+When you specify `TABLES AUTO`, all tables in the database are automatically included in the GraphQL schema.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+*/
+
+DEFINE CONFIG GRAPHQL TABLES AUTO;
+```
+
+#### `NONE`
+
+When you specify `TABLES NONE`, no tables are included in the GraphQL schema.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+*/
+
+DEFINE CONFIG GRAPHQL TABLES NONE;
+```
+
+#### `INCLUDE`
+
+You can specify a list of tables to include in the GraphQL schema using the `INCLUDE` clause. The list of tables is specified as a comma-separated list without brackets.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+*/
+
+DEFINE CONFIG GRAPHQL TABLES INCLUDE user, post, comment;
+```
+
+#### `EXCLUDE`
+
+You can specify a list of tables to leave out of the GraphQL schema using the `EXCLUDE` clause. Every other table in the database is included. The list of tables is specified as a comma-separated list without brackets.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+DEFINE CONFIG GRAPHQL TABLES EXCLUDE audit_log, session;
+```
+
+> [!NOTE]
+> `TABLES EXCLUDE` works from SurrealDB 3.0.0 and 2.6.1. Earlier releases store it as `TABLES INCLUDE`, so the GraphQL schema exposes only the tables it was meant to hide.
+
+### `FUNCTIONS` configuration
+
+The `FUNCTIONS` clause in the `DEFINE CONFIG GRAPHQL` statement specifies how functions are exposed via GraphQL. There are four options for the `FUNCTIONS` configuration:
+
+- `AUTO`: Automatically include all functions in the GraphQL schema.
+- `NONE`: Do not include any functions in the GraphQL schema.
+- `INCLUDE`: Specify a list of functions to include in the GraphQL schema.
+- `EXCLUDE`: Specify a list of functions to exclude from the GraphQL schema.
+
+#### `AUTO`
+
+When you specify `FUNCTIONS AUTO`, all functions in the database are automatically included in the GraphQL schema.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+*/
+
+DEFINE CONFIG GRAPHQL FUNCTIONS AUTO;
+```
+
+#### `NONE`
+
+When you specify `FUNCTIONS NONE`, no functions are included in the GraphQL schema.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+*/
+
+DEFINE CONFIG GRAPHQL FUNCTIONS NONE;
+```
+
+#### `INCLUDE`
+
+<Since v="v3.1.0" />
+
+You can specify a list of functions to include in the GraphQL schema using the `INCLUDE` clause. The functions are named in full, with their `fn::` prefix, and separated by commas.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+DEFINE CONFIG GRAPHQL FUNCTIONS INCLUDE fn::getUser, fn::listPosts, fn::searchComments;
+```
+
+#### `EXCLUDE`
+
+<Since v="v3.1.0" />
+
+You can specify a list of functions to exclude from the GraphQL schema using the `EXCLUDE` clause. The list takes the same form as for `INCLUDE`.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+DEFINE CONFIG GRAPHQL FUNCTIONS EXCLUDE fn::debugFunction, fn::testFunction;
+```
+
+### `DEPTH` and `COMPLEXITY` limits
+
+`DEPTH` sets how deeply the fields of a GraphQL query can be nested, and `COMPLEXITY` sets the highest complexity score a query can have, where each selected field adds to the score. A query over either limit is refused before it runs. Without the clause, the limit is `16` for `DEPTH` and `1000` for `COMPLEXITY`.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+DEFINE CONFIG GRAPHQL AUTO DEPTH 8 COMPLEXITY 500;
+```
+
+### Using the `IF NOT EXISTS` clause
+
+The `IF NOT EXISTS` clause can be used to define the GraphQL configuration only if it does not already exist. This is useful when you want to ensure that the configuration is only created if it does not already exist, preventing errors due to duplicate definitions.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+-- Define GraphQL configuration only if it does not already exist
+DEFINE CONFIG IF NOT EXISTS GRAPHQL TABLES AUTO FUNCTIONS AUTO;
+```
+
+### Using the `OVERWRITE` clause
+
+The `OVERWRITE` clause can be used to redefine the GraphQL configuration, overwriting any existing configuration. This is useful when you want to update or modify the existing GraphQL configuration.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+*/
+
+-- Redefine GraphQL configuration, overwriting existing configuration
+DEFINE CONFIG OVERWRITE GRAPHQL TABLES INCLUDE user,
+  post FUNCTIONS NONE;
+```
+
+### Examples
+
+#### Example 1: Include specific tables and functions
+
+This example defines a GraphQL configuration that includes specific tables and functions.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+DEFINE CONFIG GRAPHQL TABLES INCLUDE user, post FUNCTIONS INCLUDE fn::getUser, fn::listPosts;
+```
+
+#### Example 2: Automatically include all tables and functions
+
+This example defines a GraphQL configuration that automatically includes all tables and functions.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+*/
+
+DEFINE CONFIG GRAPHQL TABLES AUTO FUNCTIONS AUTO;
+```
+
+#### Example 3: Exclude specific functions
+
+This example defines a GraphQL configuration that includes all functions except specific ones.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+DEFINE CONFIG GRAPHQL FUNCTIONS EXCLUDE fn::debugFunction, fn::testFunction;
+```
+
+
+### Error handling
+
+#### NotConfigured Error
+
+If you attempt to access the GraphQL endpoint without defining the GraphQL configuration, you will receive a `NotConfigured` error.
+
+```surql title="Error output"
+{
+  "error": "NotConfigured: GraphQL endpoint is not configured. Please
+    define the GraphQL configuration using DEFINE CONFIG GRAPHQL."
+}
+```
+
+Execute the `DEFINE CONFIG GRAPHQL` statement to define the GraphQL configuration.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+-- Define GraphQL configuration
+DEFINE CONFIG GRAPHQL TABLES AUTO FUNCTIONS AUTO;
+```
+
+#### "No tables found" error
+
+If you have defined the GraphQL configuration but no tables are defined in the database, you will receive an error stating "No tables found in database" when attempting to use the GraphQL API. You can fix this by defining at least one table in your database using the [`DEFINE TABLE`](/docs/reference/query-language/statements/define/table) statement.
+
+```surql title="Error output"
+{
+  "error": "No tables found in database. Please define at least one
+    table to use the GraphQL API."
+}
+```
+
+**Solution**: Define at least one table in your database.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+DEFINE TABLE foo SCHEMAFUL;
+DEFINE FIELD val ON foo TYPE int;
+CREATE foo:1 SET val = 42;
+```
+
+### Authentication errors when accessing data via GraphQL
+
+**Cause**: Insufficient permissions or incorrect authentication credentials.
+
+**Solution**: Ensure you are authenticated as a user with the necessary permissions and that the permissions on tables and fields are correctly configured.
+
+#### Authentication and permissions
+
+- The GraphQL API respects SurrealDB's authentication and permission model.
+- You must authenticate using the appropriate credentials to access data via GraphQL.
+- Permissions set on tables and fields will affect the data accessible through the GraphQL API.
+- If you attempt to access data without sufficient permissions, you will receive an authentication error.
+
+
+#### Example: Basic authentication
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[{ email: 'user@example.com', id: foo:1, val: 42 }]"
+
+[[test.results]]
+value = "[{ email: 'other@example.com', id: foo:2, val: 43 }]"
+
+*/
+
+-- Define a user with access permissions
+DEFINE USER my_user ON DATABASE PASSWORD 'my_password';
+DEFINE ACCESS user ON DATABASE TYPE RECORD
+  SIGNUP ( CREATE user SET email = $email,
+    pass = crypto::argon2::generate($pass) )
+  SIGNIN ( SELECT * FROM user WHERE email = $email
+    AND crypto::argon2::compare(pass, $pass) )
+  DURATION FOR SESSION 60s, FOR TOKEN 1d;
+
+-- Define a table with permissions
+DEFINE TABLE foo SCHEMAFUL PERMISSIONS FOR select
+  WHERE $auth.email = email;
+DEFINE FIELD email ON foo TYPE string;
+DEFINE FIELD val ON foo TYPE int;
+
+-- Insert data
+CREATE foo:1 SET val = 42, email = "user@example.com";
+CREATE foo:2 SET val = 43, email = "other@example.com";
+```
+
+When querying the GraphQL API as `user@example.com`, only the records where `email = "user@example.com"` will be accessible due to the permissions set.
+
+### Examples
+
+#### Example 1: Defining GraphQL configuration and fetching data
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Define GraphQL configuration to include all tables automatically
+DEFINE CONFIG GRAPHQL TABLES AUTO;
+
+-- Define a table and insert data
+DEFINE TABLE foo SCHEMAFUL;
+DEFINE FIELD val ON foo TYPE int;
+CREATE foo:1 SET val = 42;
+CREATE foo:2 SET val = 43;
+```
+
+Now, you can fetch data via GraphQL:
+
+```graphql
+query {
+  foo {
+    id
+    val
+  }
+}
+```
+
+**Response:**
+
+```json
+{
+  "data": {
+    "foo": [
+      {
+        "id": "foo:1",
+        "val": 42
+      },
+      {
+        "id": "foo:2",
+        "val": 43
+      }
+    ]
+  }
+}
+```
+
+#### Example 2: Including Specific Tables
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+-- Define GraphQL configuration to include only specific tables
+DEFINE CONFIG OVERWRITE GRAPHQL TABLES INCLUDE foo;
+```
+
+When querying the GraphQL schema, only the included tables will be available.
+
+#### Example 3: Using limit, start, order, and filter in GraphQL queries
+
+You can use `limit`, `start`, `order`, and `filter` in your GraphQL queries to control the data returned.
+
+##### Limit
+
+```graphql
+query {
+  foo(limit: 1) {
+    id
+    val
+  }
+}
+```
+
+##### Start
+
+```graphql
+query {
+  foo(start: 1) {
+    id
+    val
+  }
+}
+```
+
+##### Order
+
+```graphql
+query {
+  foo(order: { desc: val }) {
+    id
+    val
+  }
+}
+```
+
+##### Filter
+
+```graphql
+query {
+  foo(filter: { val: { eq: 42 } }) {
+    id
+    val
+  }
+}
+```
+
+### More information
+
+The `DEFINE CONFIG GRAPHQL` statement enables and configures the GraphQL API in SurrealDB. By specifying which tables and functions are included or excluded, you can fine-tune the GraphQL schema to match your application's needs.
+
+- **Authentication**: Ensure you are authenticated with the appropriate credentials.
+- **Permissions**: Set up permissions on tables and fields to control access via GraphQL.
+- **Configuration**: The GraphQL configuration must be defined before using the GraphQL API.
+- **Error handling**: Be aware of possible errors when the configuration is missing or incomplete.
+
+> [!IMPORTANT]
+> Always ensure you have the necessary permissions and have selected the appropriate namespace and database before using the `DEFINE CONFIG GRAPHQL` statement.
+
+
+## Summary
+
+- Use `DEFINE CONFIG GRAPHQL` to enable and configure the GraphQL API.
+- Define your tables and set up permissions to control data access.
+- Use the `OVERWRITE` and `IF NOT EXISTS` clauses as needed to manage your configuration.
+- Always authenticate with appropriate credentials when accessing the GraphQL API.
+- Use GraphQL query features like `limit`, `start`, `order`, and `filter` to control the data returned.

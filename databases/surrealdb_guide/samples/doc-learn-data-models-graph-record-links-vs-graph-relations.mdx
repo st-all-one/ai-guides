@@ -1,0 +1,634 @@
+---
+position: 5
+title: Record links vs graph relations
+description: Choose between record links and graph edges for performance, schema, bidirectional references, metadata on relationships, weighting, and delete behaviour.
+---
+
+
+# Record links vs graph relations
+
+The first question when modelling connections is whether **graph edges** are the right tool: SurrealDB can also connect records with **record links**.
+
+## Record links
+
+A record link is a pointer from one record to another: any field that holds a record id. Record ids are efficient direct pointers and avoid table scans.
+
+Example: one `user` with two `comment` records linked from the user:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+LET $new_user = CREATE ONLY user SET name = "User McUserson";
+-- Create a new comment, use the output to update the user
+UPDATE $new_user SET comments += (CREATE ONLY comment SET 
+    text = "I learned something new!", 
+    created_at = time::now())
+    .id;
+UPDATE $new_user SET comments += (CREATE ONLY comment SET
+    text = "I don't get it, can you explain?",
+    created_at = time::now())
+    .id;
+```
+
+Querying is like reading any other field:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		comments: [
+			{
+				created_at: d'2024-12-12T02:39:07.644Z',
+				text: 'I learned something new!'
+			},
+			{
+				created_at: d'2024-12-12T02:39:07.645Z',
+				text: "I don't get it, can you explain?"
+			}
+		],
+		name: 'User McUserson'
+	}
+]'''
+
+*/
+-- Setup from the example above
+LET $new_user = CREATE ONLY user SET name = "User McUserson";
+-- Create a new comment, use the output to update the user
+UPDATE $new_user SET comments += (CREATE ONLY comment SET 
+    text = "I learned something new!", 
+    created_at = time::now())
+    .id;
+UPDATE $new_user SET comments += (CREATE ONLY comment SET
+    text = "I don't get it, can you explain?",
+    created_at = time::now())
+    .id;
+
+SELECT 
+    name, 
+    comments.{ created_at, text }
+FROM user;
+```
+
+```surql title="Output"
+[
+	{
+		comments: [
+			{
+				created_at: d'2024-12-12T02:39:07.644Z',
+				text: 'I learned something new!'
+			},
+			{
+				created_at: d'2024-12-12T02:39:07.645Z',
+				text: "I don't get it, can you explain?"
+			}
+		],
+		name: 'User McUserson'
+	}
+]
+```
+
+### Reverse direction without edges
+
+Historically, record links were unidirectional, so the other direction often needed a subquery, while graph edges made reverse walks easy:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+LET $new_user = CREATE ONLY user SET name = "User McUserson";
+-- Create a new comment, use the output to update the user
+UPDATE $new_user SET comments += (CREATE ONLY comment SET 
+    text = "I learned something new!", 
+    created_at = time::now())
+    .id;
+UPDATE $new_user SET comments += (CREATE ONLY comment SET
+    text = "I don't get it, can you explain?",
+    created_at = time::now())
+    .id;
+
+SELECT 
+    *,
+    -- Check the `user` table's `comments` field
+    -- for the id of the current comment
+    (SELECT id, name FROM user WHERE $parent.id IN comments) AS author
+FROM comment;
+
+-- Equivalent graph query is much easier
+-- to read and write
+SELECT 
+	*,
+	<-wrote<-author
+FROM comment;
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+[
+	{
+		author: [
+			{
+				id: user:f3t90z8uvns76sr3nxrd,
+				name: 'User McUserson'
+			}
+		],
+		created_at: d'2024-12-12T02:39:07.645Z',
+		id: comment:gj1vtsd9d19z9afrc14j,
+		text: "I don't get it, can you explain?"
+	},
+	{
+		author: [
+			{
+				id: user:f3t90z8uvns76sr3nxrd,
+				name: 'User McUserson'
+			}
+		],
+		created_at: d'2024-12-12T02:39:07.644Z',
+		id: comment:zhnbfopxspekknsi6vx6,
+		text: 'I learned something new!'
+	}
+]
+```
+
+### Bidirectional record links
+
+A record link can be bidirectional by defining a field with the [`REFERENCE`](/docs/reference/query-language/language-primitives/record-references) clause and using a computed back-reference:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+DEFINE FIELD comments ON user TYPE option<array<record<comment>>>
+    REFERENCE;
+DEFINE FIELD author ON comment COMPUTED <~user;
+
+LET $new_user = CREATE ONLY user SET name = "User McUserson";
+-- Create a new comment, use the output to update the user
+UPDATE $new_user SET comments += (CREATE ONLY comment:one SET 
+    text = "I learned something new!", 
+    created_at = time::now())
+    .id;
+UPDATE $new_user SET comments += (CREATE ONLY comment:two SET
+    text = "I don't get it, can you explain?",
+    created_at = time::now())
+    .id;
+
+-- 'author' field is populated with the 'user' who wrote the comment
+SELECT * FROM ONLY comment:one;
+
+-- Regular queries on incoming references work too
+SELECT text, <~user[0] AS commenter FROM comment;
+```
+
+```surql title="Example output"
+-------- Query --------
+
+{
+	author: [
+		user:igi77zrlewsqemgjz4zi
+	],
+	created_at: d'2025-09-02T02:56:03.408Z',
+	id: comment:one,
+	text: 'I learned something new!'
+}
+
+-------- Query --------
+
+[
+	{
+		commenter: user:igi77zrlewsqemgjz4zi,
+		text: 'I learned something new!'
+	},
+	{
+		commenter: user:igi77zrlewsqemgjz4zi,
+		text: "I don't get it, can you explain?"
+	}
+]
+```
+
+The three ways of linking the same user to the same two comments compare as follows:
+
+<img src="~/assets/img/diagrams/light/record-link-kinds-light.webp" darkSrc="~/assets/img/diagrams/record-link-kinds.webp" alt="Three panels linking user:mcuserson to comment:1 and comment:2. As a record link, the user's comments field holds the two comment IDs, and the way back needs a subquery. As a graph relation, an edge record in the wrote table sits between the user and each comment, and ->wrote->comment and <-wrote<-user walk it in either direction. As a reference, the comments field is defined with REFERENCE, and each comment's author field is computed from it with <~user." />
+
+## One-to-one, one-to-many and many-to-many
+
+Each kind of relationship maps to a record link field, and the field definition decides how strict it is. The schema below models a blog with posts and tags:
+
+| Relationship | Example | Field |
+| --- | --- | --- |
+| One-to-one | Each user owns at most one blog | `owner ON blog TYPE record<user>`, with a `UNIQUE` index |
+| One-to-many | A blog has many posts | `blog ON post TYPE record<blog>`, stored on the "many" side |
+| Many-to-many | A post has many tags, and a tag is on many posts | `tags ON post TYPE array<record<tag>>` |
+
+<img src="~/assets/img/diagrams/light/blog-schema-links-light.webp" darkSrc="~/assets/img/diagrams/blog-schema-links.webp" alt="Four tables in a row: user, blog, post and tag. blog.owner links to user, one-to-one with a record<user> field and a UNIQUE index. post.blog links to blog, one-to-many with a record<blog> field and ON DELETE CASCADE. post.tags links to tag, many-to-many with a set<record<tag>> field. blog.posts and tag.posts are computed with <~post." />
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+DEFINE TABLE user SCHEMAFULL;
+DEFINE FIELD name ON user TYPE string;
+
+DEFINE TABLE blog SCHEMAFULL;
+DEFINE FIELD title ON blog TYPE string;
+DEFINE FIELD owner ON blog TYPE record<user>;
+DEFINE INDEX one_blog_per_owner ON blog FIELDS owner UNIQUE;
+DEFINE FIELD posts ON blog COMPUTED <~post;
+
+DEFINE TABLE tag SCHEMAFULL;
+DEFINE FIELD name ON tag TYPE string;
+DEFINE FIELD posts ON tag COMPUTED <~post;
+
+DEFINE TABLE post SCHEMAFULL;
+DEFINE FIELD title ON post TYPE string;
+DEFINE FIELD blog ON post TYPE record<blog>
+    REFERENCE ON DELETE CASCADE
+    ASSERT $value.exists();
+DEFINE FIELD tags ON post TYPE set<record<tag>>
+    DEFAULT []
+    REFERENCE
+    ASSERT $value.all(|$t| $t.exists());
+```
+
+Some details about this schema:
+
+- **One-to-one needs the index.** `owner` holds one user, so each blog has one owner, but several blogs could name the same user. The `UNIQUE` index refuses a second blog for the same user.
+- **The link is stored once.** A post stores its blog, and the blog does not store an array of posts. The `posts` field on `blog` is [computed](/docs/reference/query-language/language-primitives/record-references) from the incoming references with `<~post`, so it cannot go out of date. This needs `REFERENCE` on the field that holds the link.
+- **`record<blog>` checks the table, not the record.** The type accepts any `blog:…` id, including one for a record that does not exist. `ASSERT $value.exists()` adds the check that a foreign key makes in a relational database, and `$value.all(|$t| $t.exists())` does the same for each element of a set.
+- **A set keeps each tag once.** `set<record<tag>>` removes a duplicate link, so `tags = [tag:rust, tag:rust]` stores one link. Use `array<record<tag>>` where the order or a repeated link matters.
+- **A set field needs a value.** A `SCHEMAFULL` field of type `set<record<tag>>` refuses `NONE`, so a post created without tags fails unless the field has `DEFAULT []`, or uses `option<set<record<tag>>>` instead.
+- **`ON DELETE CASCADE`** deletes a blog's posts when the blog is deleted. The [other `ON DELETE` options](/docs/reference/query-language/language-primitives/record-references) refuse the delete, leave or remove the link, or run an expression.
+
+With some data in place, each check refuses a link that it should:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+match = "$result = 'Found blog:gone for field `blog`, with record `post:three`, but field must conform to: $value.exists()' OR $error = 'Found blog:gone for field `blog`, with record `post:three`, but field must conform to: $value.exists()'"
+
+[[test.results]]
+match = "$result = 'Found {tag:rsut,} for field `tags`, with record `post:four`, but field must conform to: $value.all(|$t: any| ($t.exists()))' OR $error = 'Found {tag:rsut,} for field `tags`, with record `post:four`, but field must conform to: $value.all(|$t: any| ($t.exists()))'"
+
+[[test.results]]
+match = "$result = 'Database index `one_blog_per_owner` already contains user:ann, with record `blog:news`' OR $error = 'Database index `one_blog_per_owner` already contains user:ann, with record `blog:news`'"
+
+*/
+CREATE user:ann SET name = 'Ann';
+CREATE blog:news SET title = 'News', owner = user:ann;
+CREATE tag:rust SET name = 'rust';
+CREATE tag:db SET name = 'databases';
+CREATE post:one SET title = 'Hello', blog = blog:news, tags = [tag:rust, tag:db];
+CREATE post:two SET title = 'Second', blog = blog:news;
+
+CREATE post:three SET title = 'Lost', blog = blog:gone;
+//- 'Found blog:gone for field `blog`, with record `post:three`, but field must conform to: $value.exists()'
+
+CREATE post:four SET title = 'Typo', blog = blog:news, tags = [tag:rsut];
+//- 'Found {tag:rsut,} for field `tags`, with record `post:four`, but field must conform to: $value.all(|$t: any| ($t.exists()))'
+
+CREATE blog:other SET title = 'Other', owner = user:ann;
+//- 'Database index `one_blog_per_owner` already contains user:ann, with record `blog:news`'
+```
+
+Queries follow the links in either direction:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[{ posts: ['Hello', 'Second'], title: 'News' }]"
+
+[[test.results]]
+value = "[{ name: 'rust', posts: ['Hello'] }]"
+
+[[test.results]]
+value = "[{ owner: 'Ann', tags: ['databases', 'rust'], title: 'Hello' }]"
+
+*/
+-- Setup from the examples above
+DEFINE TABLE user SCHEMAFULL;
+DEFINE FIELD name ON user TYPE string;
+
+DEFINE TABLE blog SCHEMAFULL;
+DEFINE FIELD title ON blog TYPE string;
+DEFINE FIELD owner ON blog TYPE record<user>;
+DEFINE FIELD posts ON blog COMPUTED <~post;
+
+DEFINE TABLE tag SCHEMAFULL;
+DEFINE FIELD name ON tag TYPE string;
+DEFINE FIELD posts ON tag COMPUTED <~post;
+
+DEFINE TABLE post SCHEMAFULL;
+DEFINE FIELD title ON post TYPE string;
+DEFINE FIELD blog ON post TYPE record<blog>
+    REFERENCE ON DELETE CASCADE
+    ASSERT $value.exists();
+DEFINE FIELD tags ON post TYPE set<record<tag>>
+    DEFAULT []
+    REFERENCE
+    ASSERT $value.all(|$t| $t.exists());
+CREATE user:ann SET name = 'Ann';
+CREATE blog:news SET title = 'News', owner = user:ann;
+CREATE tag:rust SET name = 'rust';
+CREATE tag:db SET name = 'databases';
+CREATE post:one SET title = 'Hello', blog = blog:news, tags = [tag:rust, tag:db];
+CREATE post:two SET title = 'Second', blog = blog:news;
+
+SELECT title, posts.title AS posts FROM blog:news;
+//- [{ posts: ['Hello', 'Second'], title: 'News' }]
+
+SELECT name, posts.title AS posts FROM tag:rust;
+//- [{ name: 'rust', posts: ['Hello'] }]
+
+SELECT title, blog.owner.name AS owner, tags.name AS tags FROM post:one;
+//- [{ owner: 'Ann', tags: ['databases', 'rust'], title: 'Hello' }]
+```
+
+A many-to-many relationship can also be a graph edge, such as `RELATE post:one->tagged->tag:rust`. Use an edge when the relationship has data of its own, such as who added the tag and when, as the sections below describe.
+
+## When to prefer record links
+
+**Record links are preferred if:**
+
+* Performance is the top priority.
+* You do not need very complex multi-hop graph queries.
+* You want the schema to declare what happens when a linked record is deleted (cascade, refuse, ignore, etc.) via [`ON DELETE`](/docs/reference/query-language/language-primitives/record-references) and related options.
+
+## When to prefer graph relations
+
+**Graph relations are preferred if:**
+
+* You want to create links quickly **without** pre-defining every field, or you link across many record types in one go (for example `RELATE person:one->wrote->[blog:one, book:one, comment:one]` versus several `DEFINE FIELD` steps).
+* You need expressive arrow syntax for multi-hop patterns such as `->wrote->comment<-wrote<-person->wrote->comment` starting from `person`.
+* You want SurrealDB Studio’s Designer to visualise edges clearly.
+
+Graph edges are **almost required** when the relationship itself carries metadata that belongs neither to the source nor target record alone (for example, the moment a user posted a comment):
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+{
+    ip_addr_location: "Arizona",
+    os: "Windows 11",
+    current_mood: "Happy"
+}
+```
+
+That data is about the **link event**, not the whole user or the comment body, so it belongs on an edge table.
+
+The same applies to durable facts about the relationship:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+{
+	friends_since: d'2024-12-31T06:43:21.981Z',
+	friendship_strength: 0.4
+}
+```
+
+## Weighting and counting on graph tables
+
+Graph tables are a natural place to store **weights** on the edge record, or to **derive** interaction strength by **counting** how many edges exist between the same endpoints. If you need that kind of scoring or event metadata on the relationship itself, graph relations are usually the right abstraction.
+
+Worked examples (random NPC interactions, `knows` vs `greeted`, aggregations) are in [Social network patterns](/docs/learn/data-models/graph/social-network-patterns).
+
+## When links are deleted
+
+Record links can encode rich behaviour on delete (for example, removing an id from an array while appending to a history field), via [`REFERENCE` `ON DELETE`](/docs/reference/query-language/language-primitives/record-references).
+
+Graph edges are simpler: if **either** endpoint record is deleted, the edge record is removed.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- likes record created without problems
+RELATE person:one->likes->person:two;
+CREATE person:one, person:two;
+DELETE person:one;
+-- 'likes' record is now gone
+SELECT * FROM likes;
+```
+
+Example of record-link cleanup:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+DEFINE FIELD comments ON person TYPE option<array<record<comment>>>
+    REFERENCE ON DELETE THEN {
+        UPDATE $this SET
+            deleted_comments += $reference,
+            comments -= $reference;
+    };
+```
+
+## See also
+
+- [Record references](/docs/reference/query-language/language-primitives/record-references) - more on `ON DELETE` and references.

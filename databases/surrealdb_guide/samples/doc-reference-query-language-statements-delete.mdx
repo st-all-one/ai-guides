@@ -1,0 +1,565 @@
+---
+position: 11
+title: DELETE
+description: "The DELETE statement can be used to delete records from the database."
+---
+
+# `DELETE` statement
+
+The `DELETE` statement can be used to delete records from the database.
+
+
+## Statement syntax
+
+<Tabs syncKey="delete-statement">
+  <TabItem label="SurrealQL Syntax">
+
+```syntax title="SurrealQL Syntax"
+DELETE [ FROM | ONLY ] @targets
+	[ WHERE @condition ]
+	[ RETURN NONE | RETURN BEFORE | RETURN AFTER | RETURN DIFF
+	  | RETURN @statement_param, ... ]
+	[ TIMEOUT @duration ]
+	[ EXPLAIN [ FULL ]]
+;
+```
+
+  </TabItem>
+  <TabItem label="Railroad Diagram">
+
+
+<RailroadDiagram ast='{"type":"Diagram","padding":[10,20,10,20],"children":[{"type":"Sequence","children":[{"type":"Terminal","text":"DELETE"},{"type":"Optional","child":{"type":"Choice","index":1,"children":[{"type":"Terminal","text":"FROM"},{"type":"Terminal","text":"ONLY"}]}},{"type":"NonTerminal","text":"@targets"},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"WHERE"},{"type":"NonTerminal","text":"@condition"}]}},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"RETURN"},{"type":"Choice","index":1,"children":[{"type":"Terminal","text":"NONE"},{"type":"Terminal","text":"BEFORE"},{"type":"Terminal","text":"AFTER"},{"type":"Terminal","text":"DIFF"},{"type":"NonTerminal","text":"@statement_param, ..."}]}]}},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"TIMEOUT"},{"type":"NonTerminal","text":"@duration"}]}},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"EXPLAIN"},{"type":"Optional","child":{"type":"Terminal","text":"FULL"}}]}},{"type":"Terminal","text":";"}]}]}' />
+
+  </TabItem>
+</Tabs>
+
+## Example usage
+
+### Basic usage
+
+The following queries show basic usage of the DELETE statement, which is used to delete records from a table or a graph edge.
+
+Deleting records can be done in multiple ways.
+
+Specifying only the table name will delete all the records from a table. Note that a `DELETE` statement returns nothing (i.e. an empty array) by default.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: person:one }, { id: person:two }]"
+
+[[test.results]]
+value = "[]"
+
+*/
+
+CREATE person:one, person:two;
+
+-- Delete all records from a table
+DELETE person;
+```
+
+```surql title="Output"
+[]
+```
+
+A `DELETE` statement on a specific ID will delete a single record.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: person:100 }, { id: person:tobie }]"
+[[test.results]]
+value = "[]"
+[[test.results]]
+value = "[]"
+*/
+
+CREATE person:100, person:tobie;
+
+-- Delete a record with a specific numeric id
+DELETE person:100;
+
+-- Delete a record with a specific string id
+DELETE person:tobie;
+```
+
+The `ONLY` keyword unwraps the result, returning a single object instead of an array holding one object. It governs the shape of the output rather than the number of records the statement deletes.
+
+A `DELETE` statement returns nothing by default, so `DELETE ONLY` returns `NONE` and deletes the record.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "{ id: person:tobie }"
+[[test.results]]
+value = "NONE"
+*/
+
+CREATE ONLY person:tobie;
+DELETE ONLY person:tobie;
+```
+
+```surql title="Output"
+NONE
+```
+
+A record that is already gone also returns `NONE`, so the statement is safe to repeat.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "{ id: person:tobie }"
+[[test.results]]
+value = "NONE"
+[[test.results]]
+value = "NONE"
+*/
+
+CREATE ONLY person:tobie;
+DELETE ONLY person:tobie;
+DELETE ONLY person:tobie;
+```
+
+```surql title="Output"
+NONE
+```
+
+Before SurrealDB 3.0.2, `DELETE ONLY` without a `RETURN BEFORE` clause failed with `Expected a single result output when using the ONLY keyword`, because the empty default output did not match the single object that `ONLY` expected.
+
+Add a `RETURN BEFORE` clause to return the deleted record as a single object.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "{ id: person:tobie }"
+[[test.results]]
+value = "{ id: person:tobie }"
+*/
+
+CREATE ONLY person:tobie;
+DELETE ONLY person:tobie RETURN BEFORE;
+```
+
+```surql title="Output"
+{ id: person:tobie }
+```
+
+As `ONLY` checks the output and not the target, it raises an error when a `RETURN` clause yields more than one record.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: person:one }, { id: person:two }, { id: person:three }]"
+[[test.results]]
+error = "Expected a single result output when using the ONLY keyword"
+*/
+
+CREATE person:one, person:two, person:three;
+DELETE ONLY person RETURN BEFORE;
+```
+
+> [!WARNING]
+> Without a `RETURN` clause there is no output to check, so `ONLY` places no limit on how many records are deleted. `DELETE ONLY person` removes every record in the `person` table and returns `NONE`. Target a record ID, or use the `LIMIT 1` pattern below, when a statement should reach at most one record.
+
+A `DELETE` statement has no `LIMIT` clause, so pass a `SELECT` subquery with `LIMIT 1` as the target to cap it at a single record.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: person:one }, { id: person:two }, { id: person:three }]"
+[[test.results]]
+value = "{ id: person:one }"
+[[test.results]]
+value = "[person:three, person:two]"
+*/
+
+CREATE person:one, person:two, person:three;
+DELETE ONLY (SELECT * FROM ONLY person LIMIT 1) RETURN BEFORE;
+SELECT VALUE id FROM person;
+```
+
+To delete more than one record but not all of them, use the same pattern with a larger `LIMIT`. The subquery picks the records and `DELETE` removes them. Add `ORDER BY` so that the records chosen are the ones you intend, and run the statement again to delete the next batch.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[{ age: 30, id: person:2 }, { age: 40, id: person:3 }]"
+
+*/
+INSERT INTO person [
+	{ id: 1, age: 20 },
+	{ id: 2, age: 30 },
+	{ id: 3, age: 40 },
+	{ id: 4, age: 50 },
+	{ id: 5, age: 60 }
+];
+
+-- Delete the two youngest people over 20
+DELETE (
+	SELECT VALUE id FROM person WHERE age > 20 ORDER BY age LIMIT 2
+) RETURN BEFORE;
+```
+
+```surql title="Output"
+[{ age: 30, id: person:2 }, { age: 40, id: person:3 }]
+```
+
+The subquery here returns record IDs with `SELECT VALUE id`, which `DELETE` accepts as targets. Without `ORDER BY`, the records selected by `LIMIT` are not guaranteed to follow any particular order.
+
+### Deleting records based on conditions
+
+The delete statement supports conditional matching of records using a `WHERE` clause. If the expression in the `WHERE` clause evaluates to true, then the respective record will be deleted.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: city:london, name: 'London' }]"
+[[test.results]]
+value = "[]"
+*/
+
+CREATE city:london SET name = 'London';
+
+-- Delete all records which match the condition
+DELETE city WHERE name = 'London';
+```
+
+By default, the delete statement does not return any data, returning only an empty array if the statement succeeds completely. Specify a `RETURN` clause to change the value which is returned for each document that is deleted.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ age: 16, id: user:one, interests: ['gaming'] }, { age: 30, id: user:two, interests: ['reading'] }, { age: 45, id: user:three, interests: ['chess'] }, { age: 60, id: user:four, interests: ['golf'] }]"
+
+[[test.results]]
+value = "[]"
+
+[[test.results]]
+value = "[[{ op: 'replace', path: '', value: NONE }]]"
+
+[[test.results]]
+value = "[{ age: 45, id: user:three, interests: ['chess'] }]"
+
+[[test.results]]
+value = "[NONE]"
+
+*/
+
+INSERT INTO user [
+    { id: user:one, age: 16, interests: ['gaming'] },
+    { id: user:two, age: 30, interests: ['reading'] },
+    { id: user:three, age: 45, interests: ['chess'] },
+    { id: user:four, age: 60, interests: ['golf'] }
+];
+
+-- Don't return any result (the default)
+DELETE user WHERE age < 18 RETURN NONE;
+
+-- Return the changeset diff
+DELETE user WHERE interests CONTAINS 'reading' RETURN DIFF;
+
+-- Return the record before changes were applied
+DELETE user WHERE interests CONTAINS 'chess' RETURN BEFORE;
+
+-- Return the record after changes were applied
+DELETE user WHERE interests CONTAINS 'golf' RETURN AFTER;
+```
+
+To find out how many records a `DELETE` removed, return them with `RETURN BEFORE` and take the length: `(DELETE user WHERE age < 18 RETURN BEFORE).len()`. See [Counting the records a statement changed](/docs/reference/query-language/statements/update#counting-the-records-a-statement-changed).
+
+An important point to know when using a `WHERE` clause is that it performs a check on the [truthiness](/docs/reference/query-language/language-primitives/data-types/values#values-and-truthiness) of a value, namely whether a value exists and is not a default value like 0, an empty string, empty array, and so on.
+
+As such, the `DELETE` query below that only specifies `WHERE age` essentially evaluates to "WHERE age exists" and will delete every cat in the database with an `age`.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ age: 4, id: cat:one }]"
+
+[[test.results]]
+value = "[{ id: cat:two }]"
+
+[[test.results]]
+value = "[]"
+
+[[test.results]]
+value = "[{ id: cat:two }]"
+
+*/
+
+CREATE cat:one SET age = 4;
+CREATE cat:two;
+DELETE cat WHERE age;
+SELECT * FROM cat;
+```
+
+```surql title="Output"
+[
+	{
+		id: cat:two
+	}
+]
+```
+
+This pattern is particularly useful when using SurrealDB's [literal types](/docs/reference/query-language/language-primitives/data-types/literals). A literal type containing objects that contain a single top-level field can easily be matched on through the field name.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+[[test.results]]
+value = "[{ error_info: { continue: { message: 'Continue' } }, id: information:y0wty8grwins5yxyswea }]"
+skip-record-id-key = true
+[[test.results]]
+value = "[{ error_info: { continue: { message: 'Continue' } }, id: information:wbg4q0k3z97jdy7x5sns }]"
+skip-record-id-key = true
+[[test.results]]
+value = '''[{ error_info: { deprecated: { message: "We don't use this anymore" } }, id: information:r4pa3c49one2ofd2bcbw }]'''
+skip-record-id-key = true
+[[test.results]]
+value = "[]"
+[[test.results]]
+value = '''[{ error_info: { deprecated: { message: "We don't use this anymore" } }, id: information:r4pa3c49one2ofd2bcbw }]'''
+skip-record-id-key = true
+*/
+
+DEFINE FIELD error_info ON TABLE information TYPE
+      { continue: { message: "Continue" } }
+    | { retry_with_id: { error: string  } }
+    | { deprecated: { message: string   } };
+
+CREATE information SET error_info = { continue: { message: "Continue" }};
+CREATE information SET error_info = { continue: { message: "Continue" }};
+CREATE information SET error_info = { deprecated: { message: "We don't use this anymore" }};
+
+DELETE information WHERE error_info.continue;
+SELECT * FROM information;
+```
+
+```surql title="Output"
+[
+	{
+		error_info: {
+			deprecated: {
+				message: "We don't use this anymore"
+			}
+		},
+		id: information:o0pmm7zos98iv03xliav
+	}
+]
+```
+
+### KNN operators in the `WHERE` clause
+
+<Since v="v4.0.0" />
+
+A KNN operator such as `<|1,COSINE|>` in the `WHERE` clause of a `DELETE` needs a [vector index](/docs/learn/data-models/vector-search/vector-indexes) on the field. Without one, the statement fails:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = true
+
+*/
+INSERT INTO article [
+	{ id: article:1, embedding: [1.0, 0.0, 0.0] },
+	{ id: article:2, embedding: [0.0, 1.0, 0.0] },
+	{ id: article:3, embedding: [0.9, 0.1, 0.0] }
+] RETURN NONE;
+LET $q = [1.0, 0.0, 0.0];
+DELETE article WHERE embedding <|1,COSINE|> $q;
+```
+
+```text title="Error output"
+Invalid query: A KNN operator in the WHERE of an UPDATE or DELETE needs a vector index on the field; define one, or write `UPDATE (SELECT id FROM ... WHERE ...)`.
+```
+
+To delete the nearest records without a vector index, select them in a subquery and delete the result. With the records and `$q` above:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = '''
+[
+	{
+		embedding: [1f, 0f, 0f],
+		id: article:1
+	}
+]'''
+
+*/
+DELETE (SELECT id FROM article WHERE embedding <|1,COSINE|> $q)
+	RETURN BEFORE;
+```
+
+```surql title="Output"
+[
+	{
+		embedding: [1f, 0f, 0f],
+		id: article:1
+	}
+]
+```
+
+The subquery needs a distance such as `COSINE` in the operator. From SurrealDB 4.1, an approximate operator such as `<|2,40|>` in the subquery fails without a vector index, as it does in a standalone `SELECT`, instead of returning no records and deleting nothing.
+
+### Using TIMEOUT duration records based on conditions
+When processing a large result set with many interconnected records, it is possible to use the `TIMEOUT` keywords to specify a timeout duration for the statement. If the statement continues beyond this duration, then the transaction will fail, no records will be deleted from the database, and the statement will return an error.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: person:one }, { id: person:two }, { id: person:three }]"
+[[test.results]]
+value = "[{ id: knows:ra42idvqagjqh4xfju0c, in: person:one, out: person:two }]"
+skip-record-id-key = true
+[[test.results]]
+value = "[{ id: knows:ksmfzstk4doi7ggnu07i, in: person:two, influencer: false, out: person:three }]"
+skip-record-id-key = true
+[[test.results]]
+value = "[]"
+*/
+
+CREATE person:one, person:two, person:three;
+RELATE person:one->knows->person:two;
+RELATE person:two->knows->person:three SET influencer = false;
+
+DELETE person
+  WHERE ->knows->person->(knows
+  WHERE influencer = false) TIMEOUT 5s;
+```
+
+## Deleting graph edges
+
+You can also delete graph edges between two records in the database by using the DELETE statement.
+
+For example the graph edge below:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: bought:ruo8s16ib6j6hoker96z, in: person:tobie, out: product:iphone }]"
+skip-record-id-key = true
+
+*/
+
+RELATE person:tobie->bought->product:iphone;
+```
+
+```surql title="Output"
+[
+	{
+		id: bought:ctwsll49k37a7rmqz9rr,
+		in: person:tobie,
+		out: product:iphone
+	}
+]
+```
+
+Can be deleted by:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[{ id: person:tobie }, { id: product:iphone }]"
+[[test.results]]
+value = "[{ id: bought:mwz02epxlsmjdxnvd7q2, in: person:tobie, out: product:iphone }]"
+skip-record-id-key = true
+[[test.results]]
+value = "[]"
+*/
+
+CREATE person:tobie, product:iphone;
+RELATE person:tobie->bought->product:iphone;
+
+DELETE person:tobie->bought WHERE out = product:iphone;
+```
+
+## Soft deletions
+
+While soft deletions do not exist natively in SurrealDB, they can be simulated by [defining an event](/docs/reference/query-language/statements/define/event) that reacts whenever a deletion occurs.
+
+The following example archives the data of a deleted record in another table. This can be combined with  [fewer permissions for the new table](/docs/reference/query-language/statements/define/table#defining-permissions) so that it can be accessed only by [system users](/docs/reference/query-language/statements/define/user) and not [record users](/docs/reference/query-language/statements/define/access/record).
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[{ id: person:2 }, { id: person:3 }]"
+
+[[test.results]]
+error = false
+
+*/
+DEFINE EVENT archive_person ON TABLE person WHEN $event = "DELETE" THEN {
+    CREATE deleted_person SET
+        data = $before,
+        deleted_at = time::now()
+};
+
+CREATE |person:1..4|;
+DELETE person:1;
+
+-- Only two `person` records left
+SELECT * FROM person;
+//- [{ id: person:2 }, { id: person:3 }]
+-- But the data of `person:1` is still here
+SELECT * FROM deleted_person;
+```
+
+```surql title="Example output"
+[
+	{
+		data: {
+			id: person:1
+		},
+		deleted_at: d'2024-09-12T00:46:59.176Z',
+		id: deleted_person:p3fpzhpxuu9jvjn8juyf
+	}
+]
+```
+
+## The `EXPLAIN` clause
+
+When `EXPLAIN` is used:
+
+1. The `DELETE` statement returns an explanation of its execution plan, which shows how the query will be performed.
+2. The records are not deleted.
+
+`EXPLAIN` can be followed by `FULL` to see the number of executed rows.

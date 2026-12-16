@@ -1,0 +1,210 @@
+---
+position: 8
+title: Durations
+description: SurrealDB has native support for durations with nanosecond precision. SurrealDB is able to parse durations from strings.
+
+---
+
+# Durations
+
+A `duration` represents a non-negative period of time.
+
+A duration has a fixed length, so `1y` is always 365 days and `1d` is always 24 hours. From SurrealDB 4.0, a calendar period such as one month, which has a different number of days depending on where it starts, is an `interval`. An interval can also be negative. See [Dates, times and intervals](/docs/reference/query-language/language-primitives/data-types/dates-and-times) for the `interval` type and how it converts to and from a duration.
+
+## Duration units
+
+Durations can be specified in any of the following units:
+
+<table>
+    <thead>
+    <tr>
+        <th scope="col">Unit</th>
+        <th scope="col">Description</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td scope="row" data-label="Type">ns</td>
+            <td scope="row" data-label="Description">Nanoseconds</td>
+        </tr>
+        <tr>
+            <td scope="row" data-label="Type">us</td>
+            <td scope="row" data-label="Description">Microseconds, alternative: µs</td>
+        </tr>
+        <tr>
+            <td scope="row" data-label="Type">ms</td>
+            <td scope="row" data-label="Description">Milliseconds</td>
+        </tr>
+        <tr>
+            <td scope="row" data-label="Type">s</td>
+            <td scope="row" data-label="Description">Seconds</td>
+        </tr>
+        <tr>
+            <td scope="row" data-label="Type">m</td>
+            <td scope="row" data-label="Description">Minutes</td>
+        </tr>
+        <tr>
+            <td scope="row" data-label="Type">h</td>
+            <td scope="row" data-label="Description">Hours</td>
+        </tr>
+        <tr>
+            <td scope="row" data-label="Type">d</td>
+            <td scope="row" data-label="Description">Days</td>
+        </tr>
+        <tr>
+            <td scope="row" data-label="Type">w</td>
+            <td scope="row" data-label="Description">Weeks</td>
+        </tr>
+        <tr>
+            <td scope="row" data-label="Type">y</td>
+            <td scope="row" data-label="Description">Years</td>
+        </tr>
+    </tbody>
+</table>
+
+## Creating and using durations
+
+A duration can be composed of any number of duration units.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+1y40w20h;
+```
+
+A duration that contains multiple instances of the same unit type will parse as well, combining lesser units into greater units when a maximum value is reached.
+
+For example, a duration that includes `12h` two times will be evaluated as `1d`.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "3d"
+
+*/
+1d1d12h12h;
+```
+
+```surql title="Output"
+3d
+```
+
+A duration can also be created by casting a string.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "3d"
+
+*/
+<duration>"1d1d12h12h";
+```
+
+```surql title="Output"
+3d
+```
+
+A duration can be zero, but cannot be negative.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+0ns;
+0d; -- Evaluates to 0ns
+```
+
+The maximum possible duration can be accessed via the const [`duration::max`](/docs/reference/query-language/functions/database-functions/duration#durationmax), above which a duration cannot be formed.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "584942417355y3w5d7h15s999ms999µs999ns"
+
+[[test.results]]
+match = "$result = 'Failed to compute: \"584942417355y3w5d7h15s999ms999µs999ns + 1ns\", as the operation results in an arithmetic overflow.' OR $error = 'Failed to compute: \"584942417355y3w5d7h15s999ms999µs999ns + 1ns\", as the operation results in an arithmetic overflow.'"
+
+*/
+duration::max;
+//- 584942417355y3w5d7h15s999ms999µs999ns
+
+duration::max + 1ns
+//- 'Failed to compute: "584942417355y3w5d7h15s999ms999µs999ns + 1ns", as the operation results in an arithmetic overflow.'
+```
+
+Durations can be added to and subtracted from other durations as well as datetimes.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "d'1970-01-02T00:00:00Z'"
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+d'1970-01-01' + 1d;
+//- d'1970-01-02T00:00:00Z'
+
+1y - 6w;
+46w1d;
+```
+
+## Multiplying and dividing durations
+
+<Since v="v3.0.1" />
+
+A duration can be multiplied and divided by a number.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "1h"
+
+[[test.results]]
+value = "5d12h"
+
+*/
+1d / 24;
+//- 1h
+
+1d * 5.5;
+//- 5d12h
+```
+
+From SurrealDB 4.1, dividing a duration by another duration, or a number by a duration, fails with an error instead of returning `NaN`. Dividing a duration by zero or by a negative number also fails:
+
+```surql
+/**[test]
+
+[[test.results]]
+match = "$result = \"Cannot perform division with 'duration' and 'duration'\" OR $error = \"Cannot perform division with 'duration' and 'duration'\""
+
+[[test.results]]
+match = "$result = 'A duration can only be divided by a value greater than 0.' OR $error = 'A duration can only be divided by a value greater than 0.'"
+
+*/
+1h / 1s;
+//- "Cannot perform division with 'duration' and 'duration'"
+
+5s / 0;
+//- 'A duration can only be divided by a value greater than 0.'
+```

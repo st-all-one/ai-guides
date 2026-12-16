@@ -1,0 +1,54 @@
+---
+position: 1
+title: Schema design
+description: "What DEFINE does in SurrealDB. How to inspect what you have defined."
+---
+
+# Designing with `DEFINE`, `ALTER`, and `REMOVE`
+
+Almost everything structural in SurrealDB starts with `DEFINE`: namespaces, databases, tables, fields, indexes, functions, access methods, parameters, and more. The [DEFINE overview](/docs/reference/query-language/statements/define/overview) in the API docs shows the syntax for each statement. Each such resource also has an `ALTER` and `REMOVE` statement if you need to change or remove a definition, and `DEFINE ... OVERWRITE` replaces a definition in one step. The free [Schema internals and migrations](/learn/schemas) course in SurrealDB University teaches the same ground step by step, from how a schema is stored to changing it in production.
+
+## Seeing what is defined
+
+A schema will quickly grow to the point that it is no longer possible to keep in your head. The [`INFO`](/docs/reference/query-language/statements/info) statement can be used to show what definitions exist. `INFO` statements can be used on a variety of resources, such as `INFO FOR DATABASE`, `INFO FOR TABLE table_name`, `INFO FOR INDEX index_name`, and so on.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+DEFINE FIELD name ON TABLE person TYPE string COMMENT "Todo: add assertion for maximum length";
+INFO FOR TABLE person;
+```
+
+```surql output="Response"
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+{
+	events: {},
+	fields: {
+		name: "DEFINE FIELD name ON person TYPE string COMMENT 'Todo: add assertion for maximum length' PERMISSIONS FULL"
+	},
+	indexes: {},
+	lives: {},
+	tables: {}
+}
+```
+
+## What `INFO` shows changes with the version
+
+`INFO` reports the definitions that exist in the version of SurrealDB that you are running, so the same statement can show more keys after an upgrade, such as a new kind of resource under `INFO FOR DB`. A script that reads the output should look up the keys it needs and ignore the rest. Adding `STRUCTURE` to an `INFO FOR` statement returns the same information as an object with arrays that a program can process, and its field names can change between major versions. The [system information](/docs/reference/server/system-information) page lists every key that each `INFO FOR` statement returns and the release that first returned it.
+
+## See also
+
+* [Permissions and row-level security](/docs/learn/security/authorization/permissions-and-row-level-security) - the `PERMISSIONS` clause of tables and fields
+* [SurrealKit schema migration](/docs/operate/schema-migration) - manage `.surql` schema files and apply them with sync or rollouts

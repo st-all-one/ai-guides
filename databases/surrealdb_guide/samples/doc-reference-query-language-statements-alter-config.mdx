@@ -1,0 +1,61 @@
+---
+position: 6
+title: ALTER CONFIG
+description: The ALTER statement can be used to change authentication access and behaviour, global parameters, table configurations, table events, schema definitions, and indexes.
+---
+
+# `ALTER CONFIG` statement
+
+<Since v="v3.0.5" />
+
+The `ALTER CONFIG` statement can be used to modify an existing defined [config](/docs/reference/query-language/statements/define/config).
+
+`ALTER CONFIG DEFAULT` changes the default namespace and database, which are stored at the root level, so it needs a root user, like `DEFINE CONFIG DEFAULT`. From SurrealDB 4.1 it is refused for a user who is not a root user, and it works before any namespace or database is selected. Before 4.1, a database owner could run it, and it stored a definition that `USE DEFAULT` and `INFO FOR ROOT` never read and that `REMOVE CONFIG DEFAULT` could not remove.
+
+## Statement syntax
+
+<Tabs syncKey="alter-statement">
+  <TabItem label="SurrealQL Syntax">
+
+```syntax title="SurrealQL Syntax"
+ALTER CONFIG [ IF EXISTS ]
+  ( API
+      [ MIDDLEWARE @function(...), ... ]
+      PERMISSIONS [ NONE | FULL | @expression ]
+  | GRAPHQL
+      TABLES [ AUTO | NONE | INCLUDE @table, ... | EXCLUDE @table, ... ]
+      FUNCTIONS [ AUTO | NONE | INCLUDE @function, ... | EXCLUDE @function, ... ]
+      [ DEPTH @integer ]
+      [ COMPLEXITY @integer ]
+      [ INTROSPECTION NONE ]
+  | DEFAULT
+      NAMESPACE @namespace
+      DATABASE @database
+  )
+  [ COMMENT @string | DROP COMMENT ]
+```
+
+  </TabItem>
+  <TabItem label="Railroad Diagram">
+
+<RailroadDiagram ast='{"type":"Diagram","padding":[10,20,10,20],"children":[{"type":"Sequence","children":[{"type":"Terminal","text":"ALTER CONFIG"},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"IF"},{"type":"Terminal","text":"EXISTS"}]}},{"type":"Choice","index":0,"children":[{"type":"Sequence","children":[{"type":"Terminal","text":"API"},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"MIDDLEWARE"},{"type":"NonTerminal","text":"@function(...)"},{"type":"ZeroOrMore","child":{"type":"Sequence","children":[{"type":"Terminal","text":","},{"type":"NonTerminal","text":"@function(...)"}]}}]}},{"type":"Terminal","text":"PERMISSIONS"},{"type":"Choice","index":0,"children":[{"type":"Terminal","text":"NONE"},{"type":"Terminal","text":"FULL"},{"type":"NonTerminal","text":"@expression"}]}]},{"type":"Sequence","children":[{"type":"Terminal","text":"GRAPHQL"},{"type":"Terminal","text":"TABLES"},{"type":"Choice","index":0,"children":[{"type":"Terminal","text":"AUTO"},{"type":"Terminal","text":"NONE"},{"type":"Sequence","children":[{"type":"Terminal","text":"INCLUDE"},{"type":"NonTerminal","text":"@table"},{"type":"ZeroOrMore","child":{"type":"Sequence","children":[{"type":"Terminal","text":","},{"type":"NonTerminal","text":"@table"}]}}]},{"type":"Sequence","children":[{"type":"Terminal","text":"EXCLUDE"},{"type":"NonTerminal","text":"@table"},{"type":"ZeroOrMore","child":{"type":"Sequence","children":[{"type":"Terminal","text":","},{"type":"NonTerminal","text":"@table"}]}}]}]},{"type":"Terminal","text":"FUNCTIONS"},{"type":"Choice","index":0,"children":[{"type":"Terminal","text":"AUTO"},{"type":"Terminal","text":"NONE"},{"type":"Sequence","children":[{"type":"Terminal","text":"INCLUDE"},{"type":"NonTerminal","text":"@function"},{"type":"ZeroOrMore","child":{"type":"Sequence","children":[{"type":"Terminal","text":","},{"type":"NonTerminal","text":"@function"}]}}]},{"type":"Sequence","children":[{"type":"Terminal","text":"EXCLUDE"},{"type":"NonTerminal","text":"@function"},{"type":"ZeroOrMore","child":{"type":"Sequence","children":[{"type":"Terminal","text":","},{"type":"NonTerminal","text":"@function"}]}}]}]},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"DEPTH"},{"type":"NonTerminal","text":"@integer"}]}},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"COMPLEXITY"},{"type":"NonTerminal","text":"@integer"}]}},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"INTROSPECTION"},{"type":"Terminal","text":"NONE"}]}}]},{"type":"Sequence","children":[{"type":"Terminal","text":"DEFAULT"},{"type":"Terminal","text":"NAMESPACE"},{"type":"NonTerminal","text":"@namespace"},{"type":"Terminal","text":"DATABASE"},{"type":"NonTerminal","text":"@database"}]}]},{"type":"Optional","child":{"type":"Choice","index":0,"children":[{"type":"Sequence","children":[{"type":"Terminal","text":"COMMENT"},{"type":"Terminal","text":"@string"}]},{"type":"Sequence","children":[{"type":"Terminal","text":"DROP"},{"type":"Terminal","text":"COMMENT"}]}]}}]}]}' />
+
+  </TabItem>
+</Tabs>
+
+## Example usage
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+DEFINE CONFIG GRAPHQL TABLES AUTO FUNCTIONS AUTO;
+
+ALTER CONFIG GRAPHQL FUNCTIONS NONE;
+```

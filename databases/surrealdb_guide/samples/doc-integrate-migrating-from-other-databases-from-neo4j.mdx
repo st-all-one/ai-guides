@@ -1,0 +1,716 @@
+---
+position: 4
+title: Migrating from Neo4j
+description: "How to map existing data and concepts from Neo4j to SurrealDB"
+---
+
+# Migrating from Neo4j to SurrealDB
+
+This page details some Neo4j data types and patterns in the Cypher query language along with their SurrealQL equivalents or near equivalents, followed by links to the [Surreal Sync](https://github.com/surrealdb/surreal-sync/) tool which allows data from Neo4j to be automatically imported to SurrealDB. To keep writing graph pattern queries in a similar style, SurrealDB also supports [ISO GQL](/docs/learn/querying/gql/overview), a standardised relative of Cypher.
+
+## Concept mapping
+
+<table>
+    <thead>
+        <tr>
+            <th colspan="2" scope="col">Neo4j</th>
+            <th colspan="2" scope="col">SurrealDB</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td colspan="2" scope="row" data-label="Neo4j">
+                database
+            </td>
+            <td colspan="2" scope="row" data-label="SurrealDB">
+                database
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" scope="row" data-label="Neo4j">
+                node label
+            </td>
+            <td colspan="2" scope="row" data-label="SurrealDB">
+                table
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" scope="row" data-label="Neo4j">
+                node
+            </td>
+            <td colspan="2" scope="row" data-label="SurrealDB">
+                record
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" scope="row" data-label="Neo4j">
+                node property
+            </td>
+            <td colspan="2" scope="row" data-label="SurrealDB">
+                field
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" scope="row" data-label="Neo4j">
+                index
+            </td>
+            <td colspan="2" scope="row" data-label="SurrealDB">
+                index
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" scope="row" data-label="Neo4j">
+                id
+            </td>
+            <td colspan="2" scope="row" data-label="SurrealDB">
+                record id
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" scope="row" data-label="Neo4j">
+                transactions
+            </td>
+            <td colspan="2" scope="row" data-label="SurrealDB">
+                transactions
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2" scope="row" data-label="Neo4j">
+                relationships
+            </td>
+            <td colspan="2" scope="row" data-label="SurrealDB">
+                record links, embedding and graph relations
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+## Data types
+
+The following chart shows Neo4j data types along with the equivalent or near-equivalent SurrealQL data type for each.
+
+| Neo4j Data Type    | SurrealDB Mapping | Notes                                                                                     |
+|--------------------|-------------------|-------------------------------------------------------------------------------------------|
+| **Boolean**        | `bool`            |                                                                         |
+| **Integer**        | `int`             |                                                                     |
+| **Float**          | `float` (f64)     |                                                                          |
+| **String**         | `string`          |                                                                          |
+| **List**           | `array`           |                                              |
+| **Map**            | `object`          |                                                |
+| **Null**           | `null`            |                                                                         |
+| **Date**           | `datetime`        | Convert to UTC datetime (assuming local timezone)                                        |
+| **DateTime**       | `datetime`        | Convert to UTC datetime                                                                 |
+| **LocalDateTime**  | `datetime`        | Convert to UTC datetime (assuming UTC)                                                   |
+| **Duration**       | `duration`        |                                                                          |
+| **Bytes**          | `bytes`           |                                                                          |
+| **Time**           | `object`          | Convert to object with `type: "$Neo4jTime"`, hour, minute, second, nanosecond, offset_seconds fields |
+| **LocalTime**      | `object`          | Convert to object with `type: "$Neo4jLocalTime"`, hour, minute, second, nanosecond fields |
+| **Point2D**        | `object`          | Convert to GeoJSON-like object with `type: "Point"`, `srid` (4326), `coordinates: [longitude, latitude]`            |
+| **Point3D**        | `object`          | Convert to GeoJSON-like object with `type: "Point"`, `srid` (4979), `coordinates: [longitude, latitude, elevation]` |
+| **DateTimeZoneId** | `datetime`        | Convert to UTC datetime using embedded timezone ID                                      |
+
+
+## Syntax mapping
+
+The following shows some CRUD examples using SurrealQL syntax.
+
+### Create
+
+As Neo4j is schemaless, only the SurrealQL schemaless approach is shown below. For a schemafull option see the [`DEFINE TABLE`](/docs/reference/query-language/statements/define/table) page.
+
+For more SurrealQL examples, see the [`CREATE`](/docs/reference/query-language/statements/create), [`INSERT`](/docs/reference/query-language/statements/insert) and [`RELATE`](/docs/reference/query-language/statements/relate) pages.
+
+Simple create/insert operations:
+
+```cypher title="Cypher example"
+// Cypher
+CREATE (John:Person {name:'John'}), (Jane:Person {name: 'Jane'})
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Table implicitly created if it doesn't exist
+INSERT INTO person [ {id: "John", name: "John"}, {id: "Jane", name: "Jane"} ]
+```
+
+Graph relations via the [RELATE](/docs/reference/query-language/statements/relate) statement:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (p:Person {name:'Jane'}), (pr:Product {name:'iPhone'}) CREATE (p)-[:ORDER]->(pr)
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+RELATE person:Jane->order->product:iPhone
+```
+
+Defining an index:
+
+```cypher title="Cypher example"
+// Cypher
+CREATE INDEX personNameIndex FOR (p:Person) ON (p.name)
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+DEFINE INDEX idx_name ON TABLE person FIELDS name
+```
+
+### Read
+
+For more SurrealQL examples, see the [`SELECT`](/docs/reference/query-language/statements/select), [`LIVE SELECT`](/docs/reference/query-language/statements/live-select) and [`RETURN`](/docs/reference/query-language/statements/return) pages.
+
+Returning all the fields of a table:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (p:Person) RETURN p
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Setup from the example above
+INSERT INTO person [ {id: "John", name: "John"}, {id: "Jane", name: "Jane"} ];
+
+SELECT * FROM person
+```
+
+Returning a single field of a table:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (p:Person) RETURN p.name
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Setup from the example above
+INSERT INTO person [ {id: "John", name: "John"}, {id: "Jane", name: "Jane"} ];
+
+SELECT name FROM person
+```
+
+Using the `WHERE` clause to return certain records:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (p:Person) WHERE p.name = "Jane" RETURN p.name
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Setup from the example above
+INSERT INTO person [ {id: "John", name: "John"}, {id: "Jane", name: "Jane"} ];
+
+SELECT name FROM person WHERE name = "Jane"
+```
+
+Using `EXPLAIN` to detail the query plan used:
+
+```cypher title="Cypher example"
+// Cypher
+EXPLAIN MATCH (p:Person) WHERE p.name = "Jane" RETURN p.name
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+SELECT name FROM person WHERE name = "Jane" EXPLAIN
+```
+
+Grouping and counting the number of records returned:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (p:Person) RETURN count(*) as person_count
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Setup from the example above
+INSERT INTO person [ {id: "John", name: "John"}, {id: "Jane", name: "Jane"} ];
+
+SELECT count() AS person_count FROM person GROUP ALL
+```
+
+See all distinct values for a field among the records of a table:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (p:Person) RETURN distinct p.name
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Setup from the example above
+INSERT INTO person [ {id: "John", name: "John"}, {id: "Jane", name: "Jane"} ];
+
+SELECT array::distinct(name) FROM person GROUP ALL
+```
+
+Returning up to a certain number of records:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (p:Person) RETURN p LIMIT 10
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Setup from the example above
+INSERT INTO person [ {id: "John", name: "John"}, {id: "Jane", name: "Jane"} ];
+
+SELECT * FROM person LIMIT 10
+```
+
+See which `person` records have ordered a `product` via the `order` graph edge:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (p:Person)-[:ORDER]->(pr:Product) RETURN p.name, pr.name
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Setup from the examples above
+INSERT INTO person [ {id: "John", name: "John"}, {id: "Jane", name: "Jane"} ];
+CREATE product:iPhone CONTENT { name: "iPhone" };
+RELATE person:Jane->order->product:iPhone;
+
+SELECT name, ->order->product.name FROM person
+```
+
+Following a relationship a fixed number of times. SurrealQL uses a [recursive path](/docs/reference/query-language/language-primitives/idioms#recursive-paths), where `.{2}` repeats the path in parentheses twice:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (:Person {id: 'a'})-[:KNOWS*2]->(p:Person) RETURN p
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+person:a.{2}(->knows->person)
+```
+
+Following a relationship a variable number of times, returning every person reached. `+collect` gathers each person once, however many paths lead to them:
+
+```cypher title="Cypher example"
+// Cypher: from one to three hops, or any number with *1..
+MATCH (:Person {id: 'a'})-[:KNOWS*1..3]->(p:Person) RETURN DISTINCT p
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL: from one to three hops, or any number with .{..+collect}
+person:a.{1..3+collect}(->knows->person)
+```
+
+A path without an upper bound stops at a depth of 256, which is the fixed limit for recursive paths.
+
+Following a relationship in either direction. `<->` returns both ends of each edge, and that includes the starting record, so filter it out to match Cypher:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (:Person {id: 'c'})-[:KNOWS]-(p:Person) RETURN p
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+(person:c<->knows<->person).filter(|$p| $p != person:c)
+```
+
+Returning every node along a path, filtered by a property on the first node. Cypher returns `a`, `b` and `c` as separate columns of one row per path. SurrealQL returns one result per starting record, with each level nested inside the one before it, using [destructuring](/docs/reference/query-language/language-primitives/idioms#destructuring):
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (s:Service {env: 'prod'})-[:RUNS_ON]->(h:Host)-[:USES]->(d:Disk) RETURN s, h, d
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Setup
+INSERT INTO service { id: 'api', name: 'api', env: 'prod' };
+INSERT INTO host [
+	{ id: 'h1', name: 'h1', region: 'eu' },
+	{ id: 'h2', name: 'h2', region: 'us' }
+];
+INSERT INTO disk [
+	{ id: 'd1', size: 100 },
+	{ id: 'd2', size: 500 },
+	{ id: 'd3', size: 50 }
+];
+RELATE service:api->runs_on->[host:h1, host:h2];
+RELATE host:h1->uses->[disk:d1, disk:d2];
+RELATE host:h2->uses->disk:d3;
+
+SELECT
+    name,
+    ->runs_on->host.{ name, region, disks: ->uses->disk.{ id, size } } AS hosts
+FROM service WHERE env = 'prod';
+```
+
+```surql title="Possible output"
+[
+	{
+		hosts: [
+			{
+				disks: [
+					{ id: disk:d1, size: 100 },
+					{ id: disk:d2, size: 500 }
+				],
+				name: 'h1',
+				region: 'eu'
+			},
+			{
+				disks: [{ id: disk:d3, size: 50 }],
+				name: 'h2',
+				region: 'us'
+			}
+		],
+		name: 'api'
+	}
+]
+```
+
+The order of the hosts depends on the IDs of the edges, which are random unless you set them. To filter the nodes at any level, as a Cypher `WHERE` on `h` or `d` would, put the condition in parentheses after the table name in the path:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		hosts: [{ disks: [100, 500], name: 'h1' }],
+		name: 'api'
+	}
+]'''
+
+*/
+-- SurrealQL
+-- Setup from the example above
+INSERT INTO service { id: 'api', name: 'api', env: 'prod' };
+INSERT INTO host [
+	{ id: 'h1', name: 'h1', region: 'eu' },
+	{ id: 'h2', name: 'h2', region: 'us' }
+];
+INSERT INTO disk [
+	{ id: 'd1', size: 100 },
+	{ id: 'd2', size: 500 },
+	{ id: 'd3', size: 50 }
+];
+RELATE service:api->runs_on->[host:h1, host:h2];
+RELATE host:h1->uses->[disk:d1, disk:d2];
+RELATE host:h2->uses->disk:d3;
+
+-- Only hosts in the eu region, and only their disks over 80
+SELECT
+    name,
+    ->runs_on->(host WHERE region = 'eu').{
+        name,
+        disks: ->uses->(disk WHERE size > 80).size
+    } AS hosts
+FROM service WHERE env = 'prod';
+```
+
+```surql title="Output"
+[
+	{
+		hosts: [{ disks: [100, 500], name: 'h1' }],
+		name: 'api'
+	}
+]
+```
+
+To get the records at the end of the path without the structure, leave out the destructuring: `service:api->runs_on->host->uses->disk` returns the disks as one flat array.
+
+### Update
+
+For more SurrealQL examples, see the [`UPDATE`](/docs/reference/query-language/statements/update) page.
+
+Conditionally updating records that have a certain value for a field:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (p:Person)  WHERE p.name = "Jane"  SET p.last_name = 'Doe'  RETURN p
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Setup from the example above
+INSERT INTO person [ {id: "John", name: "John"}, {id: "Jane", name: "Jane"} ];
+
+UPDATE person SET last_name = "Doe" WHERE name = "Jane"
+```
+
+Unsetting (removing) the value of a field for certain records:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (p:Person)   WHERE p.name = "Jane"   REMOVE p.last_name RETURN p
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Setup from the example above
+INSERT INTO person [ {id: "John", name: "John"}, {id: "Jane", name: "Jane"} ];
+
+UPDATE person UNSET last_name WHERE name = "Jane"
+```
+
+### Delete
+
+For more SurrealQL examples, see the [`DELETE`](/docs/reference/query-language/statements/delete) and [`REMOVE`](/docs/reference/query-language/statements/remove) pages.
+
+Conditionally deleting records based on the value of a field:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (p:Person)  WHERE p.name = "Jane"  DELETE p
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Setup from the example above
+INSERT INTO person [ {id: "John", name: "John"}, {id: "Jane", name: "Jane"} ];
+
+DELETE person WHERE name = "Jane"
+```
+
+Deleting all records for a table (SurrealQL: table still exists):
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (p:Person)  DELETE p
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Setup from the example above
+INSERT INTO person [ {id: "John", name: "John"}, {id: "Jane", name: "Jane"} ];
+
+DELETE person
+```
+
+Deleting all records and table definition for a table:
+
+```cypher title="Cypher example"
+// Cypher
+MATCH (p:Person)  DELETE p
+```
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- SurrealQL
+-- Setup from the example above
+INSERT INTO person [ {id: "John", name: "John"}, {id: "Jane", name: "Jane"} ];
+
+REMOVE TABLE person
+```
+
+## Importing from Neo4j using Surreal Sync
+
+Surreal Sync can be used to export Neo4j nodes and relationships to SurrealDB.
+
+It supports inconsistent full syncs and consistent incremental syncs, and together these provide the ability to reproduce consistent snapshots from the source Neo4j graph onto the target SurrealDB tables.
+
+For more on how to import data from Neo4j to SurrealDB, please see the following pages in the Surreal Sync repo.
+
+* [Surreal Sync for Neo4j](https://github.com/surrealdb/surreal-sync/blob/main/docs/neo4j.md)
+* [Neo4j Data Types Support in Surreal Sync](https://github.com/surrealdb/surreal-sync/blob/main/docs/neo4j-data-types.md)

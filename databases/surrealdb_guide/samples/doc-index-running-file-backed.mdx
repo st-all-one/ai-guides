@@ -1,0 +1,176 @@
+---
+position: 6
+title: File-backed
+description: "Start a SurrealDB server that persists data on the filesystem with SurrealKV. The quickest way to get started with data that survives a restart."
+---
+
+# Run a single-node, on-disk server
+
+A single node of SurrealDB can be run with data persisted to the filesystem, using SurrealKV (`surrealkv://`) as the storage engine. It uses the same [transaction and isolation semantics](/docs/learn/querying/concepts-and-guides/transactions) as every other SurrealDB deployment.
+
+<Tabs syncKey="surrealdb-version">
+<TabItem label="SurrealDB 4.x">
+
+SurrealKV is the only on-disk engine. SurrealDB 4.0 removed the RocksDB engine. A `rocksdb://` path is still accepted as a deprecated spelling of `surrealkv://`: the server opens it with SurrealKV, converts any RocksDB data in the directory, and logs a warning to use `surrealkv://` instead. See [Moving a RocksDB database to SurrealKV](/docs/operate/self-hosted/deployment-models#moving-a-rocksdb-database-to-surrealkv).
+
+</TabItem>
+<TabItem label="SurrealDB 3.x">
+
+SurrealKV and [RocksDB](https://rocksdb.org/) are both available, and the commands below work with either: replace `surrealkv://` with `rocksdb://` to use RocksDB.
+
+```bash
+surreal db start --user root --pass secret rocksdb://mydatabase.db
+```
+
+A number of parameters can be used on startup, such as `sync` to set when to flush the database to the file system. See [Supported parameters for RocksDB](/docs/reference/cli/db/commands/start#supported-parameters-for-rocksdb) for the `start` command, or [RocksDB environment variables](/docs/reference/server/environment-variables#rocksdb-environment-variables) to set the same parameters with environment variables.
+
+</TabItem>
+</Tabs>
+
+## Start the server
+
+```bash
+surreal db start surrealkv://mydatabase.db
+```
+
+The default logging level for the database server is `info`. To control the logging verbosity, specify the `--log` argument. The following command starts the database with `debug` level logging, resulting in more logs being output to the terminal. If extra verbosity is not needed, specify a lower level or simply remove the flag, which will default to the `info` level.
+
+```bash
+surreal db start --log debug surrealkv://mydatabase.db
+```
+
+The SurrealDB server runs with authentication enabled by default. To disable it, the `--unauthenticated` flag can be passed in.
+
+```bash
+surreal db start --unauthenticated surrealkv://mydatabase.db
+```
+
+However, for anything but simple testing, it is better to configure your initial root-level user by setting the `--user` and `--pass` command-line arguments. The following command starts the database with a top-level user named root with a password set to `secret`. The root user will be persisted in storage, which means you don't have to include the command line arguments next time you start SurrealDB.
+
+```bash
+surreal db start --user root --pass secret surrealkv://mydatabase.db
+```
+
+In order to change the default port that SurrealDB uses for web connections and from database clients you can use the `--bind` argument. The following command starts the database on port `8080`.
+
+```bash
+surreal db start --user root --pass secret --bind 0.0.0.0:8080 surrealkv://mydatabase.db
+```
+
+After running the above command, you should see the SurrealDB server start up successfully.
+
+```text title="Example output"
+INFO surrealdb::core::kvs::ds: Starting kvs store at relative path surrealkv://mydatabase.db
+INFO surrealdb::core::kvs::ds: Started surrealkv kvs store
+INFO surrealdb::core::kvs::ds: This is a new SurrealDB instance. Initialising default namespace 'main' and database 'main'
+INFO surrealdb::core::kvs::ds: Credentials were provided, and no root users were found. The root user 'root' will be created
+INFO surrealdb::net: Started web server on 0.0.0.0:8080
+```
+
+For details on the different commands available, visit the [CLI tool documentation](/docs/reference/cli/db).
+
+## Run your first query
+
+With the server running, open a second terminal and connect to it with the [`surreal db sql`](/docs/reference/cli/db/commands/sql) command. This starts a SurrealQL REPL against the server, using the credentials from the step above.
+
+```bash
+surreal db sql --endpoint http://localhost:8000 --username root --password secret --namespace main --database main --pretty
+```
+
+Create a record. There is no need to define the table first, because SurrealDB creates it on the first write.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = '''
+[
+	{
+		city: 'London',
+		id: person:tobie,
+		name: 'Tobie'
+	}
+]'''
+
+*/
+CREATE person:tobie SET name = "Tobie", city = "London";
+```
+
+```surql title="Output"
+[
+	{
+		city: 'London',
+		id: person:tobie,
+		name: 'Tobie'
+	}
+]
+```
+
+Select it back to confirm the round trip.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		city: 'London',
+		name: 'Tobie'
+	}
+]'''
+
+*/
+-- Setup from the example above
+CREATE person:tobie SET name = "Tobie", city = "London";
+
+SELECT name, city FROM person;
+```
+
+```surql title="Output"
+[
+	{
+		city: 'London',
+		name: 'Tobie'
+	}
+]
+```
+
+When you finish, exit the REPL with `Ctrl+C` (the Control key, not Command, on a Mac). The record persists on disk, so it is still there the next time you start the server against the same path.
+
+## SurrealKV
+
+[SurrealKV](https://github.com/surrealdb/surrealkv) is the storage engine SurrealDB develops for on-disk data: a versioned key-value store built on an LSM (log-structured merge) tree, written in Rust and released together with SurrealDB.
+
+SurrealDB 4.0 uses a stable SurrealKV on-disk format. The first time it opens a data directory written by RocksDB or by an earlier SurrealKV release, it converts the directory. The conversion is one-way, so take a copy of the directory first, or convert ahead of time into a new directory with `skv migrate`, which leaves the original unchanged. See [Moving a RocksDB database to SurrealKV](/docs/operate/self-hosted/deployment-models#moving-a-rocksdb-database-to-surrealkv) and [Converting ahead of time with `skv`](/docs/operate/self-hosted/deployment-models#converting-ahead-of-time-with-skv).
+
+### Key features
+
+- **Concurrent reads and writes:** MVCC snapshots let readers proceed without waiting for writers. The isolation a query sees is defined by the [query layer](/docs/learn/data-models/architecture#query-layer).
+- **Durability settings:** a commit is synced to disk before it returns, or flushed in the background, depending on the `sync` setting.
+- **Versioning:** with versioning enabled, every write keeps its timestamp, so a query can read the data as it was at an earlier time. See [versioned startup](/docs/reference/cli/db/commands/start#supported-parameters-for-surrealkv) and the [`VERSION` clause](/docs/reference/query-language/statements/select#the-version-clause).
+- **LSM structure:** writes collect in memtables and flush to sorted tables (SSTables) on disk.
+- **Value log:** large values are stored apart from the LSM tree, so compaction does not rewrite them, and space they no longer use is reclaimed by garbage collection.
+- **Checksums:** SSTable blocks and write-ahead log records carry checksums, which are verified when they are read from disk.
+- **Checkpoints:** the engine can take and restore consistent snapshots. See the [SurrealKV](https://github.com/surrealdb/surrealkv) repository.
+
+The diagram below follows a commit to disk, and a point lookup back through the memtables and levels.
+
+<img src="~/assets/img/diagrams/light/ops-surrealkv-paths-light.webp" darkSrc="~/assets/img/diagrams/ops-surrealkv-paths.webp" alt="The SurrealKV write path and a point lookup. A commit first appends any value over 4 KiB to the value log, then writes every record to the write-ahead log with a pointer in place of a large value, synced before the commit returns with the default sync=every, and then inserts the entries into the active memtable. A full memtable becomes immutable and is flushed to a new level 0 table. Compaction merges level 0 into level 1 once level 0 holds 4 tables, and each deeper level, down to L5, is about 10 times larger than the one above. A point lookup checks the active memtable, then the immutable memtables newest first, then each L0 table whose key range holds the key, newest first, then the one table per level from L1 down whose range holds the key, where a bloom filter skips a table that does not hold it. The first version found answers, and a pointer is read from the value log." />
+
+### Parameters on startup
+
+Parameters such as `versioned` and `sync` control versioning and durability. See [Supported parameters for SurrealKV](/docs/reference/cli/db/commands/start#supported-parameters-for-surrealkv) and [SurrealKV environment variables](/docs/reference/server/environment-variables#surrealkv-environment-variables).
+
+### Performance characteristics
+
+SurrealKV suits write-heavy workloads, access by key prefix, and time-series or versioned data, where writes append and keys arrive in order.
+
+- **Writes:** commits are batched into memtables and written to disk as sorted tables, which keeps disk writes sequential.
+- **Reads:** a point lookup checks the memtables, then the tables that can hold the key, and a bloom filter skips a table that does not hold it. A wide range scan reads across several tables and levels, so a [record ID](/docs/reference/query-language/language-primitives/data-types/record-ids) or index that keeps related records together keeps a scan short.
+- **Data larger than memory:** the working set stays in memtables and the [block cache](/docs/reference/server/environment-variables#surrealkv-environment-variables), and the rest is read from disk.
+- **Compaction:** merging tables reclaims space, and uses extra disk I/O and temporary disk space while it runs.
+- **Platforms:** SurrealKV runs on Linux, macOS and Windows, and in the browser, where it keeps its files in the Origin Private File System and runs in a dedicated worker (see the [Wasm engine](/docs/reference/javascript/engines/wasm)). The [platform support](https://github.com/surrealdb/surrealkv#platform-support) table in the SurrealKV repository lists which targets are tested on every change. On another architecture, build SurrealDB from source with Cargo: SurrealKV is a Rust crate, and the `storage-surrealkv` feature is on by default. The [build instructions](https://github.com/surrealdb/surrealdb/blob/main/doc/BUILDING.md) cover the toolchain.

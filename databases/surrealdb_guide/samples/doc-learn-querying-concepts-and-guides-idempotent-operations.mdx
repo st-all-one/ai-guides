@@ -1,0 +1,212 @@
+---
+position: 10
+title: Idempotent operations
+description: "Make SurrealQL idempotent with UPSERT, safe deletes and unique indexes so retries do not corrupt data."
+---
+
+Idempotency is a key concept when building reliable applications, especially APIs, event-driven systems, and distributed architectures.
+
+In simple terms, an operation is **idempotent** if running it multiple times produces the same result as running it once.
+
+Fun fact: *idempotent* comes from the Latin word *idem* which means "same" (while "potent" means to have power). Most readers have seen this word in its abbreviated form at the bottom of academic journals:
+
+* United States v. Martinez-Fuerte, 428 U.S. 543, 545 (1976).
+* *Id.* at 547.
+
+## Why idempotency matters
+
+In real-world systems, requests can be retried, messages can be delivered more than once, and network failures can interrupt operations.
+
+However, if your database queries are idempotent then you can safely retry them without corrupting data.
+
+## Idempotent patterns in SurrealQL
+
+### 1. Using `UPSERT`
+
+`UPSERT` is the most common way to ensure idempotency.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+UPSERT user:123 SET name = "Alice", age = 30;
+```
+
+The above query will create the record if it does not exist, and update it if it does exist. Running it multiple times will result in the same final state, at least for the fields `name` and `age`. It replaces application logic of the form "if the user exists, update it, otherwise create it" with one statement that is safe to retry.
+
+### 2. Deleting records
+
+A `DELETE` statement will remove the record(s) on first execution, and executing the same statement again will have no effect. A `DELETE` statement returns an empty array by default.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+UPSERT user:123 SET name = "Alice", age = 30;
+
+DELETE user:123;
+```
+
+The state after a `DELETE` is the same however many times it runs, but the response is not always. With `RETURN BEFORE`, the first run returns the deleted record and a repeat returns an empty array, so a client that reads the response to learn whether it deleted something sees a different answer on a retry:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[{ age: 30, id: user:123, name: 'Alice' }]"
+
+[[test.results]]
+value = "[]"
+
+*/
+CREATE user:123 SET name = "Alice", age = 30;
+
+DELETE user:123 RETURN BEFORE;
+//- [{ age: 30, id: user:123, name: 'Alice' }]
+
+DELETE user:123 RETURN BEFORE;
+//- []
+```
+
+### 3. Creating relations (`RELATE`)
+
+The following statement is not idempotent on its own, as multiple relations can be created between records.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+RELATE user:123->likes->post:456;
+```
+
+However, it can be made idempotent by first defining a [unique index](/docs/reference/query-language/statements/define/indexes#composite-index) on the `in` and `out` fields. Doing so will result in the `RELATE` statement above always resulting in a single graph edge between the two records.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+DEFINE INDEX only_one ON likes FIELDS in, out UNIQUE;
+```
+
+Alternatively, you can supply an explicit edge record ID in the `RELATE` path (for example `->likes:[person:one, post:one]->`) or in an [`INSERT RELATION`](/docs/reference/query-language/statements/insert#insert-relation-tables) statement.
+
+A duplicate explicit ID on `INSERT RELATION` returns an error unless you add `ON DUPLICATE KEY UPDATE`. For more, see [Explicit edge record IDs](/docs/reference/query-language/statements/relate#handling-duplicate-edge-record-ids).
+
+### 4. Getting a record, or creating it if it does not exist
+
+When a record is reached through a relation rather than a known ID, such as the account that belongs to a phone number, `UPSERT` cannot find it by ID. A [defined function](/docs/reference/query-language/statements/define/function) can return the existing record, or create it and its relation if there is none. A function body runs as one transaction, so the new record and the relation are written together or not at all:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- One account per phone number
+DEFINE INDEX one_account_per_mobile ON identity_has FIELDS out UNIQUE;
+
+DEFINE FUNCTION fn::account_for_mobile($mobile: record<mobile>) -> record<account> {
+    LET $existing = $mobile<-identity_has<-account;
+    IF $existing {
+        RETURN $existing[0];
+    };
+    UPSERT $mobile;
+    LET $account = CREATE ONLY account RETURN VALUE id;
+    RELATE $account->identity_has->$mobile;
+    RETURN $account;
+};
+
+-- Both calls return the same account
+fn::account_for_mobile(mobile:176823181);
+fn::account_for_mobile(mobile:176823181);
+```
+
+The `UNIQUE` index covers the case where two calls for the same number run at the same time. Both find no account, but only the first `RELATE` succeeds. The second fails on the index, and its transaction rolls back, including the account it created, so the caller can retry and receive the existing account.
+
+## Non-idempotent examples
+
+The following examples will produce different results on every execution, and thus are not idempotent.
+
+```sql
+UPDATE user:123 SET login_count += 1;
+UPDATE user:123 SET tags += "new";
+```
+
+The second statement adds `"new"` again each time when `tags` is an array. Declaring the field as a [set](/docs/reference/query-language/language-primitives/data-types/sets) makes it idempotent, because a set holds each value once:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "{'new',}"
+
+*/
+DEFINE FIELD tags ON user TYPE set<string> DEFAULT [];
+
+UPSERT user:123 SET tags += "new";
+UPSERT ONLY user:123 SET tags += "new" RETURN VALUE tags;
+```
+
+```surql title="Output"
+{'new',}
+```
+
+A timestamp written by the statement is a subtler case. Each run of the first statement below stores a new `seen` value, so a retry leaves the record different from the first attempt. A `DEFAULT` clause on a `READONLY` field sets its value once, when the record is created, and later runs leave it as it was:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Not idempotent: each run stores a new value for seen
+UPSERT user:123 SET name = "Alice", seen = time::now();
+
+-- Idempotent: created_at is set when the record is created and never again
+DEFINE FIELD created_at ON user TYPE datetime READONLY DEFAULT time::now();
+UPSERT user:456 SET name = "Bo";
+```
+
+A `CREATE` with a fixed record ID is a similar case. The second run leaves the same state as the first but returns the error ``Database record `user:123` already exists``, so a client that retries a `CREATE` has to treat that error as success. `UPSERT` avoids the error.

@@ -1,0 +1,521 @@
+---
+position: 1
+title: Tables
+description: "Declaring tables: schemaless vs schemafull, relations, views, changefeeds, and permissions."
+---
+
+# Tables
+
+A table is the first structural unit most people define: it is a named home for records. The examples on this page build the tables of a small shop, with customers, products, orders and the purchases that link them. 
+
+A database without any tables can still do a little: it can evaluate expressions, hold [parameters](/docs/reference/query-language/statements/define/param), run [functions](/docs/reference/query-language/statements/define/function) and use `LET` and control flow, much like a small programming language.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[2, 4, 6]"
+
+*/
+[1, 2, 3].map(|$n| $n * 2);
+//- [2, 4, 6]
+```
+
+Everything that makes it a database, such as storing, querying and relating records, needs a table. A database with no tables holds nothing to query, so even a `SELECT` statement requires a table to be defined before it will work.
+
+```surql
+/**[test]
+
+[[test.results]]
+match = "$result = \"The table 'product' does not exist\" OR $error = \"The table 'product' does not exist\""
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[]"
+
+*/
+SELECT * FROM product;
+//- "The table 'product' does not exist"
+DEFINE TABLE product;
+SELECT * FROM product;
+//- []
+```
+
+As a convenience, the creation of a record in a database that is not `STRICT`, which is the default, will [define the table](/docs/reference/query-language/statements/define/database#defining-a-strict-database) for you. The following example does not return any errors because the table definition will exist once `CREATE` is executed.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[{ id: product:mug, name: 'Travel mug' }]"
+
+*/
+CREATE product:mug SET name = "Travel mug";
+SELECT * FROM product;
+```
+
+```surql title="Output"
+[{ id: product:mug, name: 'Travel mug' }]
+```
+
+[`DEFINE TABLE`](/docs/reference/query-language/statements/define/table) can also set high-level rules, such as whether new fields are allowed without a definition, whether records are normal documents or graph edges, whether the table is a pre-computed view, and who may select / create / update / delete. Like every `DEFINE` statement, it takes an optional [`COMMENT`](/docs/reference/query-language/statements/define/overview#comments-on-definitions), which is useful when a definition's role, record ID convention or meaning would otherwise be unclear to readers, or to agents that load the schema via [`INFO`](/docs/reference/query-language/statements/info) or MCP. The same goes for fields, indexes and the other definitions in this section.
+
+Individual fields still use [`DEFINE FIELD`](/docs/reference/query-language/statements/define/field); the table statement does not replace that.
+
+## Defining a changefeed on a table
+
+A `CHANGEFEED` records every change to a table's records and keeps each one for the duration in its definition, so `CHANGEFEED 3d` holds the changes of the last three days. After creating, updating, and deleting records in the table as usual, `SHOW CHANGES FOR` returns the mutations recorded in that window, starting from a datetime after the changefeed began. If an entry reflects an update to an existing record and the feed stores differences (`INCLUDE ORIGINAL`), the diff is a **reverse diff**, namely the operations needed to reach the state immediately before that write. See [`DEFINE TABLE`](/docs/reference/query-language/statements/define/table#example-usage) for full examples and response shapes.
+
+The shop keeps three days of changes to its orders, so that another service can read what changed:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Keep three days of changes to the order table
+DEFINE TABLE order CHANGEFEED 3d;
+
+CREATE order:1 SET total = 25;
+UPDATE order:1 SET total = 30;
+
+-- Read the changes since the start of 2026
+SHOW CHANGES FOR TABLE order SINCE d'2026-01-01T00:00:00Z' LIMIT 10;
+```
+
+The output holds one entry for the table definition and one for each write, each with a `versionstamp` that differs on every run:
+
+```surql title="Example output"
+[
+	{
+		changes: [
+			{
+				define_table: {
+					changefeed: { expiry: 3d, original: false },
+					drop: false,
+					id: 0,
+					kind: { kind: 'ANY' },
+					name: 'order',
+					permissions: { create: false, delete: false, select: false, update: false },
+					schemafull: false
+				}
+			}
+		],
+		versionstamp: 117624152836407296
+	},
+	{
+		changes: [{ update: { id: order:1, total: 25 } }],
+		versionstamp: 117624152836472832
+	},
+	{
+		changes: [{ update: { id: order:1, total: 30 } }],
+		versionstamp: 117624152836472833
+	}
+]
+```
+
+## Schemaless tables
+
+Schemaless is the default for a table, so a table defined with a bare `DEFINE TABLE` or created by a `CREATE` statement is schemaless.
+
+The following example demonstrates the `SCHEMALESS` portion of the `DEFINE TABLE` statement. This allows you to explicitly state that the specified table has no schema. The fields that are defined are still checked, and any other field is accepted.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[{ email: 'ana@example.com', id: customer:ana, name: 'Ana Silva', newsletter: true }]"
+
+[[test.results]]
+error = true
+
+*/
+DEFINE TABLE customer SCHEMALESS;
+DEFINE FIELD name ON TABLE customer TYPE string;
+DEFINE FIELD email ON TABLE customer TYPE string
+  ASSERT $value.is_email();
+
+-- Succeeds even with the extra `newsletter` field
+CREATE customer:ana CONTENT {
+    name: 'Ana Silva',
+    email: 'ana@example.com',
+    newsletter: true
+};
+//- [{ email: 'ana@example.com', id: customer:ana, name: 'Ana Silva', newsletter: true }]
+
+-- Fails, because `email` does not pass validation
+CREATE customer:ben CONTENT {
+    name: 'Ben Okafor',
+    email: 'ben.okafor',
+    newsletter: false
+};
+```
+
+```surql title="Error output"
+"Found 'ben.okafor' for field `email`, with record `customer:ben`, but field must conform to: $value.is_email()"
+```
+
+## Schemafull tables
+
+The following example demonstrates the `SCHEMAFULL` portion of the `DEFINE TABLE` statement. When a table is defined as schemafull, the database strictly enforces any schema definitions that are specified using the `DEFINE TABLE` statement. New fields can not be added to a `SCHEMAFULL` table unless they are defined via the `DEFINE FIELD` statement.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[{ email: 'ana@example.com', id: customer:ana, name: 'Ana Silva' }]"
+
+[[test.results]]
+error = true
+
+*/
+DEFINE TABLE customer SCHEMAFULL;
+DEFINE FIELD name ON TABLE customer TYPE string;
+DEFINE FIELD email ON TABLE customer TYPE string
+  ASSERT $value.is_email();
+
+-- Succeeds, as every field is defined and valid
+CREATE customer:ana CONTENT {
+    name: 'Ana Silva',
+    email: 'ana@example.com'
+};
+//- [{ email: 'ana@example.com', id: customer:ana, name: 'Ana Silva' }]
+
+-- Fails, because `newsletter` is not a defined field
+CREATE customer:ben CONTENT {
+    name: 'Ben Okafor',
+    email: 'ben@example.com',
+    newsletter: true
+};
+```
+
+```surql title="Error output"
+"Found field 'newsletter', but no such field exists for table 'customer'"
+```
+
+## `DROP` tables and pre-computed table views
+
+A view is a table whose records are computed from a `SELECT` query and kept up to date as the source data changes. A view is defined with the `DEFINE TABLE` statement like any other table, with an `AS` clause at the end that holds the query.
+
+`DROP` tables are useful in combination with events or foreign (view) tables, as you can compute a record and drop the input. The shop counts how often each product page is viewed, without keeping a record of every single view:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[{ id: product_views:[product:lamp], product: product:lamp, views: 1 }, { id: product_views:[product:mug], product: product:mug, views: 2 }]"
+
+[[test.results]]
+value = "[]"
+
+*/
+-- Records written to page_view are not stored
+DEFINE TABLE page_view DROP;
+-- A view that counts the page views of each product
+DEFINE TABLE product_views AS
+    SELECT count() AS views, product
+    FROM page_view
+    GROUP BY product;
+
+CREATE page_view SET product = product:mug;
+CREATE page_view SET product = product:mug;
+CREATE page_view SET product = product:lamp;
+
+SELECT * FROM product_views;
+//- [{ id: product_views:[product:lamp], product: product:lamp, views: 1 }, { id: product_views:[product:mug], product: product:mug, views: 2 }]
+SELECT * FROM page_view;
+//- []
+```
+
+## Defining permissions
+
+Table `PERMISSIONS` control what [record users](/docs/learn/security/authentication/users#record-users) (and [guests](/docs/learn/security/authorization/capabilities#guest-access), when guest access is enabled) may do with records in that table. They do not restrict [system users](/docs/learn/security/authentication/users#system-users) at the root, namespace, or database level, as those users are governed by roles instead.
+
+If you omit the clause, SurrealDB will default to `PERMISSIONS NONE` which denies `SELECT`, `CREATE`, `UPDATE`, and `DELETE` for record users until you grant access explicitly. The opposite shorthand is `PERMISSIONS FULL`, which allows all four operations. The output of `INFO FOR DB` shows the default for a table defined by a `CREATE` statement and for one defined by `DEFINE TABLE`:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+{
+	accesses: {},
+	analyzers: {},
+	apis: {},
+	buckets: {},
+	compatibility: 4,
+	configs: {},
+	extensions: {},
+	functions: {},
+	models: {},
+	params: {},
+	sequences: {},
+	tables: {
+		customer: 'DEFINE TABLE customer TYPE ANY SCHEMALESS PERMISSIONS NONE',
+		order: 'DEFINE TABLE order TYPE ANY SCHEMALESS PERMISSIONS NONE'
+	},
+	types: {},
+	users: {}
+}'''
+
+*/
+CREATE customer:ana;
+DEFINE TABLE order;
+
+INFO FOR DB;
+```
+
+```surql title="Output"
+{
+	accesses: {},
+	analyzers: {},
+	apis: {},
+	buckets: {},
+	compatibility: 4,
+	configs: {},
+	extensions: {},
+	functions: {},
+	models: {},
+	params: {},
+	sequences: {},
+	tables: {
+		customer: 'DEFINE TABLE customer TYPE ANY SCHEMALESS PERMISSIONS NONE',
+		order: 'DEFINE TABLE order TYPE ANY SCHEMALESS PERMISSIONS NONE'
+	},
+	types: {},
+	users: {}
+}
+```
+
+You can also set independent rules for selecting, creating, updating, and deleting data. Each `FOR` clause is a SurrealQL expression evaluated in the context of the current authentication (often using the [`$auth`](/docs/learn/security/authorization/permissions-and-row-level-security) parameter which is set when a record user authenticates).
+
+In the shop, a customer signs in as a record user and sees only their own orders, while staff see and manage all of them:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+DEFINE TABLE order SCHEMALESS
+	PERMISSIONS
+		FOR select
+			-- A customer sees their own orders, and staff see every order
+			WHERE customer = $auth.id OR $auth.role = "staff"
+		FOR create
+			-- A customer can only place an order for themselves
+			WHERE customer = $auth.id
+		FOR update, delete
+			-- Only staff change or cancel an order
+			WHERE $auth.role = "staff";
+```
+
+Field permissions work the same way but default to `PERMISSIONS FULL` instead of `NONE`. The table is the main access gate, while field permissions only narrow further when you need to (for example hiding a password). With `FULL`, a field follows the table's rules without adding its own. See [Setting permissions on fields](/docs/learn/schema-management/tables-and-fields/fields-and-validation#setting-permissions-on-fields) and [Permissions & row-level security](/docs/learn/security/authorization/permissions-and-row-level-security).
+
+## Table with specialized `TYPE` clause
+
+When defining a table in SurrealDB, you can specify the type of data that can be stored in the table. This can be done using the `TYPE` clause, followed by either `ANY`, `NORMAL`, or `RELATION`.
+
+With `TYPE ANY`, you can specify a table to store any type of data, whether it's a normal record or a relational record.
+
+With `TYPE NORMAL`, you can specify a table to only store "normal" records, and not relations. When a table is defined as `TYPE NORMAL`, it will not be able to store relations. This can be useful when you want to restrict the type of data that can be stored in a table in schemafull mode.
+
+Finally, with `TYPE RELATION`, you can specify a table to only store relational type content. This can be useful when you want to restrict the type of data that can be stored in a table.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+DEFINE TABLE order TYPE ANY;
+-- The same definition, as TYPE ANY is the default
+DEFINE TABLE OVERWRITE order;
+```
+
+With `TYPE NORMAL`, you can specify a table to only store "normal" records, and not relations. A customer is a normal record, never a link between two others:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+*/
+DEFINE TABLE customer TYPE NORMAL;
+```
+
+With `TYPE RELATION`, you can specify a table to only store relational type content, and restrict what kind of relations can be stored. The shop's `bought` table links a customer to what they bought:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Only relations, between any two records
+DEFINE TABLE bought TYPE RELATION;
+
+-- Only relations from a customer to a product
+DEFINE TABLE OVERWRITE bought TYPE RELATION FROM customer TO product;
+-- IN and OUT are the same as FROM and TO
+DEFINE TABLE OVERWRITE bought TYPE RELATION IN customer OUT product;
+-- Use | to allow one of several tables
+DEFINE TABLE OVERWRITE bought TYPE RELATION FROM customer TO product | gift_card;
+DEFINE TABLE OVERWRITE bought TYPE RELATION IN customer OUT product | gift_card;
+```
+
+A relation that goes the wrong way is refused:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = true
+
+*/
+DEFINE TABLE bought TYPE RELATION FROM customer TO product;
+CREATE customer:ana, product:mug;
+
+RELATE product:mug->bought->customer:ana;
+```
+
+```surql title="Error output"
+"Couldn't coerce value for field `in` of `bought:03u2q4cy5qtmki73eg3q`: Expected `record<customer>` but found `product:mug`"
+```
+
+## Using ENFORCED to ensure that related records exist
+
+As relations are represented by standalone tables, they can be constructed before any linked records exist. A query that starts from the linked records finds nothing until those records are created. Here the `customer` table does not exist yet, so the first `SELECT` returns an error.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+match = "$result = \"The table 'customer' does not exist\" OR $error = \"The table 'customer' does not exist\""
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[{ \"->bought\": { \"->product\": [product:mug] } }]"
+
+*/
+-- Succeeds, although neither record exists
+RELATE customer:ana->bought->product:mug SET quantity = 2;
+
+SELECT ->bought->product FROM customer;
+//- "The table 'customer' does not exist"
+
+CREATE customer:ana, product:mug;
+SELECT ->bought->product FROM customer;
+//- [{ "->bought": { "->product": [product:mug] } }]
+```
+
+If this behaviour is not desirable, the `ENFORCED` clause can be used on a table of `TYPE RELATION` to disallow a `RELATE` statement from working unless it points to existing data.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = "The record 'product:lamp' does not exist"
+
+*/
+DEFINE TABLE bought TYPE RELATION IN customer OUT product ENFORCED;
+CREATE customer:ana;
+
+-- Fails, because the shop has no product:lamp
+RELATE customer:ana->bought->product:lamp SET quantity = 1;
+```
+
+```surql title="Error output"
+"The record 'product:lamp' does not exist"
+```

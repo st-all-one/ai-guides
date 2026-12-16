@@ -1,0 +1,7 @@
+SurrealDB 4.0.2
+Pinned commit: cd9b86d0c2f0e970b328833f0479a07895c1bfdd (tag v4.0.2)
+Docs snapshot: surrealdb/docs.surrealdb.com@5e77402914138bb13e83206c2cb1388382cfe770 (2026-12-16)
+Captured: 2026-12-16
+Sources: https://surrealdb.com/docs/ + the pinned docs and source checkouts
+Guide surface: 20 numbered chapters + 00 index + 344 byte-identical samples
+Coverage floor: 85% in each of five 20-item checklists (functional, performance, security, AI, observability)

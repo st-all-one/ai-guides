@@ -1,0 +1,191 @@
+---
+position: 15
+title: Representations and codecs
+description: "Choose the right built-in when moving data between strings, bytes, tokens, patches, and executable query text."
+---
+
+# Representations and codecs
+
+Many SurrealDB built-ins do the same broad job: take a value in **representation A** and produce a value in **representation B**. This page lists them by the pair of representations involved, so that you can pick the right one.
+
+## Quick overview
+
+| I want to… | Use | Reference |
+| --- | --- | --- |
+| Serialise a value to JSON or CBOR (or Base64 bytes) | `encoding::json::*`, `encoding::cbor::*`, `encoding::base64::*` | [Encoding functions](/docs/reference/query-language/functions/database-functions/encoding) |
+| Parse JSON/CBOR bytes back into SurrealQL values | `encoding::json::decode`, `encoding::cbor::decode` | [Encoding functions](/docs/reference/query-language/functions/database-functions/encoding) |
+| Preview how an analyzer tokenizes text | `search::analyze` | [Search functions](/docs/reference/query-language/functions/database-functions/search#searchanalyze) |
+| Extract part of an email or URL string | `parse::email::*`, `parse::url::*` | [Parse functions](/docs/reference/query-language/functions/database-functions/parse) |
+| Diff or patch a value with JSON Patch | `value::diff`, `value::patch` | [Value functions](/docs/reference/query-language/functions/database-functions/value) |
+| Coerce or inspect types | `type::*`, casts (`<datetime>`, `<bytes>`, …) | [Type functions](/docs/reference/query-language/functions/database-functions/type) |
+| **Run a query string at runtime** | `eval::surql`, `eval::gql` | [Eval functions](/docs/reference/query-language/functions/database-functions/eval) |
+
+## Serialisation (`encoding::*`)
+
+**Reversible codecs** for wire formats and storage:
+
+- [`encoding::json::encode`](/docs/reference/query-language/functions/database-functions/encoding#encodingjsonencode) / [`decode`](/docs/reference/query-language/functions/database-functions/encoding#encodingjsondecode) - JSON text
+- [`encoding::cbor::encode`](/docs/reference/query-language/functions/database-functions/encoding#encodingcborencode) / [`decode`](/docs/reference/query-language/functions/database-functions/encoding#encodingcbordecode) - [CBOR](/docs/reference/protocols/cbor-protocol) bytes
+- [`encoding::base64::encode`](/docs/reference/query-language/functions/database-functions/encoding#encodingbase64encode) / [`decode`](/docs/reference/query-language/functions/database-functions/encoding#encodingbase64decode) - Base64 text for binary payloads
+
+Typical uses: [`DEFINE API`](/docs/reference/query-language/statements/define/api) request bodies, file bucket payloads, and SDK interchange. Each pair is designed for a round trip: decoding an encoded value gives back the original.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "{ event: 'signup', user: 'tobie' }"
+
+*/
+LET $payload = { event: 'signup', user: 'tobie' };
+
+-- Value → JSON text → value again
+encoding::json::decode(encoding::json::encode($payload));
+```
+
+```surql title="Output"
+{ event: 'signup', user: 'tobie' }
+```
+
+`encoding::cbor::decode` refuses CBOR that could be read in more than one way or that would lose data, and fails with `invalid cbor`. This applies to tags 0, 9 and 13, which hold a datetime, a UUID or a duration as text (use the compact tags 12, 37 and 14, which `encoding::cbor::encode` writes), an integer outside the signed 64-bit range, a map with a repeated key, and tag 6 (`NONE`) with any content other than `null`.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = "Incorrect arguments for function encoding::cbor::decode(). invalid cbor"
+
+*/
+
+-- Tag 0: a datetime written as text
+encoding::cbor::decode(b"C06161");
+```
+
+```surql title="Error output"
+"Incorrect arguments for function encoding::cbor::decode(). invalid cbor"
+```
+
+Related one-way or format-specific helpers elsewhere include `string::html::encode`, `geo::hash::encode`, and [`crypto::*`](/docs/reference/query-language/functions/database-functions/crypto) hashes.
+
+## Text analysis (`search::analyze`)
+
+[`search::analyze`](/docs/reference/query-language/functions/database-functions/search#searchanalyze) runs a named [`DEFINE ANALYZER`](/docs/reference/query-language/statements/define/analyzer) pipeline on a string and returns an array of tokens. It is **lossy** (stemming, filtering) and mirrors what full-text indexing does - useful for debugging analyzers before you index.
+
+Here the "format" is whatever pipeline you defined on the analyzer.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "['SurrealDB', 'graph', 'queries']"
+
+*/
+DEFINE ANALYZER demo_blank TOKENIZERS blank;
+
+search::analyze("demo_blank", "SurrealDB graph queries");
+```
+
+```surql title="Output"
+['SurrealDB', 'graph', 'queries']
+```
+
+Compare the tokens above with what you get after adding `FILTERS lowercase, snowball(english)` - the same input string produces a different token list, which is why `search::analyze` is handy when tuning an analyzer before you create a [`FULLTEXT`](/docs/reference/query-language/statements/define/indexes) index.
+
+## Structured parsing (`parse::*`)
+
+[`parse::url::*`](/docs/reference/query-language/functions/database-functions/parse) and [`parse::email::*`](/docs/reference/query-language/functions/database-functions/parse) extract one component from a structured string. There is no round-trip - you get a field value, not a reassembled URL.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "{ domain: 'surrealdb.com', user: 'tobie' }"
+
+*/
+{
+	domain: parse::url::domain("https://surrealdb.com/docs"),
+	user: parse::email::user("tobie@surrealdb.com"),
+};
+```
+
+```surql title="Output"
+{ domain: 'surrealdb.com', user: 'tobie' }
+```
+
+## In-value transforms (`value::*`)
+
+[`value::diff`](/docs/reference/query-language/functions/database-functions/value#valuediff) and [`value::patch`](/docs/reference/query-language/functions/database-functions/value#valuepatch) move between a SurrealQL value and JSON Patch operations. They pair naturally with [changefeeds](/docs/learn/querying/real-time/changefeeds) and [`LIVE SELECT DIFF`](/docs/learn/querying/real-time/live-queries).
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "{ title: 'Weekly update', status: 'published' }"
+
+*/
+LET $draft = { title: 'Weekly update', status: 'draft' };
+LET $published = { title: 'Weekly update', status: 'published' };
+LET $patch = value::diff($draft, $published);
+
+value::patch($draft, $patch);
+```
+
+```surql title="Output"
+{ title: 'Weekly update', status: 'published' }
+```
+
+`value::diff` produced the patch; `value::patch` applied it. The same pair works when you receive patch operations from a client or a live diff stream.
+
+## Dynamic evaluation (`eval::*`)
+
+[`eval::surql`](/docs/reference/query-language/functions/database-functions/eval#evalsurql) and [`eval::gql`](/docs/reference/query-language/functions/database-functions/eval#evalgql) parse and **execute** query text in the caller's transaction. That is fundamentally different from encoding:
+
+- Input is **executable** SurrealQL or [ISO GQL](/docs/learn/querying/gql/overview), not a static wire format.
+- **Denied by default** - requires [`allow-eval-query`](/docs/learn/security/authorization/capabilities#eval-queries) and the [arbitrary-query](/docs/learn/security/authorization/capabilities#arbitrary-queries) gate.
+- Nested writes affect the caller's transaction; transaction-control statements are rejected.
+
+Use `eval::*` when the query string is only known at runtime. Prefer [`DEFINE FUNCTION`](/docs/reference/query-language/statements/define/function), [`DEFINE API`](/docs/reference/query-language/statements/define/api), or normal client queries when the shape of the work is fixed at deploy time.
+
+```surql
+/**[test]
+
+[env.capabilities]
+allow-eval-query = true
+
+[[test.results]]
+error = false
+
+[[test.results]]
+match = "$result = 'Hello, world' OR $error = 'Hello, world'"
+
+*/
+-- Query text from a table, config row, or user input (requires allow-eval-query)
+LET $template = "$greeting + ', ' + $name";
+eval::surql($template, { greeting: 'Hello', name: 'world' });
+```
+
+```surql title="Output"
+'Hello, world'
+```
+
+For [ISO GQL](/docs/learn/querying/gql/overview) strings, use `eval::gql` instead - same bindings object, plus [`--allow-eval-query`](/docs/learn/security/authorization/capabilities#eval-queries). See [Eval functions](/docs/reference/query-language/functions/database-functions/eval) for setup and examples.
+
+## See also
+
+- [Database functions catalogue](/docs/reference/query-language/functions/database-functions)
+- [Capabilities](/docs/learn/security/authorization/capabilities)

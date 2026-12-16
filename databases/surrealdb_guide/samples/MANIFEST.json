@@ -1,0 +1,2415 @@
+{
+  "docs_commit": "5e77402914138bb13e83206c2cb1388382cfe770",
+  "source_commit": "cd9b86d0c2f0e970b328833f0479a07895c1bfdd",
+  "source_tag": "v4.0.2",
+  "files": [
+    {
+      "name": "doc-index-what-is-surrealdb.mdx",
+      "source": "docs.surrealdb.com/src/content/index/what-is-surrealdb.mdx",
+      "sha256": "5158b3b370577801fcb34e868a340d8bf0024c55bb6156764f73c00d79fc20da",
+      "lines": 140,
+      "bytes": 10946
+    },
+    {
+      "name": "doc-learn-database-basics-index.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/database-basics/index.mdx",
+      "sha256": "9737b5c607a3eed188633d1dec6548d479a54c9e34e47979f0e3c7fb85b5f0d0",
+      "lines": 213,
+      "bytes": 10706
+    },
+    {
+      "name": "doc-learn-database-basics-data-models.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/database-basics/data-models.mdx",
+      "sha256": "a4b1e183b3d031768e9ab090d26d85f8ac617dc8c3fbc323fd4bf6d56dccf2e7",
+      "lines": 226,
+      "bytes": 8508
+    },
+    {
+      "name": "doc-learn-database-basics-schemas-and-types.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/database-basics/schemas-and-types.mdx",
+      "sha256": "2f98aaabbb801ff6b376b313217e6448b3ace1704a5de15af14d5c82150c04fc",
+      "lines": 394,
+      "bytes": 13080
+    },
+    {
+      "name": "doc-learn-database-basics-transactions.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/database-basics/transactions.mdx",
+      "sha256": "426f00555895c194db421ddd766baa98751219af80eb2c7ddc744e810735d741",
+      "lines": 387,
+      "bytes": 15081
+    },
+    {
+      "name": "doc-learn-data-models-architecture.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/architecture.mdx",
+      "sha256": "7220ab000a692aa41afd8893fa92b77d2905809a9404483f3bfe64dd5e81bbaa",
+      "lines": 151,
+      "bytes": 10827
+    },
+    {
+      "name": "doc-learn-querying-surrealql-what-is-surrealql.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/surrealql/what-is-surrealql.mdx",
+      "sha256": "0c206a564a27f02981d23357b5ccf60160f45231b890b64d6457ff76f3d1f194",
+      "lines": 63,
+      "bytes": 2578
+    },
+    {
+      "name": "doc-learn-querying-surrealql-statements-and-values.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/surrealql/statements-and-values.mdx",
+      "sha256": "93473e02737d91a57f42dfd6ea8525052483a2fc6b23f1d6af50d6167b4ba88c",
+      "lines": 302,
+      "bytes": 9392
+    },
+    {
+      "name": "doc-learn-querying-surrealql-sample-queries.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/surrealql/sample-queries.mdx",
+      "sha256": "41141186d955099eb9ac185fc714369a874c099609b1bb17d019ae82e50d0991",
+      "lines": 276,
+      "bytes": 10458
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-working-with-types.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/working-with-types.mdx",
+      "sha256": "c735c241ce0b588dc37273fd68ec58f304dd0d439bb0d2bd9f34b0398637afb2",
+      "lines": 341,
+      "bytes": 8108
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-parameters-in-queries.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/parameters-in-queries.mdx",
+      "sha256": "661e318f8d97dc18914944c9176f3cacfc2a52db7c6ae49d6a1f4445aab9aeb4",
+      "lines": 259,
+      "bytes": 8553
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-sessions-and-scoping.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/sessions-and-scoping.mdx",
+      "sha256": "78f2d1598f68775ac0859dd31224bda147a233a3e12307e4091d964abb17323e",
+      "lines": 117,
+      "bytes": 2575
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-subqueries-and-advanced-patterns.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/subqueries-and-advanced-patterns.mdx",
+      "sha256": "d182d896d1f052308916b03ab79c2bac9506bf8ef72498a631a9c0f1d7e53f74",
+      "lines": 598,
+      "bytes": 15769
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-transactions.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/transactions.mdx",
+      "sha256": "2fe96000ec491b1f0eb34ea5a81b716908d245f2e7f499f48b1a792fc6f78933",
+      "lines": 655,
+      "bytes": 33735
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-error-handling.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/error-handling.mdx",
+      "sha256": "c2037e3e148c7b214dd741610e231bdbb461d1db75a31212e7e01035bd469f21",
+      "lines": 298,
+      "bytes": 8049
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-idempotent-operations.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/idempotent-operations.mdx",
+      "sha256": "c540ff6d101049b113daf9543a3fa012454c967eff4b986dcddeb442eb6a27d4",
+      "lines": 212,
+      "bytes": 6982
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-bulk-operations-and-data-import.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/bulk-operations-and-data-import.mdx",
+      "sha256": "7140df53a0187592163dda7fdd26b9172172e6e1052ce764740a4b92bf0086f7",
+      "lines": 253,
+      "bytes": 7730
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-sequences.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/sequences.mdx",
+      "sha256": "b7844bf1eaa62690d6294ec78bcc2ef98b990261d41509a5c9fe715cb645d9c8",
+      "lines": 222,
+      "bytes": 7870
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-outside-the-transaction.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/outside-the-transaction.mdx",
+      "sha256": "f05cecd0410945e60a0d71d867bd25d20c2eabb2318812a30404a24a56ed7feb",
+      "lines": 123,
+      "bytes": 7230
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-testing.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/testing.mdx",
+      "sha256": "7ece07762afcdae84377319260dd1a99e98783c8654d0b7b69616886cfa67c06",
+      "lines": 176,
+      "bytes": 7291
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-query-optimisation.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/query-optimisation.mdx",
+      "sha256": "cca7ba09efa776fc7ad6e821ddca5f7a71901c4f7b17d90ffc6f367e05c79c77",
+      "lines": 197,
+      "bytes": 10839
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-custom-functions.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/custom-functions.mdx",
+      "sha256": "0bb9c5569b7c19e60b63e5939499143701d9eb4148eb80d12564d34958e61646",
+      "lines": 394,
+      "bytes": 11867
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-connecting-from-serverless-and-edge.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/connecting-from-serverless-and-edge.mdx",
+      "sha256": "7eeb5c0e646600c64746a96f7de00c24c21478aabd3b0931b349143767549ab6",
+      "lines": 226,
+      "bytes": 9001
+    },
+    {
+      "name": "doc-learn-querying-concepts-and-guides-representations-and-codecs.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/concepts-and-guides/representations-and-codecs.mdx",
+      "sha256": "d87f981001b565d9406a624b99ad52d84552e575c759050025b2dd4b395fb803",
+      "lines": 191,
+      "bytes": 8826
+    },
+    {
+      "name": "doc-learn-schema-management-tables-and-fields-tables.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/tables-and-fields/tables.mdx",
+      "sha256": "5a427ab4a79e801c5fc225c4d47bebbb78e6efd365cdd4b255b36179abe3c119",
+      "lines": 521,
+      "bytes": 16357
+    },
+    {
+      "name": "doc-learn-schema-management-tables-and-fields-fields-and-validation.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/tables-and-fields/fields-and-validation.mdx",
+      "sha256": "81918e8e6776d805a5e2d1dc87fbcd74f81aa3b438018193e5748ff76ed2cad2",
+      "lines": 743,
+      "bytes": 21428
+    },
+    {
+      "name": "doc-learn-schema-management-tables-and-fields-record-ids-and-addressing.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/tables-and-fields/record-ids-and-addressing.mdx",
+      "sha256": "cc97a9349d79e75a77adbf30ebe3a65c4755889dc8d43159a967b417bcb0e81e",
+      "lines": 323,
+      "bytes": 11335
+    },
+    {
+      "name": "doc-learn-schema-management-tables-and-fields-record-id-best-practices.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/tables-and-fields/record-id-best-practices.mdx",
+      "sha256": "e8532d252000843cb16f6eec909a4f425ea04a14362f306128dea0dd6563724e",
+      "lines": 814,
+      "bytes": 19528
+    },
+    {
+      "name": "doc-learn-schema-management-schema-design-index.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/schema-design/index.mdx",
+      "sha256": "c85add6df77285ed302127cd45ccdcd821d148b46b8aac236418cdd0c25d2847",
+      "lines": 54,
+      "bytes": 2682
+    },
+    {
+      "name": "doc-learn-schema-management-schema-design-schema-best-practices.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/schema-design/schema-best-practices.mdx",
+      "sha256": "130c302cedb32c9775572175312d64e6120a3248bd2c69f2f6f0a18b0b6ac536",
+      "lines": 667,
+      "bytes": 19635
+    },
+    {
+      "name": "doc-learn-schema-management-schema-design-schema-evolution.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/schema-design/schema-evolution.mdx",
+      "sha256": "62a79b39692ad6534c218a3c84d82feb875d356f7a5566db91b2ae161508a568",
+      "lines": 154,
+      "bytes": 5407
+    },
+    {
+      "name": "doc-learn-schema-management-multi-tenancy-namespace-and-database-architecture.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/multi-tenancy/namespace-and-database-architecture.mdx",
+      "sha256": "d31a7dda211759d035fc959007a4a92c91be8b4856c0bb12c1bfa32278083931",
+      "lines": 432,
+      "bytes": 19356
+    },
+    {
+      "name": "doc-learn-schema-management-computed-data-computed-fields.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/computed-data/computed-fields.mdx",
+      "sha256": "621e00f11435115043552141e136b349ac647d215b4bea170c55a01ff8fb90f2",
+      "lines": 134,
+      "bytes": 4374
+    },
+    {
+      "name": "doc-learn-schema-management-computed-data-closures.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/computed-data/closures.mdx",
+      "sha256": "1554dd655eaa63f28467e04adcc1847859f2b338e5069dac74d6d4bda01e7f67",
+      "lines": 286,
+      "bytes": 8523
+    },
+    {
+      "name": "doc-learn-schema-management-events-and-triggers-automatic-behaviour.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/events-and-triggers/automatic-behaviour.mdx",
+      "sha256": "2b2091c063c9462b1e49b412317fd39740577db09aec7253b48fd76b42aadf2f",
+      "lines": 256,
+      "bytes": 9763
+    },
+    {
+      "name": "doc-learn-schema-management-events-and-triggers-defining-events.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/events-and-triggers/defining-events.mdx",
+      "sha256": "e5654ddf40646b8e6a2318e0b493ddab6996a543a717ecbd2540a8aa0b21a8a5",
+      "lines": 626,
+      "bytes": 20886
+    },
+    {
+      "name": "doc-learn-schema-management-files-buckets.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/files/buckets.mdx",
+      "sha256": "064ac079abf9f5b0169e00a7156009d1a39701a8a3a1d8a0f1bacb77c3a1d8d7",
+      "lines": 252,
+      "bytes": 7990
+    },
+    {
+      "name": "doc-learn-schema-management-files-presigned-urls.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/files/presigned-urls.mdx",
+      "sha256": "5ceed172029c37a9a6cefe90d4c8acfe499389d02118b21f3f0dd27bdfb561bf",
+      "lines": 173,
+      "bytes": 8470
+    },
+    {
+      "name": "doc-learn-schema-management-indexes-index-types-and-strategies.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/indexes/index-types-and-strategies.mdx",
+      "sha256": "5a5ff6a8bb131ad738e3aab2f7b2c6a8975bd2b62a5500f19dc079334878e2ed",
+      "lines": 314,
+      "bytes": 12375
+    },
+    {
+      "name": "doc-learn-schema-management-indexes-index-like-structures.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/schema-management/indexes/index-like-structures.mdx",
+      "sha256": "dabddf77cce8fa20faec9c01625397940c70d796c2857e50e4be98f18a134600",
+      "lines": 142,
+      "bytes": 6104
+    },
+    {
+      "name": "doc-learn-querying-performance-how-the-planner-chooses-an-index.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/performance/how-the-planner-chooses-an-index.mdx",
+      "sha256": "a4dcbc50db8918c2562c4f369c14cc7fa7c551317ac128096d20375ed79b9f72",
+      "lines": 236,
+      "bytes": 9076
+    },
+    {
+      "name": "doc-learn-querying-performance-performance-best-practices.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/performance/performance-best-practices.mdx",
+      "sha256": "2c7bd9f42824371cbc154d46b9c5693255ca4df0a4d24894c4eef6d2ad8d5aed",
+      "lines": 1069,
+      "bytes": 29361
+    },
+    {
+      "name": "doc-learn-querying-real-time-live-queries.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/real-time/live-queries.mdx",
+      "sha256": "d8070f30d4b706de767b0e185494a399748d6b6e214bf4f8d311da6063dca1a4",
+      "lines": 173,
+      "bytes": 8179
+    },
+    {
+      "name": "doc-learn-querying-real-time-changefeeds.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/querying/real-time/changefeeds.mdx",
+      "sha256": "3da43a2a551a10612d57afbb3659a531bc4d741165e428fac2fb632a88276777",
+      "lines": 211,
+      "bytes": 6863
+    },
+    {
+      "name": "doc-learn-data-models-graph-overview.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/graph/overview.mdx",
+      "sha256": "126fc97fcb8aeb10a3253df300bde1794b8964caea7478acc717f8cbb33f79ff",
+      "lines": 65,
+      "bytes": 4735
+    },
+    {
+      "name": "doc-learn-data-models-graph-record-links-vs-graph-relations.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/graph/record-links-vs-graph-relations.mdx",
+      "sha256": "2e2264ab8343bb786a122fcc6adae9c30436ff884201639341311987f3986432",
+      "lines": 634,
+      "bytes": 17586
+    },
+    {
+      "name": "doc-learn-data-models-graph-creating-relations.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/graph/creating-relations.mdx",
+      "sha256": "4a0a46a81f1f26da95660e56288d614952ae3444c4a98c4ffe9b22d72a58230f",
+      "lines": 787,
+      "bytes": 18869
+    },
+    {
+      "name": "doc-learn-data-models-graph-graph-traversal.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/graph/graph-traversal.mdx",
+      "sha256": "680b970cac30c933928498313159540fffdfc9941275a0d1f9edb12118b4283f",
+      "lines": 1428,
+      "bytes": 32597
+    },
+    {
+      "name": "doc-learn-data-models-graph-recursive-traversals.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/graph/recursive-traversals.mdx",
+      "sha256": "fa3f8ab40f4464ae6a494cd7dbd86fcc8ddb3d5dd2af9ae0a9b562de3938083d",
+      "lines": 681,
+      "bytes": 15412
+    },
+    {
+      "name": "doc-learn-data-models-graph-knowledge-graph-patterns.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/graph/knowledge-graph-patterns.mdx",
+      "sha256": "0e557a12a4c83a38fe2ad2575a58ecb9911ee91abdd35b468fa361446f26be64",
+      "lines": 247,
+      "bytes": 5502
+    },
+    {
+      "name": "doc-learn-data-models-vector-search-overview.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/vector-search/overview.mdx",
+      "sha256": "6aae2425a09e8f9fdfaa717213e8b34e944b006ed521c9b94cd82e9ef647b83f",
+      "lines": 84,
+      "bytes": 5468
+    },
+    {
+      "name": "doc-learn-data-models-vector-search-vector-indexes.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/vector-search/vector-indexes.mdx",
+      "sha256": "03e62ba90712afd1cf583fc3ef16487bcb29e92be315f2dda2a7f9e11d0312eb",
+      "lines": 230,
+      "bytes": 13744
+    },
+    {
+      "name": "doc-learn-data-models-vector-search-similarity-search.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/vector-search/similarity-search.mdx",
+      "sha256": "023c069f906d4d1d57eb51488d1e9c5b82a51bfad94a8eb01b2e47868d528acc",
+      "lines": 413,
+      "bytes": 19541
+    },
+    {
+      "name": "doc-learn-data-models-vector-search-hybrid-search.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/vector-search/hybrid-search.mdx",
+      "sha256": "582a5c44aae4bd658f2cf72ea9bdf24e820f55a82b35fc379ddeb6f6672193dc",
+      "lines": 256,
+      "bytes": 11866
+    },
+    {
+      "name": "doc-learn-data-models-vector-search-rag-architecture-patterns.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/vector-search/rag-architecture-patterns.mdx",
+      "sha256": "b8336c159cf11bb0169a07dfd89429dfae3b895cba407c423265d5f38b714094",
+      "lines": 53,
+      "bytes": 4706
+    },
+    {
+      "name": "doc-learn-data-models-vector-search-embedding-pipelines.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/vector-search/embedding-pipelines.mdx",
+      "sha256": "973d1ee5cd1c5cd1a10d20dd063c0b6b80a09d19c58e6cadbd7ddeb3d26afd5a",
+      "lines": 37,
+      "bytes": 1559
+    },
+    {
+      "name": "doc-learn-data-models-full-text-search-overview.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/full-text-search/overview.mdx",
+      "sha256": "88e91b9bde069cc0b165b6805363645cadff9666edb7027e9a20611c4ff434a5",
+      "lines": 78,
+      "bytes": 4193
+    },
+    {
+      "name": "doc-learn-data-models-full-text-search-analyzers-and-tokenizers.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/full-text-search/analyzers-and-tokenizers.mdx",
+      "sha256": "81af55ffc6c94a91b01ffdfe4cd38c6afbee3d230a8608d15085b1b6ab51b640",
+      "lines": 225,
+      "bytes": 7700
+    },
+    {
+      "name": "doc-learn-data-models-full-text-search-search-indexes.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/full-text-search/search-indexes.mdx",
+      "sha256": "5ec3a01b1f34bf3804121592b2ab7db2da971c2b2deff587c9619aa6f8f5fb0b",
+      "lines": 118,
+      "bytes": 2783
+    },
+    {
+      "name": "doc-learn-data-models-full-text-search-scoring-and-ranking.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/full-text-search/scoring-and-ranking.mdx",
+      "sha256": "284b4efe0b6b5e017a3ea285b27ffc9e9ce63e6b52959d9fe2eea54169c05677",
+      "lines": 394,
+      "bytes": 11709
+    },
+    {
+      "name": "doc-learn-data-models-full-text-search-other-ways-to-work-with-text.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/data-models/full-text-search/other-ways-to-work-with-text.mdx",
+      "sha256": "ef979eca099afc6d2373c2ad17e78089507077e692cc913bad220feea8559375",
+      "lines": 395,
+      "bytes": 10978
+    },
+    {
+      "name": "doc-integrate-ai-agents-index.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/ai-agents/index.mdx",
+      "sha256": "b238272d7b981c4e13fcb3f522aeaebf9bebddf759170452325957f7f56e57c5",
+      "lines": 42,
+      "bytes": 4265
+    },
+    {
+      "name": "doc-integrate-ai-agents-agent-skills.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/ai-agents/agent-skills.mdx",
+      "sha256": "473ca728c5de04b13a2bb081372a955375db73df8a69d0476a468add27ef15f6",
+      "lines": 98,
+      "bytes": 3186
+    },
+    {
+      "name": "doc-integrate-ai-agents-mcp-index.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/ai-agents/mcp/index.mdx",
+      "sha256": "5202c7d5ef97174886f3b7b04956de49b2c82543c27b7fee72bcc90d284bfd23",
+      "lines": 173,
+      "bytes": 11424
+    },
+    {
+      "name": "doc-integrate-ai-agents-mcp-embedded.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/ai-agents/mcp/embedded.mdx",
+      "sha256": "3b6baeb8c0629ec009b5f1a885cd85a6e585dc34ca430d4b5a08ce18012888da",
+      "lines": 250,
+      "bytes": 14925
+    },
+    {
+      "name": "doc-integrate-ai-agents-mcp-examples.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/ai-agents/mcp/examples.mdx",
+      "sha256": "540c2937dd6863a59bfa045c3688dc17ca4ae77ce179b49ecfd06e6c7ae7a5c2",
+      "lines": 94,
+      "bytes": 5388
+    },
+    {
+      "name": "doc-integrate-embedding-index.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/embedding/index.mdx",
+      "sha256": "78c7f9021569f6753606bb4acc195b6e02ca1d549dcdffde4c1c95293df0df47",
+      "lines": 51,
+      "bytes": 3460
+    },
+    {
+      "name": "doc-integrate-integrations-ai-frameworks-overview.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/integrations/ai-frameworks/overview.mdx",
+      "sha256": "84efc092ab5e0feb49b88c66052a3c32b97c935422caa7b0c1429931b963cabf",
+      "lines": 83,
+      "bytes": 4743
+    },
+    {
+      "name": "doc-integrate-integrations-ai-frameworks-langchain.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/integrations/ai-frameworks/langchain.mdx",
+      "sha256": "5e7d479c1fd09331e8e13777da0ed8715450207d0ee8c49f1f24bc0e46cc6642",
+      "lines": 81,
+      "bytes": 4845
+    },
+    {
+      "name": "doc-integrate-integrations-ai-frameworks-langgraph.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/integrations/ai-frameworks/langgraph.mdx",
+      "sha256": "b6b98bfd6939431cd41eafa737cc5ef642d4d2c23b0e2d5436956e1eca990374",
+      "lines": 411,
+      "bytes": 17643
+    },
+    {
+      "name": "doc-integrate-integrations-ai-frameworks-llamaindex.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/integrations/ai-frameworks/llamaindex.mdx",
+      "sha256": "4a5409478d9af312db13d4980078efe569f1ae56523a971e92bb7780d584aebf",
+      "lines": 173,
+      "bytes": 5763
+    },
+    {
+      "name": "doc-integrate-integrations-ai-frameworks-pydantic-ai.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/integrations/ai-frameworks/pydantic-ai.mdx",
+      "sha256": "0019ce31cc407faaf7f30a022b2f7150e5f1a7ae2e12b0fd9593fe1588ba1022",
+      "lines": 112,
+      "bytes": 4176
+    },
+    {
+      "name": "doc-integrate-integrations-ai-frameworks-mastra.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/integrations/ai-frameworks/mastra.mdx",
+      "sha256": "8044aa309715d5e92c8d1f1d20e4a02c254c3020e5d0874fba32f78e788c4557",
+      "lines": 283,
+      "bytes": 10144
+    },
+    {
+      "name": "doc-integrate-integrations-ai-frameworks-crewai.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/integrations/ai-frameworks/crewai.mdx",
+      "sha256": "7bbdfa52e60a690d5dd4e0114c05c874dd1909a4c06fac9c9c7eecba25babefe",
+      "lines": 312,
+      "bytes": 10956
+    },
+    {
+      "name": "doc-integrate-integrations-embeddings-providers-overview.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/integrations/embeddings-providers/overview.mdx",
+      "sha256": "90125368585873df68bd6bcf3eca4c54e3c8a6938c0c482863704ad0d21c0f0f",
+      "lines": 40,
+      "bytes": 1349
+    },
+    {
+      "name": "doc-integrate-integrations-embeddings-providers-openai.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/integrations/embeddings-providers/openai.mdx",
+      "sha256": "8222138c98b80a8cadc8e12e5c7a9e9f0dd42f0302dbefa935bccc836225d8f2",
+      "lines": 229,
+      "bytes": 8595
+    },
+    {
+      "name": "doc-integrate-integrations-embeddings-providers-fastembed.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/integrations/embeddings-providers/fastembed.mdx",
+      "sha256": "0dc6aab2dded17d7998502b82596556bd6fdaf9b6c48c6f857bb0534b1bf5a8f",
+      "lines": 289,
+      "bytes": 13095
+    },
+    {
+      "name": "doc-integrate-integrations-embeddings-providers-python-quickstart.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/integrations/embeddings-providers/python-quickstart.mdx",
+      "sha256": "0456306c501575aba6c5aed84ad55d8ac601f57dd6a0ec888a97ec513e674200",
+      "lines": 232,
+      "bytes": 5137
+    },
+    {
+      "name": "doc-integrate-integrations-embeddings-providers-rust-quickstart.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/integrations/embeddings-providers/rust-quickstart.mdx",
+      "sha256": "97b3064eed60a0c48acceafdffeb6cba0001bd8ae76a089baf3518c93f65944d",
+      "lines": 98,
+      "bytes": 2733
+    },
+    {
+      "name": "doc-integrate-integrations-vercel-ai-sdk.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/integrations/vercel/ai-sdk.mdx",
+      "sha256": "51d3eff2ec08304e786166b50b215c273535acfa9d66261cbfafa11f91ec6ced",
+      "lines": 302,
+      "bytes": 10976
+    },
+    {
+      "name": "doc-learn-tutorials-walkthroughs-build-an-ai-agent.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/tutorials/walkthroughs/build-an-ai-agent.mdx",
+      "sha256": "de69a0994ab44dde871598cb1fe7780dbdce3fd809975d0f26968c55a01bacce",
+      "lines": 527,
+      "bytes": 15214
+    },
+    {
+      "name": "doc-learn-tutorials-walkthroughs-how-to-build-a-knowledge-graph-for-ai.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/tutorials/walkthroughs/how-to-build-a-knowledge-graph-for-ai.mdx",
+      "sha256": "287381bbdbae70cfae73fc3f85b2253c991d233b5fd9e2366f8688e954ec23c8",
+      "lines": 672,
+      "bytes": 25895
+    },
+    {
+      "name": "doc-agent-memory-index-index.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/index/index.mdx",
+      "sha256": "e7ad15b9e7f0177ec1e3300a0ad3e936124be2ab50df32c83bd6f99628533e24",
+      "lines": 244,
+      "bytes": 16344
+    },
+    {
+      "name": "doc-agent-memory-index-welcome-what-is-surrealdb-agent-memory.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/index/welcome/what-is-surrealdb-agent-memory.mdx",
+      "sha256": "2759cbf94c457389529fa8f7ed3a80ab4414332d6ea6c6f3375c44273b8326e9",
+      "lines": 57,
+      "bytes": 5211
+    },
+    {
+      "name": "doc-agent-memory-index-welcome-how-a-model-remembers.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/index/welcome/how-a-model-remembers.mdx",
+      "sha256": "e453bc2dcfe096a283897bc5637145b6f979e26b99a1e666a77a76dff908152e",
+      "lines": 164,
+      "bytes": 11489
+    },
+    {
+      "name": "doc-agent-memory-learn-architecture-principles-and-goals.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/architecture/principles-and-goals.mdx",
+      "sha256": "1d1d2fe751027c6bd69a35f19fa361acab82043f1afa6d2f5e0c9e6501dc0e9d",
+      "lines": 36,
+      "bytes": 4724
+    },
+    {
+      "name": "doc-agent-memory-learn-architecture-eight-pillars-and-categories.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/architecture/eight-pillars-and-categories.mdx",
+      "sha256": "6bf44dd6a25719dd5bb56c47fe3bb597679a0336fae4ccad2add1a05355042b7",
+      "lines": 41,
+      "bytes": 5604
+    },
+    {
+      "name": "doc-agent-memory-learn-architecture-coherence-retrieval-and-tiers.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/architecture/coherence-retrieval-and-tiers.mdx",
+      "sha256": "4dc2ec4523e130c19bac9c87f36072bdc7c98fdb4d361dfc303d9374f5852324",
+      "lines": 63,
+      "bytes": 7177
+    },
+    {
+      "name": "doc-agent-memory-learn-architecture-tri-temporal-model.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/architecture/tri-temporal-model.mdx",
+      "sha256": "2496d4c2f667329778a6c307a18742b12dee3b58dca78e202b4f9b67de41b436",
+      "lines": 48,
+      "bytes": 4792
+    },
+    {
+      "name": "doc-agent-memory-learn-architecture-surface-security-and-models.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/architecture/surface-security-and-models.mdx",
+      "sha256": "a6317c841fcae0b5d1f677737e6bfd60b5e1b7348e3ec44fb759ce8350eaa39c",
+      "lines": 65,
+      "bytes": 6191
+    },
+    {
+      "name": "doc-agent-memory-learn-mental-model-two-layer-architecture.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/mental-model/two-layer-architecture.mdx",
+      "sha256": "d26695bebdafcf351038e5a47a46c37bc8715f7e34e27d79e0a8ba855b4e8c09",
+      "lines": 44,
+      "bytes": 2882
+    },
+    {
+      "name": "doc-agent-memory-learn-mental-model-memory-categories.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/mental-model/memory-categories.mdx",
+      "sha256": "f647bb0bd51cbe9b16c1db5a082f6f3a6073c270358e7fecf2ac3319be8b64de",
+      "lines": 109,
+      "bytes": 7111
+    },
+    {
+      "name": "doc-agent-memory-learn-mental-model-memory-lifecycle.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/mental-model/memory-lifecycle.mdx",
+      "sha256": "49393471c8ef5c345ff7fcd85068266b8d449524948af4b31f3e6e98b8e41f37",
+      "lines": 103,
+      "bytes": 8736
+    },
+    {
+      "name": "doc-agent-memory-learn-mental-model-contexts-and-scope.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/mental-model/contexts-and-scope.mdx",
+      "sha256": "05aa7aee01e5ee44f7b1d068bccb8e33c22985915486c4b21e99c2db7530f678",
+      "lines": 210,
+      "bytes": 17082
+    },
+    {
+      "name": "doc-agent-memory-learn-mental-model-provenance-and-traceability.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/mental-model/provenance-and-traceability.mdx",
+      "sha256": "b57f598555d9dcc26dbd0577f82b43f1c39bda5f7c175b891fb6b58889d82f24",
+      "lines": 66,
+      "bytes": 4373
+    },
+    {
+      "name": "doc-agent-memory-learn-retrieve-recall.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/retrieve/recall.mdx",
+      "sha256": "10c6e1f49be94aa962fcbae99a1e5b5e1761f5e7301a54e4a405e52c0e05b2f1",
+      "lines": 131,
+      "bytes": 7670
+    },
+    {
+      "name": "doc-agent-memory-learn-retrieve-hybrid-search.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/retrieve/hybrid-search.mdx",
+      "sha256": "11ad38c155db0b0ecb738bcdb0edecd31cab5739b7f30e42a750837d0d8b4fd5",
+      "lines": 257,
+      "bytes": 13253
+    },
+    {
+      "name": "doc-agent-memory-learn-retrieve-graph-traversal.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/retrieve/graph-traversal.mdx",
+      "sha256": "366a9bef39f1197134c1c402b575eb1292a5554845fbfd414ea68cbb070592cd",
+      "lines": 50,
+      "bytes": 2505
+    },
+    {
+      "name": "doc-agent-memory-learn-retrieve-keywords-and-bm25.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/retrieve/keywords-and-bm25.mdx",
+      "sha256": "c9e868c57e477f78862722554cc84d3249dd2f0b7c6dc2f373cc43254efccf75",
+      "lines": 168,
+      "bytes": 7221
+    },
+    {
+      "name": "doc-agent-memory-learn-sessions-chat-sessions.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/sessions/chat-sessions.mdx",
+      "sha256": "066ae66156608c78a0bc34632984a65669ecd780fbfb3b3dfc206931cf413578",
+      "lines": 216,
+      "bytes": 10927
+    },
+    {
+      "name": "doc-agent-memory-learn-sessions-adding-turns.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/sessions/adding-turns.mdx",
+      "sha256": "20ba703f91cb61275174d849d23a9e41ee61de2d84ba3addd65b65ff827fdc43",
+      "lines": 244,
+      "bytes": 10521
+    },
+    {
+      "name": "doc-agent-memory-learn-operations-profiles.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/operations/profiles.mdx",
+      "sha256": "1c94cbaf6685bbde66eb921039240c9e17a349fe16d1f1839af3a68694d1191a",
+      "lines": 223,
+      "bytes": 8678
+    },
+    {
+      "name": "doc-agent-memory-learn-operations-ingest-judge.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/operations/ingest-judge.mdx",
+      "sha256": "fb59f113980793604ffa0425d458a38277a332ef10fb2c46c171309897bbaabf",
+      "lines": 217,
+      "bytes": 14088
+    },
+    {
+      "name": "doc-agent-memory-learn-operations-reflect.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/operations/reflect.mdx",
+      "sha256": "dfc06e820791fe753430b830d2a63f37da414d0031359280d745a7c6375ee680",
+      "lines": 161,
+      "bytes": 6884
+    },
+    {
+      "name": "doc-agent-memory-learn-operations-forget.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/operations/forget.mdx",
+      "sha256": "deb8f3cd896c0f2c6d52c2a3c749ef6a5cd716d7eb707f15adc9aebf4a120b1a",
+      "lines": 177,
+      "bytes": 10321
+    },
+    {
+      "name": "doc-agent-memory-learn-tuning-models-per-stage.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/tuning/models-per-stage.mdx",
+      "sha256": "1891363e271248eb881daa308724b5a41f3ea7503379265b41ef1c4fd3c2c0aa",
+      "lines": 88,
+      "bytes": 4635
+    },
+    {
+      "name": "doc-agent-memory-learn-tuning-caching-and-invalidation.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/learn/tuning/caching-and-invalidation.mdx",
+      "sha256": "97ae35233288db3a9474375e0e5d016f4fe519f4abb37958c129aa265fc9d5f4",
+      "lines": 133,
+      "bytes": 8761
+    },
+    {
+      "name": "doc-agent-memory-integrations-mcp-server-install.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/integrations/mcp-server/install.mdx",
+      "sha256": "0cf8c880d7029c75bb0cfbdff96ffe7c1242a24bc98f698140ef745f7baf702d",
+      "lines": 67,
+      "bytes": 3420
+    },
+    {
+      "name": "doc-agent-memory-integrations-mcp-server-tools-reference.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/integrations/mcp-server/tools-reference.mdx",
+      "sha256": "7681c8f8cfb468e4fd9f7609f57108375e665c2f326e25fc48e94be911557fb6",
+      "lines": 213,
+      "bytes": 8235
+    },
+    {
+      "name": "doc-agent-memory-reference-mcp-tools.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/reference/mcp-tools.mdx",
+      "sha256": "049eb24022ad71c4e5e34b6c12dc0b103a97fa85e94960cde3dd966874864087",
+      "lines": 263,
+      "bytes": 8698
+    },
+    {
+      "name": "doc-agent-memory-reference-errors.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/reference/errors.mdx",
+      "sha256": "46c51d053af757544f10d1d2787980f7483b612cf6b8952ac10b6154acbee822",
+      "lines": 251,
+      "bytes": 9602
+    },
+    {
+      "name": "doc-agent-memory-reference-configuration.mdx",
+      "source": "docs.surrealdb.com/src/content/agent-memory/reference/configuration.mdx",
+      "sha256": "34bd82dc62127cec3f9fea52b91f7ea091a666cec30abe043f9a2d06c4c2497d",
+      "lines": 182,
+      "bytes": 12189
+    },
+    {
+      "name": "doc-learn-security-authentication-overview.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/security/authentication/overview.mdx",
+      "sha256": "4ebade489e95fbe3c941beb94c98f0e06a313cba02ee02c38cecddd25fc426b9",
+      "lines": 54,
+      "bytes": 5657
+    },
+    {
+      "name": "doc-learn-security-authentication-users.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/security/authentication/users.mdx",
+      "sha256": "c1d3441de8c38926c0a59f50a605a7943f604dbc44ac641821cb9ce2a62823e7",
+      "lines": 614,
+      "bytes": 25029
+    },
+    {
+      "name": "doc-learn-security-authentication-summary.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/security/authentication/summary.mdx",
+      "sha256": "9f3c371409084aa675d38e2f7598b29d27c8a56620512563f421c5a7d72a6847",
+      "lines": 116,
+      "bytes": 14283
+    },
+    {
+      "name": "doc-learn-security-authorization-tokens-and-jwts.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/security/authorization/tokens-and-jwts.mdx",
+      "sha256": "aefba88cd04e905b0c87dc961f7b4d2308eb156e377dbdf6597350750d759bcf",
+      "lines": 77,
+      "bytes": 7245
+    },
+    {
+      "name": "doc-learn-security-authorization-permissions-and-row-level-security.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/security/authorization/permissions-and-row-level-security.mdx",
+      "sha256": "ff6360e753a9547bf995456dc582db08d5da848eb096e57e6d626027cdf44353",
+      "lines": 176,
+      "bytes": 7609
+    },
+    {
+      "name": "doc-learn-security-authorization-capabilities.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/security/authorization/capabilities.mdx",
+      "sha256": "aea5e853924564eded1acf3c840b0f0115642fe1cc962ca96eebb7aa4f1ef34c",
+      "lines": 540,
+      "bytes": 32538
+    },
+    {
+      "name": "doc-learn-security-best-practices-security-best-practices.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/security/best-practices/security-best-practices.mdx",
+      "sha256": "18bfb159dd6f567531587255cba3669472d097aacc4de3e620b955f8193f0295",
+      "lines": 573,
+      "bytes": 38372
+    },
+    {
+      "name": "doc-learn-security-best-practices-troubleshooting.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/security/best-practices/troubleshooting.mdx",
+      "sha256": "258ef9455c7c635b6be49110f862d4270067f646c6aef43a0a7092daf1dfb2db",
+      "lines": 99,
+      "bytes": 14535
+    },
+    {
+      "name": "doc-index-running-installation-index.mdx",
+      "source": "docs.surrealdb.com/src/content/index/running/installation/index.mdx",
+      "sha256": "c7847929590f69b281b967ad3d09f62e063cba2c67d23d5d1627ec1c33d6c4a7",
+      "lines": 191,
+      "bytes": 6971
+    },
+    {
+      "name": "doc-index-running-docker-index.mdx",
+      "source": "docs.surrealdb.com/src/content/index/running/docker/index.mdx",
+      "sha256": "bd67f5a4cce0882a3f4e1c28a81844e98dd03007b468e4e3ec5772c3eb0927b4",
+      "lines": 203,
+      "bytes": 12040
+    },
+    {
+      "name": "doc-index-running-in-memory.mdx",
+      "source": "docs.surrealdb.com/src/content/index/running/in-memory.mdx",
+      "sha256": "2b76f5d7c36fd77361afd8eff6026060b0f0111223d147ec271075bf5e5b3d95",
+      "lines": 177,
+      "bytes": 9897
+    },
+    {
+      "name": "doc-index-running-file-backed.mdx",
+      "source": "docs.surrealdb.com/src/content/index/running/file-backed.mdx",
+      "sha256": "dba3e226c171716d7e8f6af8b6e98347091201effb0925490a3a0612327942d2",
+      "lines": 176,
+      "bytes": 10461
+    },
+    {
+      "name": "doc-index-running-multi-node.mdx",
+      "source": "docs.surrealdb.com/src/content/index/running/multi-node.mdx",
+      "sha256": "1da36e988fcad9deca96256c1a65e3db6195359733c1ccb118e5bdcd2949bb17",
+      "lines": 31,
+      "bytes": 3007
+    },
+    {
+      "name": "doc-operate-instances-architecture.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/instances/architecture.mdx",
+      "sha256": "a15c8aa4cff23d8db00dc12fc5f6ffc48198086e981f115b03b232c38fdfddf2",
+      "lines": 41,
+      "bytes": 3805
+    },
+    {
+      "name": "doc-operate-instances-configure.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/instances/configure.mdx",
+      "sha256": "94a19fa6d01b99c7df8bda49f96efcdef7a5008e522a5f1d592c347614863864",
+      "lines": 121,
+      "bytes": 7984
+    },
+    {
+      "name": "doc-operate-instances-backups.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/instances/backups.mdx",
+      "sha256": "00a01a866fe8a7c20c6d4af329c2655e7c28e5b228d7bd149113e8201a021502",
+      "lines": 84,
+      "bytes": 6291
+    },
+    {
+      "name": "doc-operate-instances-import-and-export.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/instances/import-and-export.mdx",
+      "sha256": "ee31f4c350ef6230b293e4252f06cbc3f9f57e1512bef2beef417e76afd843ac",
+      "lines": 76,
+      "bytes": 3893
+    },
+    {
+      "name": "doc-operate-instances-high-availability.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/instances/high-availability.mdx",
+      "sha256": "9fcc4681e23ee5dfded2f96ffd8fc053b40dbfe2973a143b8ae8d14f6bac4cf9",
+      "lines": 57,
+      "bytes": 4399
+    },
+    {
+      "name": "doc-operate-instances-scaling.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/instances/scaling.mdx",
+      "sha256": "2df0f216e2948d49a15a9218a61346d2ace22613ac99144a10e56e9e89045909",
+      "lines": 93,
+      "bytes": 5928
+    },
+    {
+      "name": "doc-operate-instances-versions-and-upgrades.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/instances/versions-and-upgrades.mdx",
+      "sha256": "c148d6fab48f793d7996bc18f7bc73b49b0c988aa9e47eb29933f06457b8a3c6",
+      "lines": 53,
+      "bytes": 3709
+    },
+    {
+      "name": "doc-operate-instances-monitoring.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/instances/monitoring.mdx",
+      "sha256": "b1ab748bbdecb4559ac0d6a600cf70cd527b168205a51c993d79cfb59aeedfb7",
+      "lines": 72,
+      "bytes": 4637
+    },
+    {
+      "name": "doc-operate-observability-index.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/observability/index.mdx",
+      "sha256": "2757f3e54d2455fa413a524e4cd5120f92a1e002d8f0e93d13fadd8234f9650b",
+      "lines": 221,
+      "bytes": 13102
+    },
+    {
+      "name": "doc-operate-observability-logging.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/observability/logging.mdx",
+      "sha256": "719b6e78ec82a562e576b0988739746994a01642ebc4b145fbe53c2c29cd9180",
+      "lines": 44,
+      "bytes": 3533
+    },
+    {
+      "name": "doc-operate-observability-metrics.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/observability/metrics.mdx",
+      "sha256": "f8f06d8117b50c74deca27e29eefd5e8e37cb92422a72318ba18e75ae13620cc",
+      "lines": 964,
+      "bytes": 54335
+    },
+    {
+      "name": "doc-operate-observability-telemetry.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/observability/telemetry.mdx",
+      "sha256": "d4ab5d0ed7ac21d1f07e58d4b0ecbc68cb5976e3d5822f21ad45290cdd61d25e",
+      "lines": 214,
+      "bytes": 13123
+    },
+    {
+      "name": "doc-operate-observability-slow-query-logging.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/observability/slow-query-logging.mdx",
+      "sha256": "bbd7af03f1eb71302c79a063e1a52bbe23b4d2985fe94cfab15655c01dd4d748",
+      "lines": 108,
+      "bytes": 7086
+    },
+    {
+      "name": "doc-operate-observability-audit-logging.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/observability/audit-logging.mdx",
+      "sha256": "83aafb27eacce90cfb81a2f99b4f5ddb92e1f2443b5b18330fbbe15420dcd7c4",
+      "lines": 174,
+      "bytes": 11943
+    },
+    {
+      "name": "doc-operate-observability-configuration.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/observability/configuration.mdx",
+      "sha256": "0c2c4446576a845d42def3aa172e697768a757653a3b889c16b9b9ab63709bb4",
+      "lines": 367,
+      "bytes": 19869
+    },
+    {
+      "name": "doc-operate-self-hosted-configuration.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/self-hosted/configuration.mdx",
+      "sha256": "824039ee0de048c0584d53a286c51b6fc4659d2a2a68ab57e82d0ce558e60d65",
+      "lines": 97,
+      "bytes": 6311
+    },
+    {
+      "name": "doc-operate-self-hosted-deployment-models.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/self-hosted/deployment-models.mdx",
+      "sha256": "c4aae4a65af1a0af486c5706bb2360c5b8b41d239c9d4beb799f0d9722cd8036",
+      "lines": 328,
+      "bytes": 24084
+    },
+    {
+      "name": "doc-operate-self-hosted-backups-and-recovery.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/self-hosted/backups-and-recovery.mdx",
+      "sha256": "caca39f1f08e76c73c95607439648d3f2398ba1579faea88c00902a67d0ffe3f",
+      "lines": 56,
+      "bytes": 5937
+    },
+    {
+      "name": "doc-operate-self-hosted-monitoring-and-observability.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/self-hosted/monitoring-and-observability.mdx",
+      "sha256": "a272da28de8f8d17f826ec2c4e9dac34838731ddf289e14b62b540ebfa3770cb",
+      "lines": 60,
+      "bytes": 4314
+    },
+    {
+      "name": "doc-operate-schema-migration-index.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/schema-migration/index.mdx",
+      "sha256": "2ff9f23856153db1d66940dea589ab0aaec6b494e203a95e0d0f0a57cae04ea6",
+      "lines": 205,
+      "bytes": 11714
+    },
+    {
+      "name": "doc-operate-schema-migration-getting-started-new-databases.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/schema-migration/getting-started/new-databases.mdx",
+      "sha256": "3eb657cd17b9a2cad401f35691144b9c701eabdabf72b166ebe23aebd6d70f03",
+      "lines": 127,
+      "bytes": 3690
+    },
+    {
+      "name": "doc-operate-schema-migration-getting-started-existing-databases.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/schema-migration/getting-started/existing-databases.mdx",
+      "sha256": "de8524b879ded4f13cab3861b5f0931b5bbc42474da286a7d2d0bb9b748a810a",
+      "lines": 114,
+      "bytes": 3702
+    },
+    {
+      "name": "doc-operate-schema-migration-getting-started-sync-vs-rollouts.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/schema-migration/getting-started/sync-vs-rollouts.mdx",
+      "sha256": "21e51c05a6444836ffdf206ccf7e4cf99dc5c10a32008627f05e0c6095ee0f48",
+      "lines": 61,
+      "bytes": 3446
+    },
+    {
+      "name": "doc-operate-schema-migration-templates.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/schema-migration/templates.mdx",
+      "sha256": "7d25cf7c062ecfaf19c6830ab24bc450b0ec089e63ec5b7623ec12ad59632caf",
+      "lines": 118,
+      "bytes": 4731
+    },
+    {
+      "name": "doc-operate-schema-migration-typegen.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/schema-migration/typegen.mdx",
+      "sha256": "d66074f7bc9346e4da87e56d96a5df8d5fa4e6f3826c9b417d9b0be51cd461bc",
+      "lines": 160,
+      "bytes": 9781
+    },
+    {
+      "name": "doc-operate-schema-migration-testing-index.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/schema-migration/testing/index.mdx",
+      "sha256": "efb82db21600b2c52465e8610f2953f6c00e0047000392b2e91c5f803bfa0dd7",
+      "lines": 209,
+      "bytes": 7198
+    },
+    {
+      "name": "doc-operate-schema-migration-testing-ci-cd.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/schema-migration/testing/ci-cd.mdx",
+      "sha256": "22e2b7358e9d33526410907e2a9f342843a8bbda5c5ec40db51ef93e4527b67f",
+      "lines": 156,
+      "bytes": 4954
+    },
+    {
+      "name": "doc-operate-upgrading-index.mdx",
+      "source": "docs.surrealdb.com/src/content/operate/upgrading/index.mdx",
+      "sha256": "9d68c4af43ff21e75b941e80f0181c7880adab3bbdab3f2c210594cb81c4cced",
+      "lines": 27,
+      "bytes": 1430
+    },
+    {
+      "name": "doc-libraries-sql-drivers-index.mdx",
+      "source": "docs.surrealdb.com/src/content/libraries/sql-drivers/index.mdx",
+      "sha256": "4bea9310b8bdfe1ba0bd448910896d163e383232e4f5933ae91b5a647efdd51c",
+      "lines": 95,
+      "bytes": 5569
+    },
+    {
+      "name": "doc-libraries-sql-drivers-connections.mdx",
+      "source": "docs.surrealdb.com/src/content/libraries/sql-drivers/connections.mdx",
+      "sha256": "b8d8639eac760272c6630417c3449dfefc1f206c72f52bb5a13f11fd2e699869",
+      "lines": 83,
+      "bytes": 4185
+    },
+    {
+      "name": "doc-libraries-sql-drivers-querying.mdx",
+      "source": "docs.surrealdb.com/src/content/libraries/sql-drivers/querying.mdx",
+      "sha256": "1f2c9d9fee9491b007c34f0023f06e7c09d7a09a8d050b927b190876b440b2c1",
+      "lines": 115,
+      "bytes": 4299
+    },
+    {
+      "name": "doc-libraries-sql-drivers-results-and-types.mdx",
+      "source": "docs.surrealdb.com/src/content/libraries/sql-drivers/results-and-types.mdx",
+      "sha256": "bb637ee15880cdce557e116a367a103ed286412032042357c5d71df03531bf65",
+      "lines": 87,
+      "bytes": 3546
+    },
+    {
+      "name": "doc-libraries-sql-drivers-errors.mdx",
+      "source": "docs.surrealdb.com/src/content/libraries/sql-drivers/errors.mdx",
+      "sha256": "c445ebbc20c9755eedc1b8cd7fc2c66375eb4cfd68a89b1c79adc4177f9af0cc",
+      "lines": 49,
+      "bytes": 2596
+    },
+    {
+      "name": "doc-libraries-sql-drivers-transactions.mdx",
+      "source": "docs.surrealdb.com/src/content/libraries/sql-drivers/transactions.mdx",
+      "sha256": "605f8dc96ccfb1448ee9d1a290c0762ba5e18ea68c4a33599d6ff9f5bc08360f",
+      "lines": 65,
+      "bytes": 2981
+    },
+    {
+      "name": "doc-libraries-sql-drivers-orm-compatibility.mdx",
+      "source": "docs.surrealdb.com/src/content/libraries/sql-drivers/orm-compatibility.mdx",
+      "sha256": "8d757c9092fa8ff793b7a1d5e2dcb97db00de1e6392189d40a2f7d956ad0945b",
+      "lines": 151,
+      "bytes": 6923
+    },
+    {
+      "name": "doc-index-languages-python.mdx",
+      "source": "docs.surrealdb.com/src/content/index/languages/python.mdx",
+      "sha256": "03f0ce28e97b7478d0d715c3ad0df4343083dc259fd24c90a73291ce5de4917c",
+      "lines": 249,
+      "bytes": 8863
+    },
+    {
+      "name": "doc-index-languages-javascript.mdx",
+      "source": "docs.surrealdb.com/src/content/index/languages/javascript.mdx",
+      "sha256": "c2109dd40f427a61ba5b6f6cb7075fdf03727f228987fbaaf5180536509720d5",
+      "lines": 247,
+      "bytes": 10467
+    },
+    {
+      "name": "doc-index-languages-rust.mdx",
+      "source": "docs.surrealdb.com/src/content/index/languages/rust.mdx",
+      "sha256": "2785a9980791fc60875ad3538ff7c9b78bd1b965c1bbf3718112115c48158712",
+      "lines": 185,
+      "bytes": 7499
+    },
+    {
+      "name": "doc-index-languages-golang.mdx",
+      "source": "docs.surrealdb.com/src/content/index/languages/golang.mdx",
+      "sha256": "d8fa2c4897b0da4dafdc315cca3f36a3c596135a8f5349c7dec9927f1c377f76",
+      "lines": 193,
+      "bytes": 6956
+    },
+    {
+      "name": "doc-integrate-migrating-index.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/migrating/index.mdx",
+      "sha256": "dc539ca428f801df404ecba671bc5915778d6e21b2a0593d8306967f0e4b68c1",
+      "lines": 43,
+      "bytes": 3339
+    },
+    {
+      "name": "doc-integrate-migrating-from-other-databases-from-postgresql.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/migrating/from-other-databases/from-postgresql.mdx",
+      "sha256": "f62eb1c03925e62048aaf94a9fe52444d3a6a229b817dd3d2a6310fa92c90600",
+      "lines": 417,
+      "bytes": 15377
+    },
+    {
+      "name": "doc-integrate-migrating-from-other-databases-from-mongodb.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/migrating/from-other-databases/from-mongodb.mdx",
+      "sha256": "ac9ee4345ee0ce39428ca1c7b5661a2aceeb1c601d2bae0565ebeb6b4027d384",
+      "lines": 49,
+      "bytes": 5721
+    },
+    {
+      "name": "doc-integrate-migrating-from-other-databases-from-neo4j.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/migrating/from-other-databases/from-neo4j.mdx",
+      "sha256": "898922c5cc59dd4839c59432b72d0a3771ad85b3e1599cb5b522b0f434d6c6cf",
+      "lines": 716,
+      "bytes": 17768
+    },
+    {
+      "name": "doc-integrate-migrating-from-files-and-streams-csv.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/migrating/from-files-and-streams/csv.mdx",
+      "sha256": "bb0b734653b77a2023f7e1a74774249db0a199bb2933930e37b19f56969ae967",
+      "lines": 21,
+      "bytes": 941
+    },
+    {
+      "name": "doc-integrate-migrating-from-files-and-streams-json-lines.mdx",
+      "source": "docs.surrealdb.com/src/content/integrate/migrating/from-files-and-streams/json-lines.mdx",
+      "sha256": "e8563d6f7b97087e76eff9bff933927fd0a7ea36064ead9dcbcc6b18af70fac6",
+      "lines": 32,
+      "bytes": 2131
+    },
+    {
+      "name": "doc-learn-extensions-index.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/extensions/index.mdx",
+      "sha256": "b970ac9b57624fbff66e30cd6c06669fd6afd0bc092781e404f05a49e96202fe",
+      "lines": 20,
+      "bytes": 1833
+    },
+    {
+      "name": "doc-learn-extensions-guides-extension-architecture.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/extensions/guides/extension-architecture.mdx",
+      "sha256": "83eb763f561331ddbfb1dc6b0e83a2b0f29bf5453e8df8c2e8cd91e7a332ea50",
+      "lines": 83,
+      "bytes": 7105
+    },
+    {
+      "name": "doc-learn-extensions-guides-creating-custom-extensions.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/extensions/guides/creating-custom-extensions.mdx",
+      "sha256": "8095748a0a9f8098e2dc6704823450a4d201abb86f0ee2316cc5a34493ce21b4",
+      "lines": 189,
+      "bytes": 7749
+    },
+    {
+      "name": "doc-learn-extensions-guides-using-surrealdb-extensions.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/extensions/guides/using-surrealdb-extensions.mdx",
+      "sha256": "bf7b9a198c9c4c376f11a1e11a52d9777f678dc427a84516fa4b31cf2e8c68c4",
+      "lines": 49,
+      "bytes": 3036
+    },
+    {
+      "name": "doc-learn-extensions-plugins-overview.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/extensions/plugins/overview.mdx",
+      "sha256": "cf4c3ef4c09432b6c73676603d3ba6ced6e040a578a63ae4e49cbbdbbdfe10da",
+      "lines": 49,
+      "bytes": 3119
+    },
+    {
+      "name": "doc-learn-extensions-plugins-quick-tutorial.mdx",
+      "source": "docs.surrealdb.com/src/content/learn/extensions/plugins/quick-tutorial.mdx",
+      "sha256": "e135937dfe1f1f8e4d3ba66322a0f81ebda17762aed18e6a18e72cabf02198b2",
+      "lines": 317,
+      "bytes": 9965
+    },
+    {
+      "name": "src-README.md",
+      "source": "surrealdb/README.md",
+      "sha256": "c4e4b4cd7e21ec7111da71d55e7ce0957d0e11554de077256bf81e45174e10ef",
+      "lines": 469,
+      "bytes": 28387
+    },
+    {
+      "name": "src-SECURITY_GUIDE.md",
+      "source": "surrealdb/SECURITY_GUIDE.md",
+      "sha256": "752c8ea8a2ae3610fc7b659ff9cfc18c0b8ea97ae260ca12e2afb14f9a1b3378",
+      "lines": 2482,
+      "bytes": 162020
+    },
+    {
+      "name": "src-surrealdb-mcp-README.md",
+      "source": "surrealdb/surrealdb/mcp/README.md",
+      "sha256": "9d275e68293253353bf22b4372cc37ff6625a3b786e6a1dcc2538398790f1090",
+      "lines": 144,
+      "bytes": 7846
+    },
+    {
+      "name": "doc-reference-query-language-clauses-explain.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/clauses/explain.mdx",
+      "sha256": "447461a3252a901059553b2f83e235d67354c72728787b98f04119948377ecbe",
+      "lines": 413,
+      "bytes": 13565
+    },
+    {
+      "name": "doc-reference-query-language-clauses-fetch.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/clauses/fetch.mdx",
+      "sha256": "7af59afc74e796fda7f2eaec60ceb36e5c8b399f535be92b44d2bcba889ad4d3",
+      "lines": 430,
+      "bytes": 10550
+    },
+    {
+      "name": "doc-reference-query-language-clauses-from.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/clauses/from.mdx",
+      "sha256": "ac16ca7edd5d4baa52b592d949aab2288dc22b07e15991f6f679a333964275e4",
+      "lines": 178,
+      "bytes": 4940
+    },
+    {
+      "name": "doc-reference-query-language-clauses-group.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/clauses/group.mdx",
+      "sha256": "ea42f81e24747c24255b760388b41350e1e82cade6ed8b8e99459dfe087ee3d7",
+      "lines": 395,
+      "bytes": 11748
+    },
+    {
+      "name": "doc-reference-query-language-clauses-limit.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/clauses/limit.mdx",
+      "sha256": "a480e493aeddc211eb3ac22256e2787e65ddc92fccf2b4fc6743a227f12b1da6",
+      "lines": 163,
+      "bytes": 3581
+    },
+    {
+      "name": "doc-reference-query-language-clauses-omit.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/clauses/omit.mdx",
+      "sha256": "6ee4c2d3dc2b90d029c6d89f390481c7a98f6110015e6ce18d1feabf6e710382",
+      "lines": 118,
+      "bytes": 2269
+    },
+    {
+      "name": "doc-reference-query-language-clauses-order.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/clauses/order.mdx",
+      "sha256": "7bd489a7d0c7b50b7467592af6910d0afdbf71490b1a3b13ec02d96a4615c971",
+      "lines": 189,
+      "bytes": 5302
+    },
+    {
+      "name": "doc-reference-query-language-clauses-overview.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/clauses/overview.mdx",
+      "sha256": "9d860ef44bb1fb8a1c76132ccbb70ff5339d5f4d73c151eedaa910afe73dc704",
+      "lines": 23,
+      "bytes": 1421
+    },
+    {
+      "name": "doc-reference-query-language-clauses-split.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/clauses/split.mdx",
+      "sha256": "0bf77c81bc90250c4d32b985c910e1989f10302c68d28ed8dcd44331fdfe72c1",
+      "lines": 315,
+      "bytes": 7440
+    },
+    {
+      "name": "doc-reference-query-language-clauses-start.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/clauses/start.mdx",
+      "sha256": "80df89a11a1155f13e7ba7709385f37a85ce97e1bd8959a92f8cf41ba768da4a",
+      "lines": 38,
+      "bytes": 989
+    },
+    {
+      "name": "doc-reference-query-language-clauses-where.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/clauses/where.mdx",
+      "sha256": "c7f8b273dc3f8e5483c78b693533d2aebd51c06067ef10847e82a3f22624676c",
+      "lines": 147,
+      "bytes": 4289
+    },
+    {
+      "name": "doc-reference-query-language-clauses-with.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/clauses/with.mdx",
+      "sha256": "06628dccd0383ba60c87af890b5b8a372bfe1915a08fbb185486acb9c5569bd4",
+      "lines": 75,
+      "bytes": 2972
+    },
+    {
+      "name": "doc-reference-query-language-for-sql-users.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/for-sql-users.mdx",
+      "sha256": "59eb17ef95317211bfc8bb00ac167e6d48c17add0defdea291667f5bd5b86579",
+      "lines": 573,
+      "bytes": 19176
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-api.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/api.mdx",
+      "sha256": "ce35fe92c04c49068e84f4276c6593cd6dd323a27622a2bc67601bff4db98518",
+      "lines": 625,
+      "bytes": 15477
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-array.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/array.mdx",
+      "sha256": "c802d12e362d5eda2b8e4feac94d6d40187d7f3945d1261137052886dbf92cc6",
+      "lines": 3411,
+      "bytes": 83474
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-bytes.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/bytes.mdx",
+      "sha256": "ccd77349cb4c509afe093ad6951b1e317e487901970ed826bef530ea4cb3f1a3",
+      "lines": 54,
+      "bytes": 1060
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-count.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/count.mdx",
+      "sha256": "f97d64b57aac5eda89bba52929a46eceb2a3633df816457379dc5f2b6e8921d9",
+      "lines": 322,
+      "bytes": 6253
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-crypto.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/crypto.mdx",
+      "sha256": "659ac1af5dba81a10db112e55b8743d3f9d0bbfad9b97e89fe62427d986813b1",
+      "lines": 490,
+      "bytes": 12412
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-duration.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/duration.mdx",
+      "sha256": "06a03bb4a4070f9930c46a21b70919c3af004dda2a5577ccbbbb8dc5ced265e6",
+      "lines": 658,
+      "bytes": 13903
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-encoding.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/encoding.mdx",
+      "sha256": "ebf2d162d5944d8fb733b3842424c4c3b3508866c2b4d42a0a96c8663ba52202",
+      "lines": 406,
+      "bytes": 8411
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-enum.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/enum.mdx",
+      "sha256": "619f6468480d933c5413476d2bc4647e955f47d24b7e0890f6df3848bc328ba0",
+      "lines": 254,
+      "bytes": 7873
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-eval.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/eval.mdx",
+      "sha256": "dde9fd95a2803090ef2a709d057aa1cdad362478ea8dccdda0e5a70889575cc6",
+      "lines": 301,
+      "bytes": 10522
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-file.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/file.mdx",
+      "sha256": "9157ed928510d69608e6190f961c054c61e498a7df9644c5c31847cbbf409eef",
+      "lines": 919,
+      "bytes": 25567
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-geo.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/geo.mdx",
+      "sha256": "d8618b33859a195988c19e1cbf168cea4116ce77586921213b7ce722aa8cb4ed",
+      "lines": 407,
+      "bytes": 13429
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-http.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/http.mdx",
+      "sha256": "bc829dda78d251784ae67c40fd35474364f9d523c502fe074cef605175ee01fd",
+      "lines": 450,
+      "bytes": 12098
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-index.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/index.mdx",
+      "sha256": "5d7819cc87b8dc4fa17f0bf938dbc5b38c79541011152c18cb9b45740cdc6b34",
+      "lines": 636,
+      "bytes": 19952
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-interval.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/interval.mdx",
+      "sha256": "7ede19bbc915aaaa55ba9dfc8cb011c30bb2aeaa6d5d69d14658a725ec49ac48",
+      "lines": 411,
+      "bytes": 10618
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-math.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/math.mdx",
+      "sha256": "fc0d3e4d8362753edb733104ad02f465731a9734d09dfc96fd8852c0e2ac826c",
+      "lines": 2275,
+      "bytes": 47964
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-not.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/not.mdx",
+      "sha256": "b26663fb011764871e7e207a367da7d9a31bf4e55cdd7d5c6b134fc246e102a7",
+      "lines": 106,
+      "bytes": 1989
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-object.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/object.mdx",
+      "sha256": "f8bb60e10316ee5475ffa12eec6552b322cc2e29d025602f940389a5326838a9",
+      "lines": 435,
+      "bytes": 8573
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-parse.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/parse.mdx",
+      "sha256": "c395a3b8cec9fccc27149892816b8dbb6dff3f49204c7758f55ebc4bd97dbc5c",
+      "lines": 298,
+      "bytes": 6652
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-rand.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/rand.mdx",
+      "sha256": "c23fd24787b71c98f235ccc7e5b1389495327d4b4a6329a87ecdf0a9117dc15a",
+      "lines": 729,
+      "bytes": 14786
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-record.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/record.mdx",
+      "sha256": "227ba0fe4f2b69afcacba4d4b5cb77b0c8f184f78f61cb669f496a00022aec49",
+      "lines": 231,
+      "bytes": 5287
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-schema.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/schema.mdx",
+      "sha256": "b4d67dcc5fec817706840392831cf5f6f50951f9bb416fb4a4f731f1b65de519",
+      "lines": 59,
+      "bytes": 1213
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-search.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/search.mdx",
+      "sha256": "7b3ef7b82abf93609abe029edf2eea0b0b3bb5d5adf22ae5cb70df6ac2d42969",
+      "lines": 710,
+      "bytes": 20337
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-sequence.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/sequence.mdx",
+      "sha256": "b528fb2d5872b5cc8225850d4a7ffd9fabb0124fdf63730477869b8df1b8751d",
+      "lines": 54,
+      "bytes": 1010
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-session.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/session.mdx",
+      "sha256": "64d80f2b42b28eaadb3787cfe77b64f96f7d7626d5b5c23d58937b05bd80eb7d",
+      "lines": 230,
+      "bytes": 4680
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-set.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/set.mdx",
+      "sha256": "a75c36d203c2dfd6b52c192146f6a9cd68d573aa00760d7774a887797ac7fc0b",
+      "lines": 1001,
+      "bytes": 21221
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-sleep.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/sleep.mdx",
+      "sha256": "fd0cb3cbd06b5055f22a1222505363c6d5c75a59abee34c49bf03803d082abe2",
+      "lines": 221,
+      "bytes": 4560
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-string.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/string.mdx",
+      "sha256": "fa3104e09b29c85d091784cb33327763fd0feb35f45128b54fda2aea45826898",
+      "lines": 2493,
+      "bytes": 55986
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-time.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/time.mdx",
+      "sha256": "ea0418054f196619e879948bb866168ae5b704fd256920e142ac31190e0a877c",
+      "lines": 2077,
+      "bytes": 53249
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-type.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/type.mdx",
+      "sha256": "0281d0e7cc4a81d4bf93f2e95656a83fb8bacf8b0c5071fc42581efc41576b02",
+      "lines": 2812,
+      "bytes": 62764
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-value.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/value.mdx",
+      "sha256": "c773932bb45d99ee83f9bc3edebd460f697edf7deef66ed478f164417264c950",
+      "lines": 282,
+      "bytes": 7320
+    },
+    {
+      "name": "doc-reference-query-language-functions-database-functions-vector.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/database-functions/vector.mdx",
+      "sha256": "57026324637a189081399d80e53f90f63fd11e5368bff2f146dd8a5f1217031f",
+      "lines": 944,
+      "bytes": 26335
+    },
+    {
+      "name": "doc-reference-query-language-functions-ml-functions-functions.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/functions/ml-functions/functions.mdx",
+      "sha256": "e4992bb2e875799ad7e00d6e91ad72a15ad51ac0810ff1a2b3c09f050706eb7a",
+      "lines": 137,
+      "bytes": 4094
+    },
+    {
+      "name": "doc-reference-query-language-index.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/index.mdx",
+      "sha256": "403b47f88ffface1a3aedf72d2cbd86480858971927e46db324b9e52eebcb15b",
+      "lines": 102,
+      "bytes": 3008
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-casting.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/casting.mdx",
+      "sha256": "0ce8bb983a25aeff059b17c5f51fadf2b4a6eb7dee5f9fc3a0dd4f324021c304",
+      "lines": 1165,
+      "bytes": 24885
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-comments.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/comments.mdx",
+      "sha256": "dddeef0fe5dafb9884cc90d97ebb844f46a2970708c41125a1ced2ece586625b",
+      "lines": 49,
+      "bytes": 840
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-arrays.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/arrays.mdx",
+      "sha256": "82b85cb31f58b49bbb80b046fa40c38fd52a9338ed9cf3d8640048f00a15acec",
+      "lines": 331,
+      "bytes": 7947
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-booleans.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/booleans.mdx",
+      "sha256": "825be1c7e5a05ed7afdac22ed7b3c6fd95360542aa40cd124b2ccdbb4f24214b",
+      "lines": 125,
+      "bytes": 3778
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-bytes.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/bytes.mdx",
+      "sha256": "0eeddeb86e8d9f61ccd9f58ffc7c04b9a7a548991f8ba696d1f85b19d97bf8c8",
+      "lines": 95,
+      "bytes": 2249
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-closures.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/closures.mdx",
+      "sha256": "7bef1dd7c2aba0b2fd1ca35be496841404295ca75de68fb6e242564f649b7cf0",
+      "lines": 417,
+      "bytes": 9819
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-dates-and-times.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/dates-and-times.mdx",
+      "sha256": "e88a85549f96133ae12d03f12908b6c39d13d5a13fe81aeb8c867b7609c443c1",
+      "lines": 692,
+      "bytes": 25800
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-datetimes.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/datetimes.mdx",
+      "sha256": "3c1ce6dcad1fccce2d591f32fdb65053ffeb1b51d3a92b448e02b8aa1e75c24b",
+      "lines": 305,
+      "bytes": 7061
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-durations.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/durations.mdx",
+      "sha256": "273573bb2932bb390fba9c0416d79e2ed4ca03db9fbdefcc879bc3111c1ff49d",
+      "lines": 210,
+      "bytes": 5161
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-files.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/files.mdx",
+      "sha256": "0e1b71d0b065997cb575e1a2c4b60ebc622594073686bd380db5166185035d3c",
+      "lines": 64,
+      "bytes": 1482
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-futures.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/futures.mdx",
+      "sha256": "4e18502e0a6bee0e408a5af9731bdfd0e4084712b1c6508486aa90e49480f9c4",
+      "lines": 269,
+      "bytes": 5740
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-geometries.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/geometries.mdx",
+      "sha256": "beabcda0279cc9bebd13dd83579dcd38d69924bfde9a2e66125f3382f826b83a",
+      "lines": 419,
+      "bytes": 15552
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-index.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/index.mdx",
+      "sha256": "141fd7168fba8d5d82836a4ca923cc603600c962f5418a31f814f0c66af168b6",
+      "lines": 335,
+      "bytes": 13269
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-literals.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/literals.mdx",
+      "sha256": "1dc7c99ae8b1bf09cbc5f0ad17092512642a43f940e15e89d742bede82fdc53d",
+      "lines": 249,
+      "bytes": 6136
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-named-types.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/named-types.mdx",
+      "sha256": "61121857a2fd54e6fd210944c5b804eebc3e0280e6572c7ea361097cf13d29fa",
+      "lines": 256,
+      "bytes": 10068
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-none-and-null.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/none-and-null.mdx",
+      "sha256": "b779948c16aad8c877409aeb55f51f610a14c3d4d142a6eba4019ff33d93346f",
+      "lines": 117,
+      "bytes": 3373
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-numbers.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/numbers.mdx",
+      "sha256": "dda6d4bd59f766147dc53bdecfef0cf7e4be944d9b9cb696e14a7c6a533408f5",
+      "lines": 765,
+      "bytes": 24017
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-objects.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/objects.mdx",
+      "sha256": "982ece10573a52d265effa6fee15120d514935ebc149e5b09ffb487f24b35992",
+      "lines": 262,
+      "bytes": 6090
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-ranges.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/ranges.mdx",
+      "sha256": "0173e3ad715a12a605dec681696d3b1c9f8e25d6a1646266203b5304a5a3ba85",
+      "lines": 277,
+      "bytes": 6159
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-record-ids.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/record-ids.mdx",
+      "sha256": "e908746d54a1505695e6cda49b5fffe3ef9e7df958ae69779bce4c44b99bc69e",
+      "lines": 787,
+      "bytes": 24893
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-regex.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/regex.mdx",
+      "sha256": "df8b544bafb4aff27d4a772931c4e89104e4a88960934713e90e54ec0602e2ea",
+      "lines": 84,
+      "bytes": 1846
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-sets.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/sets.mdx",
+      "sha256": "ed22cfbe1a800a5bf035d6a3b4a84385858575de56b35ab095ced00e32527b0a",
+      "lines": 388,
+      "bytes": 9559
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-strings.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/strings.mdx",
+      "sha256": "43e9a0d85fa0b1bf9c43b71d984082f57617b38bb810d2f79297159361e2e282",
+      "lines": 339,
+      "bytes": 9245
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-uuids.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/uuids.mdx",
+      "sha256": "f35b4c7d4ad43bc67f86ca029eb3e3e10b628a8b418288afb8d5117e08db3f1c",
+      "lines": 43,
+      "bytes": 1156
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-data-types-values.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/data-types/values.mdx",
+      "sha256": "cb1ebbcba64e271e563c1dc2e1ec32de0d02c300be25d8130b4e57428649e458",
+      "lines": 277,
+      "bytes": 7971
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-formatters.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/formatters.mdx",
+      "sha256": "8b2368e868c18499c262d7843dca54180a96766dfc60a05edf8d2bf0063602f8",
+      "lines": 407,
+      "bytes": 14316
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-idioms.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/idioms.mdx",
+      "sha256": "cbcbe8543cb1a8689327ae08846f9d8bf8580d5464886798d4771c15191f6cd7",
+      "lines": 3680,
+      "bytes": 89924
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-operators.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/operators.mdx",
+      "sha256": "dcfdfb87d4c2ba1a4784a8ec31afae76d211d2cac03bdbde8eb4ff1246d3f98c",
+      "lines": 2235,
+      "bytes": 45017
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-parameters.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/parameters.mdx",
+      "sha256": "48012418c5540e8cf0a7cf0255bacc46bb7addc8da53429613cfbf996dfb47df",
+      "lines": 952,
+      "bytes": 25300
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-record-links.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/record-links.mdx",
+      "sha256": "acc2c15ce77020d73c67ac9c819118a8feac025b422f08de3875da75d9a3fbef",
+      "lines": 389,
+      "bytes": 9876
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-record-references.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/record-references.mdx",
+      "sha256": "0052e342aaf5e4099c03af4bd16a128d75e9d9d84e5c1bc167ef58a3fe873207",
+      "lines": 831,
+      "bytes": 23676
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-statements.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/statements.mdx",
+      "sha256": "5fd8113eeb7035e802ca004dadbe6fc7f33f3c09f288d334fe928f7c826bd450",
+      "lines": 15,
+      "bytes": 1264
+    },
+    {
+      "name": "doc-reference-query-language-language-primitives-transactions.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/language-primitives/transactions.mdx",
+      "sha256": "3a6e13dc734196b0b48d84bc9b2e73adbaa573ee3971ca4364b5476084fe974b",
+      "lines": 365,
+      "bytes": 12206
+    },
+    {
+      "name": "doc-reference-query-language-scripting-arguments.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/scripting/arguments.mdx",
+      "sha256": "0099187b96235dd1be6cea71144c6340960445daaa9b2b58acd7165aed1af54f",
+      "lines": 49,
+      "bytes": 1066
+    },
+    {
+      "name": "doc-reference-query-language-scripting-built-in-functions.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/scripting/built-in-functions.mdx",
+      "sha256": "d98e0fcbd31fcffd622cdbf83fcdf61089ee601ec75bc12d7b1b29b2009cdf18",
+      "lines": 288,
+      "bytes": 6739
+    },
+    {
+      "name": "doc-reference-query-language-scripting-function-context.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/scripting/function-context.mdx",
+      "sha256": "b315eef95a3c75e69ab565c09520edd600b8f5a9776e1697869ced69a790ea2f",
+      "lines": 124,
+      "bytes": 2976
+    },
+    {
+      "name": "doc-reference-query-language-scripting-overview.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/scripting/overview.mdx",
+      "sha256": "b5d08efb608e5467d43b408b383925c2115bb65b9b77bb58fc6d598bde8e7a7c",
+      "lines": 96,
+      "bytes": 3104
+    },
+    {
+      "name": "doc-reference-query-language-scripting-surrealql-functions.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/scripting/surrealql-functions.mdx",
+      "sha256": "74964eb2659fb202dab1d2d1a98595a45a11ca7fc1e982d31d52b98a223f73a9",
+      "lines": 25,
+      "bytes": 829
+    },
+    {
+      "name": "doc-reference-query-language-scripting-type-conversion.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/scripting/type-conversion.mdx",
+      "sha256": "c4f4c83030ca66f810b7b7d73e084de4a17f589023dab02b6b3921ab017a1674",
+      "lines": 92,
+      "bytes": 3146
+    },
+    {
+      "name": "doc-reference-query-language-statements-access.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/access.mdx",
+      "sha256": "b5b40d0a67a82adf79bfedc6267d7e3123c04d00be1a61c7b5d987902aa524a8",
+      "lines": 788,
+      "bytes": 24181
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-access.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/access.mdx",
+      "sha256": "4328e219aa06024b02c9ecc597501a5f132ac12a2136323b4b83d3b457a44944",
+      "lines": 229,
+      "bytes": 6810
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-analyzer.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/analyzer.mdx",
+      "sha256": "bd20f20d9fa7a2a823ff5f95113f7bb2aeb0ab1fcdeefe8f8053d36a783f6f90",
+      "lines": 76,
+      "bytes": 3006
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-api.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/api.mdx",
+      "sha256": "636b2f313da77d07f9367afcb3b9729eaa2d82489db0b9df3700d0b3eda23e27",
+      "lines": 122,
+      "bytes": 4875
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-bucket.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/bucket.mdx",
+      "sha256": "568ab5c946c06ac2756dbdd66079ac1aa6b4b8db3076328b50f0ee42804f78d1",
+      "lines": 105,
+      "bytes": 4522
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-config.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/config.mdx",
+      "sha256": "d069893b1b4df13051d0111fdf0afccdf4aa4ad4921899dd1c342ee9ca2deb9b",
+      "lines": 61,
+      "bytes": 4897
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-database.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/database.mdx",
+      "sha256": "ac5f78b688785fd0b889354627369aa15b58c8fd259b541cae87dafa3c6c63a3",
+      "lines": 134,
+      "bytes": 4109
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-event.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/event.mdx",
+      "sha256": "238c1bb7adc6414124868a3f638ceaa153def7302567b59625a1d56e17ee5a37",
+      "lines": 107,
+      "bytes": 4065
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-field.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/field.mdx",
+      "sha256": "788aa2b2fb84b592974981014929b81ef838bf14bac4627907a42972e5ac29d3",
+      "lines": 187,
+      "bytes": 8255
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-function.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/function.mdx",
+      "sha256": "c1ae46a5a053f8107021f6a10a482b129aabcb08f665e4d016d7a41b441f51a4",
+      "lines": 101,
+      "bytes": 5007
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-indexes.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/indexes.mdx",
+      "sha256": "778d8a66b2b85e41a953e67519301d4baf239cc1f47cc3b6d989a9c41412d7e8",
+      "lines": 89,
+      "bytes": 2564
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-namespace.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/namespace.mdx",
+      "sha256": "83ae7435f96ac8df541a529b75988f131bd7c2c7944e91525d09194630d1cd90",
+      "lines": 68,
+      "bytes": 2164
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-overview.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/overview.mdx",
+      "sha256": "efc423d31e3202d04a71ef83e1c73a87f690a95ce560339058a970dadfee7164",
+      "lines": 107,
+      "bytes": 4382
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-param.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/param.mdx",
+      "sha256": "3f07eadb3ad20a389e2e588e144732f00f24d70c467e15c85e896308995d7b50",
+      "lines": 60,
+      "bytes": 2221
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-sequence.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/sequence.mdx",
+      "sha256": "2691d10b11435ee52d113aae138d0523fb38c348133b1c5dcf01f1ed01011d10",
+      "lines": 61,
+      "bytes": 2235
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-system.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/system.mdx",
+      "sha256": "8a7b939d51d74d16da6fda8774a621aa1f4e32c73c9cc2daa3e6e84e4bbab26b",
+      "lines": 141,
+      "bytes": 4723
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-table.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/table.mdx",
+      "sha256": "966a9511acd4e569e2574fbef0b136bf0421adfe41d2bfc9d2ac52a4306bcf87",
+      "lines": 178,
+      "bytes": 8409
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-type.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/type.mdx",
+      "sha256": "43864e82dfcfd168f17c527f013dfaeafa9221f58ceed40b9d639beccb08e7fc",
+      "lines": 528,
+      "bytes": 16703
+    },
+    {
+      "name": "doc-reference-query-language-statements-alter-user.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/alter/user.mdx",
+      "sha256": "80e4dc6f3bbc41ad6f7179250106eee44d0d6d64c27a1b0d5611090caa90cbe4",
+      "lines": 59,
+      "bytes": 3902
+    },
+    {
+      "name": "doc-reference-query-language-statements-begin.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/begin.mdx",
+      "sha256": "0751d6cc4c5f095b911544426312dca29adc426cad2d49cfdbb50dcca5ecb3bf",
+      "lines": 283,
+      "bytes": 10966
+    },
+    {
+      "name": "doc-reference-query-language-statements-break.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/break.mdx",
+      "sha256": "56b6f581ab47e37dbffb58be19051c26332df93ec8928f3138a3bbdfa3eb053c",
+      "lines": 112,
+      "bytes": 2022
+    },
+    {
+      "name": "doc-reference-query-language-statements-cancel.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/cancel.mdx",
+      "sha256": "c1202326ab05469f3f1661d4895190bd6076a5b2738cacacfecaa442d6367023",
+      "lines": 125,
+      "bytes": 3747
+    },
+    {
+      "name": "doc-reference-query-language-statements-commit.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/commit.mdx",
+      "sha256": "dd3ad71479d15df32e6556c96a1f499b66dc1c3560a4fe83546c0a962fdc39f9",
+      "lines": 131,
+      "bytes": 3955
+    },
+    {
+      "name": "doc-reference-query-language-statements-continue.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/continue.mdx",
+      "sha256": "5affcb2c35d73be75ab5acf8f69b0840fe981447ece482bbf53c3c9324d44124",
+      "lines": 101,
+      "bytes": 1843
+    },
+    {
+      "name": "doc-reference-query-language-statements-create.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/create.mdx",
+      "sha256": "81b488ef7259fada66c73b23b2d5c7324b54ced3223e1f1c63102d19ca6d0067",
+      "lines": 726,
+      "bytes": 17819
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-access-bearer.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/access/bearer.mdx",
+      "sha256": "760f8c13675410fa6737b38f10ee82957eee008b64178f27772207a4306b10f2",
+      "lines": 251,
+      "bytes": 8959
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-access-index.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/access/index.mdx",
+      "sha256": "7cc0ce9d130832a0fe6f5f3cc5eb44981e8631cabe482af3961b2372211a42ff",
+      "lines": 171,
+      "bytes": 8367
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-access-jwt.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/access/jwt.mdx",
+      "sha256": "e13beb5f8e48288c23055e51b6516b7d1b0a0c79e5aacd771abd6573e8d896b6",
+      "lines": 449,
+      "bytes": 22636
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-access-record.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/access/record.mdx",
+      "sha256": "3ad0184043fcade67ef678aa75019b2a3c06983444ed8b8346eb399f6d06b47d",
+      "lines": 540,
+      "bytes": 30746
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-analyzer.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/analyzer.mdx",
+      "sha256": "ef125831a5192d50a7b337279a72d40229a7079db908af02381707603ff77569",
+      "lines": 1844,
+      "bytes": 45611
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-api.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/api.mdx",
+      "sha256": "efbdcd60d1e57eab132e6bfeee10183059e528a1a16db2209ded5ee687e5538d",
+      "lines": 483,
+      "bytes": 17787
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-bucket.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/bucket.mdx",
+      "sha256": "67b138de76cf0891e579cc51d2d2e3b320282bbbbfcb66e94451a0ec2496b2fe",
+      "lines": 487,
+      "bytes": 22538
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-config.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/config.mdx",
+      "sha256": "72a9d44373ea9b8368f81207b844d65e6d594c68a325c2b86f6126dafaac31e7",
+      "lines": 759,
+      "bytes": 22153
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-database.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/database.mdx",
+      "sha256": "8242e440dbf4b88955ba70e4ff9808d2d6518ba536a39cecfab7c773fd009904",
+      "lines": 193,
+      "bytes": 6988
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-event.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/event.mdx",
+      "sha256": "a2419b4d0f721798a3a348078db153573eef9eb98db754b831828bb88ac44559",
+      "lines": 609,
+      "bytes": 21466
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-extension.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/extension.mdx",
+      "sha256": "5a6421ef711b3cdc0a1d1898ffebf3ca45791a36639a895e95ccf534cd12b216",
+      "lines": 371,
+      "bytes": 18669
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-field.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/field.mdx",
+      "sha256": "a991199d17993d91c4beb188c4ee6178e55ee93c2e86ce33e9828ac08cf2ef59",
+      "lines": 2993,
+      "bytes": 108160
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-function.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/function.mdx",
+      "sha256": "d631b68b0a1541efca67ced92238d29c23b8136c67dcc9750b9b0e60b2ed8762",
+      "lines": 613,
+      "bytes": 22712
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-indexes.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/indexes.mdx",
+      "sha256": "baee158f4d659303025cb1ef024168d49920e19b692601a2dfe78f4a8fc4b4aa",
+      "lines": 2271,
+      "bytes": 99148
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-namespace.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/namespace.mdx",
+      "sha256": "5ff577ea694923b8e051987792f50b9cda101c77ed069e720fe50c4866980414",
+      "lines": 94,
+      "bytes": 3848
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-overview.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/overview.mdx",
+      "sha256": "c3c3a8daa1ecaf992576be9d1e38aaa15c49274e4dc5f786234d09d265d20e3c",
+      "lines": 297,
+      "bytes": 7755
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-param.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/param.mdx",
+      "sha256": "88ba84f550b94f071ae32741392118b5b15a464d72c71a524f05e266cfde6c98",
+      "lines": 127,
+      "bytes": 4510
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-sequence.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/sequence.mdx",
+      "sha256": "db828255fa4533f086eb839203a3e0677399523c2d83f9354e036af86ea9c560",
+      "lines": 306,
+      "bytes": 10288
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-table.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/table.mdx",
+      "sha256": "dfac40a2d7e19cb879287a348eacf4c3b0d7fa4c4aed49dae096ce7b0dcc842a",
+      "lines": 1363,
+      "bytes": 50352
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-type.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/type.mdx",
+      "sha256": "e7fafaa57292bb1bc39609a5aae5b0bbdefb92276a8d6edc304b621123895388",
+      "lines": 459,
+      "bytes": 16444
+    },
+    {
+      "name": "doc-reference-query-language-statements-define-user.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/define/user.mdx",
+      "sha256": "e038c3e104231b16ef7419f9bfc46309383d5cd9ec8a0495607b9326ad045ee2",
+      "lines": 251,
+      "bytes": 12241
+    },
+    {
+      "name": "doc-reference-query-language-statements-delete.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/delete.mdx",
+      "sha256": "e73f7ad8592a210c438fd79898d93622e06bce6fa6cf12ab4d0bd65bbb522ba6",
+      "lines": 565,
+      "bytes": 16029
+    },
+    {
+      "name": "doc-reference-query-language-statements-explain.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/explain.mdx",
+      "sha256": "c2fbb6b5d0743ba6fab87028260b9052aab85cbb98bae9c954cefa202d1e32ce",
+      "lines": 300,
+      "bytes": 9018
+    },
+    {
+      "name": "doc-reference-query-language-statements-for.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/for.mdx",
+      "sha256": "61f88ab79568575ba40889e84a5fc2f87cb8545b012ed3a934ba15dcb4d0a927",
+      "lines": 143,
+      "bytes": 3138
+    },
+    {
+      "name": "doc-reference-query-language-statements-if-else.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/if-else.mdx",
+      "sha256": "bed90534ac31ff39e7ccf6c7e90c869089c0f3bcead7057ccae66ff380560075",
+      "lines": 223,
+      "bytes": 6433
+    },
+    {
+      "name": "doc-reference-query-language-statements-info.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/info.mdx",
+      "sha256": "777c465741a40d04f13bba51c115c356066f34114552c88eccc28d8fa8c9a2a8",
+      "lines": 789,
+      "bytes": 24912
+    },
+    {
+      "name": "doc-reference-query-language-statements-insert.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/insert.mdx",
+      "sha256": "04751f25616fce4c1e9909caadea0411e4d5f3976fc2f45147116d2a4f03bccf",
+      "lines": 683,
+      "bytes": 20202
+    },
+    {
+      "name": "doc-reference-query-language-statements-kill.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/kill.mdx",
+      "sha256": "07bfea44e48709920730227d39ef0c0fd6ce0cb06d856e8c1fe409258c63e6b7",
+      "lines": 129,
+      "bytes": 2918
+    },
+    {
+      "name": "doc-reference-query-language-statements-let.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/let.mdx",
+      "sha256": "dcfbb4c668c2a0314cdc81376c0fac85c917823fb1506bcf82d4048f0c732a56",
+      "lines": 252,
+      "bytes": 7111
+    },
+    {
+      "name": "doc-reference-query-language-statements-live-select.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/live-select.mdx",
+      "sha256": "133c60111195c9e97ece4e4b828ab2c36b531bbf1b0655e1f91578d3cf27663d",
+      "lines": 315,
+      "bytes": 14528
+    },
+    {
+      "name": "doc-reference-query-language-statements-overview.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/overview.mdx",
+      "sha256": "69d9166be571e33608c3f36ffe0759493f8d2c95159bcbc9e2bd89cb396994b1",
+      "lines": 244,
+      "bytes": 10756
+    },
+    {
+      "name": "doc-reference-query-language-statements-rebuild.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/rebuild.mdx",
+      "sha256": "5fc7de5c289bc0bb7adbb0a65ea2e380ff42824ff9b58a3039b81a27d276aa93",
+      "lines": 111,
+      "bytes": 5243
+    },
+    {
+      "name": "doc-reference-query-language-statements-relate.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/relate.mdx",
+      "sha256": "77c5b1ae9f645c367401b80a515066c8c21c8743eaf4604dffad30d2dd291fdf",
+      "lines": 2808,
+      "bytes": 74632
+    },
+    {
+      "name": "doc-reference-query-language-statements-remove.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/remove.mdx",
+      "sha256": "fddbcee47d790fc73be9f2c8d186139f5147b396e3bcf8b38b21d81f3401306f",
+      "lines": 527,
+      "bytes": 23808
+    },
+    {
+      "name": "doc-reference-query-language-statements-return.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/return.mdx",
+      "sha256": "2cafa06d066e356232ec9df2e9a2d4d82c80e53c9024f557c7cbf9633bf67966",
+      "lines": 535,
+      "bytes": 11265
+    },
+    {
+      "name": "doc-reference-query-language-statements-select.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/select.mdx",
+      "sha256": "d8cc310ead103cd832a4cb9295333f7a3550d2f871d3baea1d7c4afe10d5330e",
+      "lines": 2229,
+      "bytes": 62922
+    },
+    {
+      "name": "doc-reference-query-language-statements-show.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/show.mdx",
+      "sha256": "657631ee44d147d68230615700e773d99df7af405dc81804776f8f2ce68ed3f9",
+      "lines": 261,
+      "bytes": 7451
+    },
+    {
+      "name": "doc-reference-query-language-statements-sleep.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/sleep.mdx",
+      "sha256": "1a180204433bc10a85e34005d2645d691b67dd9d829d40565ab3405ea5659e3b",
+      "lines": 160,
+      "bytes": 3380
+    },
+    {
+      "name": "doc-reference-query-language-statements-throw.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/throw.mdx",
+      "sha256": "305f59279b8bb7bf97cc3d91650a158ce9a03c0644f9b9a9a65c4c81ebc48cd4",
+      "lines": 150,
+      "bytes": 4377
+    },
+    {
+      "name": "doc-reference-query-language-statements-update.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/update.mdx",
+      "sha256": "00b7782831808253c68077a6f69f20a849670a1574e134799c44dd9fd5bce01d",
+      "lines": 1504,
+      "bytes": 39115
+    },
+    {
+      "name": "doc-reference-query-language-statements-upsert.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/upsert.mdx",
+      "sha256": "6fd944b9ae3d526007c7cee531e96c86840832d9f1621e1ed0ae6a9381550dd0",
+      "lines": 941,
+      "bytes": 24926
+    },
+    {
+      "name": "doc-reference-query-language-statements-use.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/query-language/statements/use.mdx",
+      "sha256": "1a2784d11fc0023153b168cb0ba3870762ffd8c2a50dbd0fff47c6129ba6d22e",
+      "lines": 156,
+      "bytes": 5461
+    },
+    {
+      "name": "doc-reference-protocols-index.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/protocols/index.mdx",
+      "sha256": "10937fc9bc09cb61ef73af069a3ef4e6641d6bcc7fd8db06164e540c12cd9574",
+      "lines": 29,
+      "bytes": 2566
+    },
+    {
+      "name": "doc-reference-protocols-http-protocol.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/protocols/http-protocol.mdx",
+      "sha256": "4d6ce0a80ac2d9d2eee0210546851a4de563df2d6cf3dcabfee7345e0c6a9c57",
+      "lines": 2981,
+      "bytes": 129143
+    },
+    {
+      "name": "doc-reference-protocols-rpc-protocol.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/protocols/rpc-protocol.mdx",
+      "sha256": "06041593033006ce1e4be1dff3e5bfd8d17e712a903f4114adfe6af268c257fb",
+      "lines": 2966,
+      "bytes": 101906
+    },
+    {
+      "name": "doc-reference-protocols-cbor-protocol.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/protocols/cbor-protocol.mdx",
+      "sha256": "d1e63c8af41a92d5eaba06ee933ed57a474af6eb86ab13f3d5a6bbe3d95011df",
+      "lines": 384,
+      "bytes": 18325
+    },
+    {
+      "name": "doc-reference-protocols-mysql-protocol.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/protocols/mysql-protocol.mdx",
+      "sha256": "6d5968c257d38630882480d15db2a776c0fd97b7bcd66c358ab9b4c47fd2f189",
+      "lines": 374,
+      "bytes": 41597
+    },
+    {
+      "name": "doc-reference-cli-db-commands-start.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/cli/db/commands/start.mdx",
+      "sha256": "a00d0637743bd34f5dd09d7a7df5953d0bf3795e74822ce8e0674a5777467423",
+      "lines": 646,
+      "bytes": 42291
+    },
+    {
+      "name": "doc-reference-cli-db-commands-sql.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/cli/db/commands/sql.mdx",
+      "sha256": "c15e7ab247dc3782e1281e026bf04d24d11d973eae041d6ea9cae63fe54250c0",
+      "lines": 299,
+      "bytes": 16689
+    },
+    {
+      "name": "doc-reference-cli-db-commands-mcp.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/cli/db/commands/mcp.mdx",
+      "sha256": "8095a823935069e31fd22b81d39f7eb6ea01e4dd226d243eb878a40c0a958d36",
+      "lines": 128,
+      "bytes": 9204
+    },
+    {
+      "name": "doc-reference-cli-db-commands-import.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/cli/db/commands/import.mdx",
+      "sha256": "46918b6e98d2e533b75e08b801c2a26311d924d866cf398ed4935ae1f27f8ea3",
+      "lines": 181,
+      "bytes": 8795
+    },
+    {
+      "name": "doc-reference-cli-db-commands-export.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/cli/db/commands/export.mdx",
+      "sha256": "93206c33948f8f4fc46d8c3593ea562a1f26c6a878ef2443abfaedc19b3bf550",
+      "lines": 252,
+      "bytes": 13598
+    },
+    {
+      "name": "doc-reference-cli-db-commands-upgrade.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/cli/db/commands/upgrade.mdx",
+      "sha256": "cefd3e511085dd164f1260bd4b9ad261734c2d74999727cabc4bea0a1f847dc8",
+      "lines": 91,
+      "bytes": 3625
+    },
+    {
+      "name": "doc-reference-cli-db-commands-validate.mdx",
+      "source": "docs.surrealdb.com/src/content/reference/cli/db/commands/validate.mdx",
+      "sha256": "a5ebf7d5b7ea92580225ed76cff5a6b05d8170200894fa364a13a4098d6b6d73",
+      "lines": 129,
+      "bytes": 3271
+    },
+    {
+      "name": "doc-llms.txt",
+      "source": "docs.surrealdb.com/public/llms.txt",
+      "sha256": "669e5ee4c116a56874924b1c019c4decd675b4d6cdfddb2d571e399b46296e11",
+      "lines": 1126,
+      "bytes": 100343
+    }
+  ]
+}

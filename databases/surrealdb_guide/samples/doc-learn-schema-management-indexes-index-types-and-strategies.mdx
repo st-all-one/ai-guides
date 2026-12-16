@@ -1,0 +1,314 @@
+---
+position: 1
+title: Index types and strategies
+description: "Choosing indexes for lookups, uniqueness, full-text, vectors, and counts."
+---
+
+# Indexes
+
+An index works like the index at the back of a book. A few extra pages let you find a topic without turning every page of the book, and the cost is those pages: they take space, and they have to be updated whenever the book is revised. A database index does the same. It makes the queries you run often faster, and it costs storage and a little extra work on every write.
+
+That cost is the reason not to index every field. When a record is created, updated or deleted, each index on its table is updated as well, so more indexes means slower writes and more storage. The difference is small on a small table and grows with the size of the table, so index the fields that queries filter on most often, such as the fields in a `WHERE` clause of a [`SELECT`](/docs/reference/query-language/statements/select), and leave the rest. A table that is mostly written and rarely read needs fewer indexes than one that is read often.
+
+The shapes of queries that indexes speed up are equality filters, uniqueness checks, text search, and similarity over vectors. Clause-by-clause detail can be found in the [`DEFINE INDEX`](/docs/reference/query-language/statements/define/indexes) page.
+
+## Index types
+
+SurrealDB offers a range of indexing capabilities designed to optimise data retrieval and search efficiency. The examples below build the indexes for a recipe site one at a time. Each `recipe` record has a `slug` for its URL, a `title`, an `author`, a `cuisine` and a `published` flag, and each example adds the index that one feature of the site needs.
+
+### Standard (non-unique) index
+
+An index with `FIELDS` or `COLUMNS` and no special clause (`UNIQUE`, `COUNT`, `FULLTEXT`, etc.) is a **standard B-tree index** - the default secondary index type.
+
+The site has a page for each cuisine, which lists the recipes with a filter on `cuisine`. A standard index on that field lets the query read the matching records directly instead of scanning the table.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[]"
+
+[[test.results]]
+value = "[{ title: 'Mushroom risotto' }]"
+
+*/
+DEFINE INDEX recipe_cuisine ON TABLE recipe FIELDS cuisine;
+
+INSERT INTO recipe [
+	{ id: recipe:risotto, title: 'Mushroom risotto', cuisine: 'Italian' },
+	{ id: recipe:dal, title: 'Tarka dal', cuisine: 'Indian' }
+] RETURN NONE;
+
+SELECT title FROM recipe WHERE cuisine = 'Italian';
+```
+
+```surql title="Output"
+[{ title: 'Mushroom risotto' }]
+```
+
+### Unique index
+
+A unique index refuses a write that would give two records the same value in the indexed field. Use it for values that identify a record, such as email addresses, usernames and other identifiers.
+
+Two recipes cannot share a URL, so the `slug` field gets a unique index. The [`INFO` statement](/docs/reference/query-language/statements/info) shows the indexes defined on a table.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = '''
+{
+	events: {},
+	fields: {},
+	indexes: {
+		recipe_slug: 'DEFINE INDEX recipe_slug ON recipe FIELDS slug UNIQUE'
+	},
+	lives: {},
+	tables: {}
+}'''
+
+*/
+DEFINE INDEX recipe_slug ON TABLE recipe FIELDS slug UNIQUE;
+
+INFO FOR TABLE recipe;
+```
+
+```surql title="Output"
+{
+	events: {},
+	fields: {},
+	indexes: {
+		recipe_slug: 'DEFINE INDEX recipe_slug ON recipe FIELDS slug UNIQUE'
+	},
+	lives: {},
+	tables: {}
+}
+```
+
+As the `slug` field has a `UNIQUE` index, a second recipe with the same slug is refused with an error.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[{ id: recipe:shakshuka, slug: 'shakshuka', title: 'Shakshuka' }]"
+
+[[test.results]]
+error = "Database index `recipe_slug` already contains 'shakshuka', with record `recipe:shakshuka`"
+
+*/
+-- Setup from the example above
+DEFINE INDEX recipe_slug ON TABLE recipe FIELDS slug UNIQUE;
+
+CREATE recipe:shakshuka SET slug = 'shakshuka', title = 'Shakshuka';
+CREATE recipe:green_shakshuka SET slug = 'shakshuka', title = 'Green shakshuka';
+```
+
+```surql title="Error output"
+"Database index `recipe_slug` already contains 'shakshuka', with record `recipe:shakshuka`"
+```
+
+### Composite index
+
+A composite index spans multiple fields of a table. With `UNIQUE`, it enforces uniqueness when the definition of what is unique pertains to more than one field.
+
+Many authors publish a recipe called "Hummus", but each author should publish it only once. A unique index on `author` and `title` together accepts the first two records below and refuses the third.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[{ author: 'Yotam', id: recipe:hummus_y, title: 'Hummus' }]"
+
+[[test.results]]
+value = "[{ author: 'Nigella', id: recipe:hummus_n, title: 'Hummus' }]"
+
+[[test.results]]
+error = "Database index `recipe_author_title` already contains ['Yotam', 'Hummus'], with record `recipe:hummus_y`"
+
+*/
+DEFINE INDEX recipe_author_title ON recipe FIELDS author, title UNIQUE;
+
+CREATE recipe:hummus_y SET author = 'Yotam', title = 'Hummus';
+CREATE recipe:hummus_n SET author = 'Nigella', title = 'Hummus';
+CREATE recipe:hummus_y2 SET author = 'Yotam', title = 'Hummus';
+```
+
+```surql title="Error output"
+"Database index `recipe_author_title` already contains ['Yotam', 'Hummus'], with record `recipe:hummus_y`"
+```
+
+A composite index also serves queries. The query planner uses it for a `WHERE` clause that filters on its leading fields: `author = 'Yotam'` alone, `author = 'Yotam' AND title = 'Hummus'`, or an equality on `author` followed by a range on the next field. A filter that skips the first field, such as `title = 'Hummus'` on its own, cannot use the index. Use [`EXPLAIN`](/docs/reference/query-language/statements/select#the-explain-clause) to confirm which index a query uses.
+
+### Count index
+
+A count index keeps a running count of the records in a table, or of the records that match a condition, so that a query for "how many records" does not have to count them one by one. It is declared with the `COUNT` clause on the table as a whole, in place of `FIELDS`, and a query uses it with `count()` and `GROUP ALL`.
+
+- **`COUNT`** - the number of records in the table: `SELECT count() FROM <table> GROUP ALL`.
+- **`COUNT WHERE <condition>`** - the number of records that match the condition, such as the published recipes. The query's `WHERE` clause has to match the index condition exactly.
+
+A plain `COUNT` index does not change much. `SELECT count() FROM <table> GROUP ALL` is already fast without any index, because SurrealDB counts the record keys without reading the records. The index that adds something is `COUNT WHERE`, for a filtered count that a query repeats often.
+
+The home page of the recipe site shows how many recipes the site holds, and how many of them are published. Each of the two counts has an index of its own:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[]"
+
+[[test.results]]
+value = "[{ count: 3 }]"
+
+[[test.results]]
+value = "[{ count: 2 }]"
+
+*/
+DEFINE INDEX recipe_count ON recipe COUNT;
+DEFINE INDEX recipe_published_count ON recipe COUNT WHERE published = true;
+
+INSERT INTO recipe [
+	{ id: recipe:shakshuka, title: 'Shakshuka', published: true },
+	{ id: recipe:risotto, title: 'Mushroom risotto', published: true },
+	{ id: recipe:dal, title: 'Tarka dal', published: false }
+] RETURN NONE;
+
+SELECT count() FROM recipe GROUP ALL;
+//- [{ count: 3 }]
+SELECT count() FROM recipe WHERE published = true GROUP ALL;
+//- [{ count: 2 }]
+```
+
+A **standard index** (`DEFINE INDEX … FIELDS …` on the same field) can also accelerate filtered counts when it fully covers the `WHERE` clause; you typically choose one approach, not both. For choosing between standard and count indexes (including storage tradeoffs), see [When to use which](/docs/reference/query-language/statements/define/indexes#when-to-use-which). For counting several statuses (`IN` lists vs per-status totals), see [Multiple conditions](/docs/reference/query-language/statements/define/indexes#multiple-conditions).
+
+### Full-text search (`FULLTEXT`) index
+
+Enables efficient searching through textual data, supporting advanced text-matching features like proximity searches and keyword highlighting.
+
+The [Full-Text search](/docs/learn/data-models/full-text-search/overview) index helps implement comprehensive search functionalities in applications, such as searching through articles, product descriptions, and user-generated content.
+
+The recipe site has a search box for recipe titles. A full-text index on `title` finds a word in any position of the title, and `search::highlight` marks it in the result:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[]"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[{ id: recipe:risotto, title: 'Mushroom <b>risotto</b>' }]"
+
+*/
+INSERT INTO recipe [
+	{ id: recipe:risotto, title: 'Mushroom risotto' },
+	{ id: recipe:dal, title: 'Tarka dal' }
+] RETURN NONE;
+
+DEFINE ANALYZER recipe_text TOKENIZERS class FILTERS lowercase, ascii;
+DEFINE INDEX recipe_title_search ON TABLE recipe FIELDS title
+    FULLTEXT ANALYZER recipe_text BM25 HIGHLIGHTS;
+
+SELECT id, search::highlight('<b>', '</b>', 1) AS title
+    FROM recipe WHERE title @1@ 'Risotto';
+```
+
+```surql title="Output"
+[{ id: recipe:risotto, title: 'Mushroom <b>risotto</b>' }]
+```
+
+- `FULLTEXT`: enables full-text search on the specified field.
+- `ANALYZER recipe_text`: uses a custom [analyzer](/docs/reference/query-language/statements/define/analyzer) called `recipe_text`, which splits the text with the `class` tokenizer and passes each word through the `lowercase` and `ascii` filters, so a search for `Risotto` matches `risotto`.
+- `BM25`: Ranking algorithm used for relevance scoring.
+- `HIGHLIGHTS`: Allows keyword highlighting in search results output when using the [`search::highlight`](/docs/reference/query-language/functions/database-functions/search#searchhighlight) function
+- `FIELDS`: a full-text search index can only be used on one field at a time. To use full-text search on more than one field, use a separate `DEFINE INDEX` statement for each one.
+
+> [!NOTE]
+> An index is not the only structure that maps values to records. [Structures that work like an index](/docs/learn/schema-management/indexes/index-like-structures) covers backlinks over record references, which work as an inverted index that you query yourself, and analyzers, which can be used without an index.
+
+## Rebuilding indexes
+
+Indexes can be rebuilt using the [`REBUILD`](/docs/reference/query-language/statements/rebuild) statement. This can be useful when you want to update the index definition or when you want to rebuild the index to optimise performance.
+
+You may want to rebuild an index over time to ensure that the index is up-to-date with the latest data in the table.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NONE"
+
+*/
+-- Setup from the examples above
+DEFINE INDEX recipe_slug ON TABLE recipe FIELDS slug UNIQUE;
+
+REBUILD INDEX recipe_slug ON recipe;
+```
+
+## Using `CONCURRENTLY` clause
+
+Building indexes can be lengthy and may time out before they're completed. Without `CONCURRENTLY`, `DEFINE INDEX` blocks until the index is ready. The `CONCURRENTLY` clause can be used when the statement should return immediately while the build runs in the background, during which progress can be monitored with [INFO FOR INDEX](/docs/reference/query-language/statements/info#index-information).
+
+When the recipe site adds a page for each author, the table already holds every recipe, so the index on `author` is built in the background:
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[]"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+error = false
+
+*/
+INSERT INTO recipe [
+	{ id: recipe:shakshuka, title: 'Shakshuka', author: 'Yotam' },
+	{ id: recipe:risotto, title: 'Mushroom risotto', author: 'Nigella' }
+] RETURN NONE;
+
+DEFINE INDEX recipe_author ON recipe FIELDS author CONCURRENTLY;
+INFO FOR INDEX recipe_author ON recipe;
+```
+
+```surql title="Possible output"
+{
+	building: {
+		active: false,
+		armed_shards: 0,
+		compacting: false,
+		queued: false,
+		status: 'started'
+	}
+}
+```
+
+Run `INFO FOR INDEX` again until `status` is `ready`.

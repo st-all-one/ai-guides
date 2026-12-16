@@ -1,0 +1,626 @@
+---
+position: 1
+title: Defining events
+description: "Running logic after creates, updates, and deletes with DEFINE EVENT."
+---
+
+# Defining events
+
+An event is a block of SurrealQL, defined with [`DEFINE EVENT`](/docs/reference/query-language/statements/define/event), that the database runs when a record in a table is created, updated or deleted. Events can write to an audit log, update related records or queue follow-up work, and the application does not have to send those queries itself.
+
+An event runs after the record change, in the same transaction as the statement that made the change. If the event fails, the whole statement is rolled back, so the change and its effects either all happen or none do. An event that should not hold up the write can be made [async](#async-events), which runs it in a separate transaction afterwards.
+
+Events run on normal writes. A bulk [import](/docs/reference/cli/db/commands/import) does not fire them.
+
+## Parts of an event
+
+A `DEFINE EVENT` statement names the event and its table, then gives an optional `WHEN` condition and a `THEN` block. The block runs only when the condition is true, or on every change if there is no `WHEN`. Both can read these variables:
+
+* `$event`: `"CREATE"`, `"UPDATE"` or `"DELETE"`.
+* `$before` and `$after`: the record immediately before and after the change. [`$before` is `NONE`](/docs/reference/query-language/language-primitives/parameters#before-after) on a create, and `$after` is `NONE` on a delete.
+* `$value`: the record as the event sees it, which is the state after a create or update and the state before a delete.
+* `$input`: the data that the statement supplied, such as the fields of a `SET` clause or a `CONTENT` object, which is often less than the whole record. [Accessing `$input` in events](#accessing-input-in-events) shows it in use.
+
+[Automatic behaviour](/docs/learn/schema-management/events-and-triggers/automatic-behaviour) compares events with the other things a schema can do on its own.
+
+## Example usage
+
+The examples on this page add events to a small shop, with customers, products and orders. Each example runs on its own.
+
+The first event keeps an audit trail of a customer's email address. In this example:
+- The `WHEN` clause checks if the email has changed. When a record is created, `$before` is `NONE`, and when it is deleted, `$after` is `NONE`, so the email changes in both cases.
+- The `THEN` clause records this change in an `audit` table.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[{ event: 'CREATE', new_email: 'ana@example.com', old_email: NONE }, { event: 'UPDATE', new_email: 'ana.silva@example.com', old_email: 'ana@example.com' }, { event: 'DELETE', new_email: NONE, old_email: 'ana.silva@example.com' }]"
+
+*/
+DEFINE EVENT email_audit ON TABLE customer
+  WHEN $before.email != $after.email THEN {
+    CREATE audit CONTENT {
+        customer: $value.id,
+        event: $event,
+        old_email: $before.email,
+        new_email: $after.email,
+        at: time::now()
+    };
+};
+
+CREATE customer:ana SET email = "ana@example.com";
+-- The email does not change, so no audit record is written
+UPDATE customer:ana SET name = "Ana Silva";
+UPDATE customer:ana SET email = "ana.silva@example.com";
+DELETE customer:ana;
+
+SELECT event, old_email, new_email FROM audit ORDER BY at;
+```
+
+```surql title="Output"
+[
+	{ event: 'CREATE', new_email: 'ana@example.com', old_email: NONE },
+	{ event: 'UPDATE', new_email: 'ana.silva@example.com', old_email: 'ana@example.com' },
+	{ event: 'DELETE', new_email: NONE, old_email: 'ana.silva@example.com' }
+]
+```
+
+### More complex logic
+
+An event body can hold several statements. When an order is placed, the following event links the customer to the product in the graph, takes the quantity out of stock, and writes an audit record.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "8"
+
+[[test.results]]
+value = "[product:mug]"
+
+*/
+DEFINE EVENT order_placed ON TABLE order
+    WHEN $event = "CREATE"
+    THEN {
+        RELATE ($after.customer)->bought->($after.product)
+            SET quantity = $after.quantity;
+
+        UPDATE $after.product SET stock -= $after.quantity;
+
+        CREATE audit SET
+            action = "order_placed",
+            order = $after.id,
+            at = time::now();
+    };
+
+CREATE customer:ana;
+CREATE product:mug SET stock = 10;
+CREATE order:1 SET customer = customer:ana, product = product:mug, quantity = 2;
+
+product:mug.stock;
+//- 8
+customer:ana->bought->product;
+//- [product:mug]
+```
+
+### Updating related records
+
+An event can loop over a field of the record that triggered it. When a publication is created, the following event sets every post it lists to `published`.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[{ content: 'I read the news today, oh boy...', id: post:one, status: 'published' }, { content: '뭐 화끈한 일 뭐 신나는 일 없을까', id: post:three, status: 'published' }, { content: 'On the banks of Tuonela Bleach the skeletons of kings', id: post:two, status: 'published' }]"
+
+*/
+DEFINE FIELD status ON post TYPE 'submitted' | 'published' DEFAULT 'submitted';
+DEFINE EVENT publish_post ON TABLE publication
+    WHEN $event = 'CREATE'
+    THEN {
+        FOR $post IN $after.posts {
+            UPDATE $post SET status = 'published';
+        };
+    };
+
+CREATE post:one SET content = 'I read the news today, oh boy...';
+CREATE post:two SET content = 'On the banks of Tuonela Bleach the skeletons of kings';
+CREATE post:three SET content = '뭐 화끈한 일 뭐 신나는 일 없을까';
+CREATE publication SET posts = [post:one, post:two, post:three];
+
+SELECT * FROM post;
+```
+
+```surql title="Output"
+[
+	{
+		content: 'I read the news today, oh boy...',
+		id: post:one,
+		status: 'published'
+	},
+	{
+		content: '뭐 화끈한 일 뭐 신나는 일 없을까',
+		id: post:three,
+		status: 'published'
+	},
+	{
+		content: 'On the banks of Tuonela Bleach the skeletons of kings',
+		id: post:two,
+		status: 'published'
+	}
+]
+```
+
+## Specific events
+
+The `$event` variable tells an event which kind of write it is running for, so a `WHEN` clause can limit the event to creates, updates or deletes. The shop sends a notification when the price of a product changes or when a product is removed, and audits every change. An event without a `WHEN` clause, such as `product_audit` below, runs on every create, update and delete.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "['Travel mug 350 ml was removed', 'Travel mug now costs 10']"
+
+[[test.results]]
+value = "['CREATE', 'UPDATE', 'UPDATE', 'DELETE']"
+
+*/
+-- Only an UPDATE that changes the price
+DEFINE EVENT price_changed ON TABLE product
+    WHEN $event = "UPDATE" AND $before.price != $after.price
+    THEN {
+        CREATE notification SET
+            message = $after.name + " now costs " + <string>$after.price;
+    };
+
+-- Only a DELETE, which has the record in `$before`
+DEFINE EVENT product_removed ON TABLE product
+    WHEN $event = "DELETE"
+    THEN {
+        CREATE notification SET message = $before.name + " was removed";
+    };
+
+-- Every CREATE, UPDATE and DELETE
+DEFINE EVENT product_audit ON TABLE product THEN {
+    CREATE audit SET event = $event, at = time::now();
+};
+
+CREATE product:mug SET name = "Travel mug", price = 12;
+UPDATE product:mug SET price = 10;
+UPDATE product:mug SET name = "Travel mug 350 ml";
+DELETE product:mug;
+
+SELECT VALUE message FROM notification ORDER BY message;
+//- ['Travel mug 350 ml was removed', 'Travel mug now costs 10']
+SELECT VALUE event FROM audit ORDER BY at;
+//- ['CREATE', 'UPDATE', 'UPDATE', 'DELETE']
+```
+
+An event can also change other records. This one marks every order in a new shipment as shipped, and leaves the other orders as they are.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[{ id: order:1, status: 'shipped' }, { id: order:2, status: 'paid' }, { id: order:3, status: 'shipped' }]"
+
+*/
+DEFINE FIELD status ON order TYPE "paid" | "shipped" DEFAULT "paid";
+DEFINE EVENT ship_orders ON TABLE shipment
+    WHEN $event = "CREATE"
+    THEN {
+        UPDATE $after.orders SET status = "shipped";
+    };
+
+CREATE order:1, order:2, order:3;
+CREATE shipment SET orders = [order:1, order:3];
+
+SELECT id, status FROM order;
+```
+
+```surql title="Output"
+[
+	{ id: order:1, status: 'shipped' },
+	{ id: order:2, status: 'paid' },
+	{ id: order:3, status: 'shipped' }
+]
+```
+
+## Events and permissions
+
+Queries inside the event always execute without any permission checks, even when triggered by changes made by the currently authenticated user.
+
+Consider a `CREATE` query sent by a customer signed in as a record user, who has `CREATE` access to the `review` table only:
+
+```surql notest
+CREATE review SET
+    product = product:mug,
+    rating = 5,
+    author = $auth.id;
+```
+
+Logic can be added to the event itself to modify the behaviour depending on a user's permissions or any other condition. The event below reads the `product` table and the customer's purchases, which the customer has no access to, and sets a `verified` field that record users have no permission to set themselves.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = true
+
+[[test.results]]
+value = "[{ id: review:1, verified: true }, { id: review:2, verified: false }]"
+
+*/
+DEFINE EVENT review_created ON TABLE review
+    WHEN $event = "CREATE"
+    THEN {
+        -- Refuse reviews of a product that does not accept them
+        IF $after.product.reviews_closed {
+            THROW "Reviews are closed for this product";
+        };
+
+        -- A review is verified when its author bought the product
+        UPDATE $after.id SET
+            verified = $after.product IN $after.author->bought->product;
+    };
+
+-- Ana bought the mug, and the lamp does not accept reviews
+CREATE customer:ana, customer:ben;
+CREATE product:mug;
+CREATE product:lamp SET reviews_closed = true;
+RELATE customer:ana->bought->product:mug;
+
+CREATE review:1 SET product = product:mug, author = customer:ana, rating = 5;
+CREATE review:2 SET product = product:mug, author = customer:ben, rating = 2;
+CREATE review:3 SET product = product:lamp, author = customer:ana, rating = 4;
+//- 'Error while processing event review_created: An error occurred: Reviews are closed for this product'
+
+SELECT id, verified FROM review;
+//- [{ id: review:1, verified: true }, { id: review:2, verified: false }]
+```
+
+## Accessing `$input` in events
+
+The behaviour of events can be further refined via the `$input` parameter, which holds the data that the statement supplied: the fields set by a `SET` clause or a `CONTENT` object, rather than the whole record. Here orders are sent for a manual check when the statement that writes them sets `flagged` to `true`.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "[{ input: { flagged: true }, order: order:1 }, { input: { flagged: true, total: 950 }, order: order:2 }]"
+
+*/
+DEFINE EVENT needs_review ON order WHEN $input.flagged = true THEN {
+    CREATE review_queue SET order = $after.id, input = $input;
+};
+
+-- `flagged` is false, so the event does not run
+CREATE order:1 SET total = 20, flagged = false;
+CREATE order:2 SET total = 950, flagged = true;
+-- `$input` only holds the field that this statement sets
+UPDATE order:1 SET flagged = true;
+
+SELECT order, input FROM review_queue ORDER BY order;
+```
+
+```surql title="Output"
+[
+	{ input: { flagged: true }, order: order:1 },
+	{ input: { flagged: true, total: 950 }, order: order:2 }
+]
+```
+
+## Events that trigger each other
+
+An event can write to a table that has events of its own, and those events run in the same transaction as well. Each event is nested inside the one that started it, so a chain of events works like a stack of function calls. An error in the innermost event comes back with the name of every event it passed through, like a stack trace.
+
+The two events below are a bad idea on purpose. Each one creates a record in the table that the other watches, which starts the other event, and each has a one in ten chance of throwing an error that gives the depth it has reached.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = true
+
+*/
+DEFINE EVENT one ON person THEN {
+    IF rand::enum([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) = 1 {
+        THROW "Custom error! At depth " + <string>$input.num;
+    } ELSE {
+        CREATE cat SET num = $input.num + 1;
+    }
+};
+
+DEFINE EVENT two ON cat THEN {
+    IF rand::enum([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) = 1 {
+        THROW "Custom error! At depth " + <string>$input.num;
+    } ELSE {
+        CREATE person SET num = $input.num + 1;
+    }
+};
+
+CREATE person SET name = "Billy", num = 0;
+```
+
+```surql title="Possible output"
+'Error while processing event one: Error while processing event two: Error while processing event one: Error while processing event two: Error while processing event one: An error occurred: Custom error! At depth 5'
+```
+
+The `CREATE` fails every time, and no record is written, because the error rolls back the statement that started the chain. The message lists the events from the outermost to the innermost, and the depth at the end shows how many records the chain created before the error. If no event throws, the chain ends at the limit on nested computation (`SURREAL_MAX_COMPUTATION_DEPTH`), and the error is `Reached excessive computation depth due to functions, subqueries, or computed values`.
+
+A few things follow from this:
+
+* Two events that create records for each other never end by themselves, so any statement that starts them fails. The same holds for one event that creates a record in its own table.
+* An error anywhere in the chain rolls back the whole chain, including the record that the original statement wrote.
+* An event that should only run once for each change needs a `WHEN` condition that is false for the records it creates itself, such as a field that marks a record as derived.
+* An [async event](#async-events) does not nest, because each event runs in its own transaction. A chain of async events is limited by [`MAXDEPTH`](#the-maxdepth-clause) instead.
+
+## Async events
+
+Events in SurrealDB are executed synchronously within the same transaction that triggers them. While this ensures consistency, it can lead to increased latency for write operations if the event logic is complex or resource intensive.
+
+To allow events to execute independently of the transaction that triggers them, the `ASYNC` clause can be used.
+
+### How async events are processed
+
+Async events are processed in an interval dependent on the environment variable `SURREAL_ASYNC_EVENT_PROCESSING_INTERVAL` (or `--async-event-interval` when starting the server) which is set to 5 seconds as the default. Lowering this will reduce the latency between a document change and its events, while leading to more frequent polls by the background worker.
+
+Some more notes on the characteristics of async events:
+
+* Atomicity: The event is enqueued within the same transaction as the document change. If the transaction fails, the event is never queued.
+* Consistency: Asynchronous events run in a separate transaction from the original change. They see the database state at the time they are executed.
+* Ordering: Events are generally processed in the order they were created, though parallel processing may occur within a single batch.
+* Delivery: An event runs at least once, and can run more than once. If the event's transaction fails to commit because of a write conflict with another event, it runs again in a new transaction. These conflict retries do not count against the `RETRY` clause. The database changes of a failed attempt are rolled back, but side effects outside the database, such as an [`http::post()`](/docs/reference/query-language/functions/database-functions/http#httppost) call, are not, so make those safe to repeat.
+
+The easiest way to demonstrate that async events do not occur in the same transaction is by causing one to [throw](/docs/reference/query-language/statements/throw) an error. As an error inside any part of a transaction will cause the transaction to fail and roll back, the following event, which sends an order confirmation and fails about 50% of the time, would cause the `CREATE` statement that follows to fail if it were not async. As an async event, however, the events that follow the statement are each run in their own transaction, and all 50 orders are created.
+
+```surql
+/**[test]
+
+[env]
+clean = true
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "50"
+
+*/
+DEFINE TABLE email_sent;
+
+DEFINE EVENT send_confirmation ON order ASYNC THEN {
+    IF rand::bool() {
+        THROW "The mail server did not respond";
+    } ELSE {
+        CREATE email_sent SET order = $after.id;
+    }
+};
+
+CREATE |order:50|;
+count(SELECT * FROM order);
+//- 50
+```
+
+### The `MAXDEPTH` clause
+
+The `MAXDEPTH` clause is used to set the maximum number of times that an async event can be triggered. The number following this can range from 0 to 16.
+
+The default for `MAXDEPTH` is 3, as events defined on other events that lead to record creation can quickly spiral out of control at greater levels.
+
+Take the following contrived referral scheme, in which every new referral creates nine more:
+
+```surql
+/**[test]
+
+[env]
+clean = true
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+DEFINE EVENT spread ON referral ASYNC MAXDEPTH 4 THEN {
+    CREATE |referral:9|;
+};
+
+CREATE referral;
+```
+
+Each event creates nine new records, so every level holds nine times as many as the one before. While the `MAXDEPTH` in this case is only one greater than the default, once the events have run, `count(SELECT * FROM referral)` is 7381, compared to 820 if the default is used:
+
+<img src="~/assets/img/diagrams/light/event-maxdepth-referral-light.webp" darkSrc="~/assets/img/diagrams/event-maxdepth-referral.webp" alt="Referral records created at each depth of the spread event: 1 referral from CREATE referral, then 9 at depth 1, 81 at depth 2, 729 at depth 3 and 6,561 at depth 4. The default MAXDEPTH of 3 stops after depth 3, for 820 records in total; MAXDEPTH 4 adds depth 4, for 7,381. Bar lengths are on a logarithmic scale." />
+
+This is somewhat similar to recursive queries which can also quickly add up. Five products that each list the other four as related products give 1024 results after five levels of depth:
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "1024"
+
+*/
+CREATE |product:1..=5|;
+-- Each product lists the four others as related
+UPDATE product SET related = (
+    SELECT VALUE id FROM product WHERE id != $parent.id
+);
+count(product:1.{..5}.related);
+//- 1024
+```
+
+### The `RETRY` clause
+
+The `RETRY` clause is suitable for events that may fail but can succeed on successive attempts, such as a call to another service.
+
+The example below shows an event that asks a courier to collect an order. It has a 50% chance of failure and zero retries.
+
+```surql
+/**[test]
+
+[env]
+clean = true
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+DEFINE EVENT notify_courier ON order ASYNC RETRY 0 THEN {
+    IF rand::bool() {
+        THROW "The courier service timed out";
+    } ELSE {
+        CREATE courier_request:[$after.id] SET at = time::now();
+    }
+};
+
+CREATE order:1;
+```
+
+Once the event has run, a `SELECT * FROM courier_request` returns the request half of the time:
+
+```surql title="Possible output"
+[
+	{
+		at: d'2026-11-16T04:15:02.120Z',
+		id: courier_request:[order:1]
+	}
+]
+```
+
+The other half of the time, the event fails once and is not run again, and the query returns the error `"The table 'courier_request' does not exist"`. A higher `RETRY` gives the event more attempts before it is dropped.

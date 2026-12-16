@@ -1,0 +1,341 @@
+---
+position: 14
+title: Working with types
+description: "Tips for working with data types in SurrealDB, including arrays, type safety, typed LET statements, and chaining array functions."
+---
+
+# Working with types
+
+These examples and tips for working with data types go beyond the API documentation for each type.
+
+For general information on these data types, see the [data types](/docs/reference/query-language/language-primitives/data-types) page in the query language documentation.
+
+## Arrays
+
+Working with arrays is one of the most important skills when working with SurrealDB, as [`SELECT`](/docs/reference/query-language/statements/select) statements return an array of values by default unless the `ONLY` keyword is used on an array that contains a single item.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "[9]"
+
+[[test.results]]
+value = "9"
+
+[[test.results]]
+match = "$result = 'Expected a single result output when using the ONLY keyword' OR $error = 'Expected a single result output when using the ONLY keyword'"
+
+*/
+-- Even this returns an array
+SELECT * FROM 9;
+//- [9]
+-- Use the `ONLY` clause to return a single item
+SELECT * FROM ONLY 9;
+//- 9
+-- `ONLY` errors when the array holds more than one item
+SELECT * FROM ONLY [1,9];
+//- 'Expected a single result output when using the ONLY keyword'
+```
+
+This also means that a `SELECT` statement used to fetch records from a datastore can be used unchanged for any other array of values.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	4,
+	76,
+	9,
+	8,
+	5
+]'''
+
+*/
+LET $ten_items = [8,5,3,2,6,4,76,9,8,5];
+SELECT * FROM $ten_items START 5 LIMIT 5;
+```
+
+```surql title="Output"
+[
+	4,
+	76,
+	9,
+	8,
+	5
+]
+```
+
+Other syntax can be used to achieve the same result, such as pulling from a range of indexes.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+LET $ten_items = [8,5,3,2,6,4,76,9,8,5];
+$ten_items[5..10];
+```
+
+## Type safety and type conversion
+
+### Using typed `LET` statements
+
+Using typed `LET` statements is a good practice when prototyping code or when getting used to SurrealQL for the first time. Take the following example that attempts to count the number of `true` values in a field by filtering out values that are not `true`, without noticing that the field actually contains strings instead of booleans. The query output ends up being 0, rather than the expected 2.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "0"
+
+*/
+CREATE some:record SET vals = ["true", "false", "true"];
+some:record.vals.filter(|$val| $val = true).len();
+```
+
+```surql title="Output"
+0
+```
+
+Breaking this into multiple typed `LET` statements shows the error right away.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+*/
+-- Setup from the example above
+CREATE some:record SET vals = ["true", "false", "true"];
+
+LET $vals: array<bool> = some:record.vals;
+LET $len: number = $vals.filter(|$val| $val = true).len();
+$len;
+```
+
+```surql title="Output"
+-------- Query --------
+
+"Tried to set `$vals`, but couldn't coerce value: Expected `bool`
+but found `'true'` when coercing element at index 0 of `array<bool>`"
+
+-------- Query --------
+
+'There was a problem running the filter() function.
+no such method found for the none type'
+
+-------- Query --------
+
+NONE
+```
+
+Once the error is located, the fix is easier to implement.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "2"
+
+*/
+-- Setup from the example above
+CREATE some:record SET vals = ["true", "false", "true"];
+
+LET $vals: array<bool> = some:record.vals.map(|$val| <bool>$val);
+LET $len: number = $vals.filter(|$val| $val = true).len();
+$len;
+```
+
+```surql title="Output"
+2
+```
+
+### Casting and coercion
+
+A typed `LET` statement or a `TYPE` clause on a field coerces a value: it accepts a value that already has the right type, and a few safe widenings such as an integer where a float is expected, but it never turns a string into a number. A cast with `<type>` converts the value explicitly, and fails if the value cannot be converted.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "43"
+
+[[test.results]]
+match = "$result = '42' OR $error = '42'"
+
+[[test.results]]
+value = "true"
+
+[[test.results]]
+match = "$result = \"Could not cast into `int` using input `'abc'`\" OR $error = \"Could not cast into `int` using input `'abc'`\""
+
+*/
+<int>'42' + 1;
+//- 43
+
+<string>42;
+//- '42'
+
+<bool>'true';
+//- true
+
+-- A cast that cannot succeed is an error, not NONE
+<int>'abc';
+//- "Could not cast into `int` using input `'abc'`"
+```
+
+Cast data that arrives as text, such as a CSV import or a query parameter, as early as possible. A typed field then holds a real number or datetime, and every later query can compare and sort it without converting again.
+
+### Mapping items in an array
+
+The [`array::map()`](/docs/reference/query-language/functions/database-functions/array#arraymap) function provides access to each item in an array, allowing an operation to be performed on it before being passed on. Other similar functions can also be used, such as [`array::filter()`](/docs/reference/query-language/functions/database-functions/array#arrayfilter) which passes on an array that only contains the items that return `true` to an expression of your choice.
+
+The following example shows how to chain these functions to validate and modify data in a single statement. The example below removes any items with a `NONE`, checks to see if the location data is a valid geometric point, and then returns the remaining items as objects with a different structure.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = '''
+[
+	{
+		coordinates: (98, 65.7),
+		item: 0,
+		name: 'Some city'
+	},
+	{
+		coordinates: (0, 0.1),
+		item: 1,
+		name: 'Other city'
+	}
+]'''
+
+*/
+[
+	NONE,
+	{
+		at: (98, 65.7),
+		name: "Some city"
+	},
+	{
+		at: (-190.7, 0),
+		name: NONE
+	},
+    {
+        name: "Other city",
+        at: (0.0, 0.1)
+    },
+	{
+        name: "Nonexistent city",
+        at: (200.0, 66.5)
+    }
+]
+    .filter(|$v| $v != NONE AND $v.name != NONE)
+    .filter(|$v| $v.at.is_valid())
+    .map(|$v, $i| {
+        item: $i,
+        name: $v.name,
+        coordinates: $v.at
+    });
+```
+
+```surql title="Output"
+[
+	{
+		coordinates: (98, 65.7),
+		item: 0,
+		name: 'Some city'
+	},
+	{
+		coordinates: (0, 0.1),
+		item: 1,
+		name: 'Other city'
+	}
+]
+```
+
+While refining pipelines like this, [`.expect()`](/docs/reference/query-language/functions/database-functions/value#valueexpect) on the result of `.filter()` or `.map()` can confirm the shape you expect before the query continues. For example, `.expect(|$records| $records.len() = 2, "Expected exactly two valid cities")`.
+
+## NONE and NULL
+
+SurrealQL has two empty values. `NONE` means that a value is absent, such as a field that was never set or a key that an object does not have. `NULL` means that a value is present and known to be empty. Reading a missing field gives `NONE`, and a field holding `NULL` gives `NULL`.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "NULL"
+
+*/
+{ name: 'Tobie' }.age;
+//- NONE
+
+{ name: 'Tobie', age: NULL }.age;
+//- NULL
+```
+
+A field of type `option<string>` accepts a string or `NONE`, but not `NULL`. To store `NULL`, the type has to say so, as in `option<string | null>`. When a query filters out empty values, test for both with `IS NOT NONE AND IS NOT NULL`, or use [`??`](/docs/reference/query-language/language-primitives/operators) to replace either with a default.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = true
+
+*/
+-- Setup
+DEFINE TABLE person SCHEMAFULL;
+DEFINE FIELD nick ON person TYPE option<string>;
+CREATE person:a SET nick = NONE;
+
+CREATE person:b SET nick = NULL;
+```
+
+```surql title="Error output"
+Couldn't coerce value for field `nick` of `person:b`: Expected `none | string` but found `NULL`
+```

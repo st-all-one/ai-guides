@@ -5,13 +5,13 @@
 **Skills técnicas densas para agentes de IA — contexto sob demanda, não documentação para ler.**
 
 [![License](https://img.shields.io/badge/license-MIT-2b3a42?style=for-the-badge)](./LICENSE)
-[![Skills](https://img.shields.io/badge/skills-63-009739?style=for-the-badge)](./INDEX.md)
+[![Skills](https://img.shields.io/badge/skills-65-009739?style=for-the-badge)](./INDEX.md)
 [![CLI](https://img.shields.io/badge/CLI-0.1.1-DEA584?style=for-the-badge&logo=gnubash&logoColor=000)](./bin/ai-guides)
 [![Idioma](https://img.shields.io/badge/idioma-pt--BR%20%2F%20EN-6E56CF?style=for-the-badge)](./INDEX.md)
 
 </div>
 
-O **ai-guides** é uma coleção de **63 guias de referência** sobre linguagens, frameworks,
+O **ai-guides** é uma coleção de **65 guias de referência** sobre linguagens, frameworks,
 bibliotecas, runtimes, bancos, protocolos, tooling e temas web — cada um empacotado como uma
 **skill** (`SKILL.md` + arquivos numerados) que um agente de IA carrega no seu projeto.
 
@@ -46,7 +46,7 @@ cd ai-guides && ./install.sh
 cd meu-projeto
 
 ai-guides                  # mini-CLI interativo: filtre e selecione
-ai-guides list [termo]     # lista as 64 skills
+ai-guides list [termo]     # lista as 65 skills
 ai-guides search php       # busca por nome / categoria / versão / descrição
 ai-guides install dart rust
 ai-guides update           # ressincroniza as skills já instaladas
@@ -88,12 +88,12 @@ guia; os arquivos numerados (`00-*`, `01-*`, …) formam a ordem de consulta.
 | Pasta | Skills | Conteúdo |
 |---|---:|---|
 | [`languages/`](./languages/) | 12 | Linguagens de programação e formatos de marcação |
-| [`frameworks/`](./frameworks/) | 8 | Frameworks full-stack e web |
+| [`frameworks/`](./frameworks/) | 10 | Frameworks full-stack e web |
 | [`libraries/`](./libraries/) | 9 | UI, templates, query builder e TUI |
-| [`runtimes/`](./runtimes/) | 5 | Servidores, runtimes e motores de execução |
-| [`databases/`](./databases/) | 3 | Bancos de dados e persistência |
+| [`runtimes/`](./runtimes/) | 6 | Servidores, runtimes e motores de execução |
+| [`databases/`](./databases/) | 4 | Bancos de dados e persistência |
 | [`protocols/`](./protocols/) | 6 | Protocolos, especificações e APIs |
-| [`tooling/`](./tooling/) | 8 | Ferramentas de build, teste e agentes |
+| [`tooling/`](./tooling/) | 10 | Ferramentas de build, teste e agentes |
 | [`web/`](./web/) | 5 | Temas transversais da plataforma web |
 | [`ai/`](./ai/) | 3 | IA, agentes e modelos |
 
@@ -119,7 +119,7 @@ Variáveis de ambiente da CLI:
 | Doc | Conteúdo |
 |---|---|
 | [`USAGE.md`](./USAGE.md) | Como usar o repositório como contexto (humanos e IA). |
-| [`INDEX.md`](./INDEX.md) | Índice completo das 64 skills com categoria, versão e caminho. |
+| [`INDEX.md`](./INDEX.md) | Índice completo das 65 skills com categoria, versão e caminho. |
 | [`bin/ai-guides`](./bin/ai-guides) | Código da CLI (`list`, `search`, `install`, `update`, `remove`, `sync`). |
 | [`install.sh`](./install.sh) | Instalador da CLI com `--prefix`, `--symlink`, `--ref`, `--uninstall`. |
 

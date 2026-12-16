@@ -1,0 +1,306 @@
+---
+position: 16
+title: DEFINE SEQUENCE
+description: "A DEFINE SEQUENCE statement defines a distributed generator of monotonically increasing numeric sequences."
+---
+
+# `DEFINE SEQUENCE` statement
+
+<Since v="v3.0.0" />
+
+A sequence is used to generate reliable, monotonically increasing numeric sequences in both single-node and clustered SurrealDB deployments. It uses a batch-allocation strategy to minimise coordination while guaranteeing global uniqueness.
+
+The key features of a sequence are as follows:
+
+* Batch allocation: Nodes request ranges of sequence values at once, reducing network chatter and coordination overhead.
+* Node ownership tagging: Every batch is tagged with the requesting node's UUID to prevent overlap between nodes.
+* Durable Persistence: Sequence metadata is stored in the underlying key-value store to survive restarts and network partitions.
+* Concurrent, thread-safe access: each node caches the sequences it is serving, so consecutive values are handed out without returning to the store.
+* Exponential back-off with full jitter: When a batch-allocation attempt fails, the node retries with an exponential delay that includes full jitter to avoid thundering-herd effects across the cluster.
+* Automatic cleanup: Listens for namespace and database-removal events and purges the corresponding sequence state.
+
+The sequence implementation avoids contention by having each node reserve a range of sequence values, allowing it to serve multiple requests locally without requiring distributed coordination for every request. When a node exhausts its allocated range, it acquires a new batch from the distributed store.
+
+## Statement syntax
+
+<Tabs syncKey="define-sequence-statement">
+  <TabItem label="SurrealQL Syntax">
+
+```syntax title="SurrealQL Syntax"
+DEFINE SEQUENCE [ OVERWRITE | IF NOT EXISTS ] @name
+	[ BATCH @batch ]
+	[ START @start ]
+	[ TIMEOUT @duration ]
+```
+
+  </TabItem>
+  <TabItem label="Railroad Diagram">
+
+
+<RailroadDiagram ast='{"type":"Diagram","padding":[10,20,10,20],"children":[{"type":"Sequence","children":[{"type":"Terminal","text":"DEFINE"},{"type":"Terminal","text":"SEQUENCE"},{"type":"Optional","child":{"type":"Choice","index":1,"children":[{"type":"Terminal","text":"OVERWRITE"},{"type":"Sequence","children":[{"type":"Terminal","text":"IF"},{"type":"Terminal","text":"NOT"},{"type":"Terminal","text":"EXISTS"}]}]}},{"type":"NonTerminal","text":"@name"},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"BATCH"},{"type":"NonTerminal","text":"@batch"}]}},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"START"},{"type":"NonTerminal","text":"@start"}]}},{"type":"Optional","child":{"type":"Sequence","children":[{"type":"Terminal","text":"TIMEOUT"},{"type":"NonTerminal","text":"@duration"}]}}]}]}' />
+
+  </TabItem>
+</Tabs>
+
+## Examples
+
+A sequence can be created with nothing more than a name.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+*/
+
+DEFINE SEQUENCE mySeq;
+```
+
+The `BATCH`, `START`, and `TIMEOUT` clauses can be included to configure the sequence.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "100"
+
+[[test.results]]
+error = false
+
+[[test.results]]
+match = "$result = 'The query was not executed because it exceeded the timeout: 0ns' OR $error = 'The query was not executed because it exceeded the timeout: 0ns'"
+
+*/
+DEFINE SEQUENCE mySeq2 BATCH 1000 START 100 TIMEOUT 5s;
+sequence::nextval('mySeq2');
+//- 100
+
+DEFINE SEQUENCE mySeq3 BATCH 1000 START 100 TIMEOUT 0ns;
+-- Possible output, since the timeout may or may not be exceeded
+sequence::nextval('mySeq3');
+//- 'The query was not executed because it exceeded the timeout: 0ns'
+```
+
+### Choosing a batch size
+
+`BATCH` is the number of values a node reserves at once, and it trades coordination against gaps:
+
+* A **large batch** serves most calls to `sequence::nextval()` from memory, with no coordination. If a node stops while it holds a reserved range, another node resumes past the unused tail, so the sequence skips those values. With `BATCH 1000` and nodes that come and go, gaps of up to 999 values are normal.
+* **`BATCH 1`** reserves one value at a time, so no value is left behind and the sequence has no gaps. The cost is a round trip to the store for every value, and on a cluster concurrent callers wait for each other.
+
+Values always increase and never repeat, whichever size is used. Use a large batch for surrogate keys and identifiers, where gaps do not matter and throughput does, as with the default `BATCH 1000`. Use `BATCH 1` where every value must be accounted for, such as invoice or document numbers that must be gapless.
+
+Sequences are never rolled back, even in a failed transaction. This differs from an approach like a single record with a manually incrementing value.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "[{ id: my:counter, val: 0 }]"
+
+[[test.results]]
+value = "0"
+
+[[test.results]]
+value = "0"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+error = "The query was not executed due to a cancelled transaction"
+
+[[test.results]]
+error = "The query was not executed due to a cancelled transaction"
+
+[[test.results]]
+value = "NONE"
+
+[[test.results]]
+value = "2"
+
+[[test.results]]
+value = "[{ id: my:counter, val: 1 }]"
+
+*/
+
+DEFINE SEQUENCE seq;
+CREATE my:counter SET val = 0;
+sequence::nextval("seq");        -- 0
+my:counter.val;                  -- 0
+
+BEGIN TRANSACTION;
+sequence::nextval("seq");        -- 1
+UPDATE my:counter SET val += 1;  -- my:counter.val = 1
+CANCEL TRANSACTION;
+-- my:counter.val now rolled back to 0
+
+sequence::nextval("seq");        -- 2
+UPDATE my:counter SET val += 1;  -- 1
+```
+
+The largest value that a sequence issues is `9223372036854775806`, one below the largest `int`. After it, `sequence::nextval()` fails with an error instead of overflowing, so a sequence defined with `START 9223372036854775807` cannot issue any value.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "9223372036854775805"
+
+[[test.results]]
+value = "9223372036854775806"
+
+[[test.results]]
+match = "$result = 'The sequence has no values left to issue: its values cannot exceed 9223372036854775806' OR $error = 'The sequence has no values left to issue: its values cannot exceed 9223372036854775806'"
+
+*/
+DEFINE SEQUENCE big START 9223372036854775805;
+sequence::nextval('big');
+//- 9223372036854775805
+sequence::nextval('big');
+//- 9223372036854775806
+sequence::nextval('big');
+//- 'The sequence has no values left to issue: its values cannot exceed 9223372036854775806'
+```
+
+Every later call fails in the same way. Defining the sequence again with `OVERWRITE` and a lower `START` lets it issue values again, from the new `START`.
+
+## Resetting a sequence with `OVERWRITE`
+
+`DEFINE SEQUENCE ... OVERWRITE` replaces the configuration and also discards the position the sequence has reached, so counting starts again from `START`.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "1"
+
+[[test.results]]
+value = "2"
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "1"
+
+*/
+DEFINE SEQUENCE mySeq4 BATCH 10 START 1;
+sequence::nextval('mySeq4');
+//- 1
+sequence::nextval('mySeq4');
+//- 2
+
+DEFINE SEQUENCE OVERWRITE mySeq4 BATCH 10 START 1;
+sequence::nextval('mySeq4');
+//- 1
+```
+
+This makes `OVERWRITE` the way to move a sequence to a new position, by giving it a `START` above every value already in use.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = "500"
+
+*/
+DEFINE SEQUENCE OVERWRITE mySeq4 BATCH 10 START 500;
+sequence::nextval('mySeq4');
+```
+
+```surql title="Output"
+500
+```
+
+An `OVERWRITE` with a `START` at or below a value the sequence has already issued hands that value out a second time. To pick a safe `START`, read the sequence's `resume` value, described in [Sequence position and exports](#sequence-position-and-exports).
+
+> [!IMPORTANT]
+> Read `resume` and reposition the sequence while nothing draws from it. `resume` is a bound on what has been issued at the moment it is read, so if the sequence is still in use, it is out of date by the time the `OVERWRITE` runs. Stop the writers, reposition the sequence, then let the writers back.
+
+<Since v="v3.2.5" />
+
+An `OVERWRITE` applies to a sequence that is already serving values. On earlier versions it takes effect only after the node restarts, so restart the instance after repositioning and confirm the next value with `sequence::nextval()` before writing again.
+
+## Sequence position and exports
+
+<Since v="v3.2.5" />
+
+For each sequence, `INFO FOR DB STRUCTURE` shows a `start` and a `resume` value. `start` is the value that the definition declares. `resume` is the lowest value that no node has reserved yet. A node reserves values in batches of the sequence's `BATCH` size, so `resume` moves past a whole batch when a node reserves it.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		batch: '1',
+		name: 'seq',
+		resume: '13',
+		start: '10',
+		timeout: NONE
+	}
+]'''
+
+*/
+DEFINE SEQUENCE seq BATCH 1 START 10;
+sequence::nextval('seq');
+sequence::nextval('seq');
+sequence::nextval('seq');
+
+LET $info = INFO FOR DB STRUCTURE;
+RETURN $info.sequences;
+```
+
+```surql title="Output"
+[
+	{
+		batch: '1',
+		name: 'seq',
+		resume: '13',
+		start: '10',
+		timeout: NONE
+	}
+]
+```
+
+An export writes each sequence with its `resume` value as `START`. After an import, the sequence continues from where it was and does not issue a value that the imported records already hold. Before 3.2.5 and 3.3.0, an export wrote the declared `START`, so the first `sequence::nextval()` after an import could repeat a value.
+
+`resume` is not always the next value that `sequence::nextval()` returns. A node that still holds a batch it reserved earlier issues values from that batch, and those values are lower than `resume`. `resume` is the value that a sequence can safely restart from.
+
+## See also
+
+* [Sequence functions](/docs/reference/query-language/functions/database-functions/sequence)
+* [`ALTER SEQUENCE`](/docs/reference/query-language/statements/alter/sequence)

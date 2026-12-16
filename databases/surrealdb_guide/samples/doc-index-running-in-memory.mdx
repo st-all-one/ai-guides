@@ -1,0 +1,177 @@
+---
+position: 5
+title: In-memory
+description: "Start an in-memory SurrealDB database. The quickest way to get started, though data does not persist on shutdown."
+---
+
+# Run a single-node, in-memory server
+
+```bash
+surreal db start mem
+```
+
+As SurrealDB runs with in-memory storage by default, the following command is identical to the above.
+
+```bash
+surreal db start
+```
+
+The default logging level for the database server is `info`. To control the logging verbosity, specify the `--log` argument. The following command starts the database with `debug` level logging, resulting in more logs being output to the terminal. If extra verbosity is not needed, specify a lower level or simply remove the flag, which will default to the `info` level.
+
+```bash
+surreal db start --log debug memory
+```
+
+The SurrealDB server runs with authentication by default. In order to disable it, the `--unauthenticated` flag can be passed in.
+
+```bash
+surreal db start --unauthenticated memory
+```
+
+However, for anything but simple testing, it is better to configure your initial root-level user by setting the `--user` and `--pass` command-line arguments. The following command starts the database with a top-level user named `root` with a password set to `secret`.
+
+```bash
+surreal db start --user root --pass secret
+```
+
+In order to change the default port that SurrealDB uses for web connections and from database clients you can use the `--bind` argument. The following command starts the database on port `8080`.
+
+```bash
+surreal db start --user root --pass secret --bind 0.0.0.0:8080
+```
+
+After running the above command, you should see the SurrealDB server start up successfully.
+
+```bash
+surreal db start --user root --pass secret --bind 0.0.0.0:8080
+```
+```text title="Output"
+2026-03-05T03:15:21.128111Z  INFO surrealdb::core::kvs::ds: Starting kvs store in memory
+2026-03-05T03:15:21.129330Z  INFO surrealdb::core::kvs::ds: Started kvs store in memory
+2026-03-05T03:15:21.130104Z  INFO surreal::dbs: Operation succeeded operation="check_version" attempts=1
+2026-03-05T03:15:21.130137Z  INFO surrealdb::core::kvs::ds: This is a new SurrealDB instance. Initialising default namespace 'main' and database 'main'
+2026-03-05T03:15:21.131439Z  INFO surreal::dbs: Operation succeeded operation="initialise_defaults" attempts=1
+2026-03-05T03:15:21.131465Z  INFO surreal::dbs: Initialising credentials user=root
+2026-03-05T03:15:21.131495Z  INFO surrealdb::core::kvs::ds: Credentials were provided, and no root users were found. The root user 'root' will be created
+```
+
+For details on the different commands available, visit the [CLI tool documentation](/docs/reference/cli/db).
+
+## SurrealMX storage engine
+
+In-memory storage is provided by [SurrealMX](https://github.com/surrealdb/surrealmx), which is built into SurrealDB, so there is nothing extra to install or enable. SurrealMX also allows for [persistent storage](/docs/reference/cli/db/commands/start#supported-parameters-for-memory-surrealmx) as a snapshot or AOL (append-only log).
+
+SurrealMX does not support [versioned queries](/docs/reference/query-language/statements/select#the-version-clause). From 3.3.0 a server started on it with `versioned=true` or a non-zero `retention` fails to start. Earlier 3.x releases supported versioned queries on SurrealMX. For versioned queries, use a [file-backed](/docs/running/file-backed) server on SurrealKV.
+
+SurrealMX uses a commit pipeline that splits the commit process into discrete, narrowly-scoped stages. Multiple transactions can then progress through different stages of the pipeline concurrently, much like instruction pipelining in a CPU.
+
+Opting in to persistent storage is done by adding a path to the area to store the data as well as parameters to customise the type of storage and its behaviour. For example, the following command will start an in-memory server that stores its data in snapshots taken every 60 seconds.
+
+```bash
+surreal db start --user root --pass secret "mem://tmp/data?snapshot=60s"
+```
+
+Persistent storage is similar to that used in a product like Redis in that it is a convenience to allow in-memory data to persist, but not a true primary solution for long-term storage. For example, all the data stored must also be able to fit in RAM, with room to spare: SurrealMX keeps the older versions of a record while a transaction may still read them, so memory use rises above the size of the data under heavy concurrent writes until garbage collection reclaims those versions. Each snapshot is essentially a backup of the entire database. In addition, the persisted data is not compacted as is the case with SurrealKV. For more details on these parameters, see [this page](/docs/reference/cli/db/commands/start#supported-parameters-for-memory-surrealmx) for the `start` command.
+
+The `aol`, `snapshot` and `sync` parameters take effect only when the URL names a path. From SurrealDB 4.1, the server refuses to start when one of them is set to anything other than `never` without a path, as in `mem://?aol=sync` or `SURREAL_DATASTORE_AOL=sync` with `memory`, instead of starting with the setting ignored.
+
+Two parameters set how much a crash can lose. `aol=sync` makes a commit wait until its append-only log entry is written before it returns, while `aol=async` returns first and writes the entry from a queue. `sync=never` leaves it to the operating system to decide when the log file reaches the disk, `sync=5s` also syncs the file every 5 seconds, and `sync=every` syncs each write. An interval never makes a configuration less durable than `sync=never`, because the operating system can still flush the file on its own in between.
+
+The following chart sums up the durability guarantees for SurrealMX in contrast with the effect on performance.
+
+| Configuration | Survives Process Crash | Survives System Crash | Performance |
+|--------------|----------------------|---------------------|-------------|
+| No persistence | ❌ | ❌ | Fastest |
+| Snapshot-only | ⚠️ (last snapshot) | ⚠️ (last snapshot) | Fastest |
+| Async AOL + No fsync | ⚠️ (mostly) | ⚠️ (mostly + OS buffers) | Very fast |
+| Async AOL + Interval fsync | ⚠️ (mostly) | ⚠️ (mostly + since last fsync) | Very fast |
+| Async AOL + Every fsync | ⚠️ (mostly) | ⚠️ (mostly) | Very fast |
+| Sync AOL + No fsync | ✅ | ⚠️ (OS buffers) | Fast |
+| Sync AOL + Interval fsync | ✅ | ⚠️ (since last fsync) | Fast |
+| Sync AOL + Every fsync | ✅ | ✅ | Slow |
+
+The diagram below shows, for ten commits before a crash, which commits each configuration loses.
+
+<img src="~/assets/img/diagrams/light/ops-surrealmx-durability-light.webp" darkSrc="~/assets/img/diagrams/ops-surrealmx-durability.webp" alt="Ten commits before a crash, for each SurrealMX configuration. With no persistence, both a process crash and a system crash lose everything. With snapshots only, both lose the commits since the last snapshot. With an asynchronous append-only log, a process crash loses the commits still queued for the log; a system crash also loses what is in OS buffers with sync=never, the commits since the last fsync with an interval, and only the queued commits with sync=every. With a synchronous append-only log, a process crash loses nothing; a system crash loses what is in OS buffers with sync=never, the commits since the last fsync with an interval, and nothing with sync=every. How many commits are queued or buffered depends on the load." />
+
+## SurrealMX or SurrealKV
+
+Use SurrealMX when the whole database fits in memory and losing the most recent commits in a crash is acceptable: a cache, a test database, or an in-memory database that takes snapshots. Use SurrealKV when commits must be on disk before they are confirmed, when the data is larger than memory, or when queries use `VERSION`.
+
+SurrealMX accepts `aol=sync` with `sync=every`, but it is not built for that case. When each commit is written and synced to disk before it is confirmed, the SurrealDB layer adds more cost than the engine does, so SurrealMX currently shows little benefit over SurrealKV in that configuration.
+
+The engines also differ in the transaction isolation they offer. SurrealMX offers the serializable level, and the [isolation by storage engine](/docs/learn/querying/concepts-and-guides/transactions#isolation-by-storage-engine) table lists the others.
+
+In the browser, the [Wasm engine](/docs/reference/javascript/engines/wasm) keeps a `mem://` database in memory and persists a `surrealkv://` database in the browser's Origin Private File System.
+
+## Run your first query
+
+With the server running, open a second terminal and connect to it with the [`surreal db sql`](/docs/reference/cli/db/commands/sql) command. This starts a SurrealQL REPL against the server, using the credentials from the step above.
+
+```bash
+surreal db sql --endpoint http://localhost:8000 --username root --password secret --namespace main --database main --pretty
+```
+
+Create a record. There is no need to define the table first, because SurrealDB creates it on the first write.
+
+```surql
+/**[test]
+
+[[test.results]]
+value = '''
+[
+	{
+		city: 'London',
+		id: person:tobie,
+		name: 'Tobie'
+	}
+]'''
+
+*/
+CREATE person:tobie SET name = "Tobie", city = "London";
+```
+
+```surql title="Output"
+[
+	{
+		city: 'London',
+		id: person:tobie,
+		name: 'Tobie'
+	}
+]
+```
+
+Select it back to confirm the round trip.
+
+```surql
+/**[test]
+
+[[test.results]]
+error = false
+
+[[test.results]]
+value = '''
+[
+	{
+		city: 'London',
+		name: 'Tobie'
+	}
+]'''
+
+*/
+-- Setup from the example above
+CREATE person:tobie SET name = "Tobie", city = "London";
+
+SELECT name, city FROM person;
+```
+
+```surql title="Output"
+[
+	{
+		city: 'London',
+		name: 'Tobie'
+	}
+]
+```
+
+When you finish, exit the REPL with `Ctrl+C` (the Control key, not Command, on a Mac). Data in an in-memory server is lost on shutdown unless you enable the persistence options above.
