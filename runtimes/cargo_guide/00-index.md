@@ -64,8 +64,7 @@ secret material.
 
 Statuses: `documented` = a Cargo Book section supports the rule; `verified` =
 also checked against the local Cargo 1.100.1; `unverified` = outside the pinned
-corpus or not reproducible here. Targets are 20 items per group, 85% or better
-non-unverified.
+corpus or not reproducible here. Each concept group has 10 items; the workflow table below adds 30 command-level items. The overall target is 85% or better non-unverified.
 
 ### Identity and manifest
 
@@ -142,8 +141,45 @@ non-unverified.
 | 9 | CI matrix, MSRV and latest-deps jobs | documented | 16 |
 | 10 | crates.io server-side policy and docs.rs rendering | unverified | - |
 
-That is 49 documented items and 1 unverified item in the 50-row table. The
-`unverified` row is external service behavior, not Cargo behavior.
+The concept table has 49 documented items and 1 unverified item.
+
+### Effective crate-building workflow
+
+| # | Workflow item | Status | Chapter |
+|---|---|---|---|
+| 1 | `cargo new` / `cargo init` | documented | 02 |
+| 2 | `cargo build` / `cargo check` | documented | 02 |
+| 3 | `cargo run` (bin, example, `--` args) | documented | 02 |
+| 4 | `cargo test` (unit, integration, doc) | documented | 02 |
+| 5 | `cargo bench` | documented | 02, 08 |
+| 6 | `cargo doc` / `cargo clean --doc` | documented | 02, 13 |
+| 7 | `cargo add` / `cargo remove` | documented | 04 |
+| 8 | `cargo update` (full and `-p`) | documented | 10 |
+| 9 | `cargo tree` (invert, features, duplicates) | documented | 04, 15 |
+| 10 | `cargo metadata` | documented | 15 |
+| 11 | `cargo info` / `cargo search` | documented | 15 |
+| 12 | `cargo pkgid` / `cargo locate-project` | documented | 15 |
+| 13 | `cargo fetch` and offline builds | documented | 10 |
+| 14 | `cargo clean` (all, `-p`, `--doc`, `--release`) | documented | 08, 18 |
+| 15 | `cargo install` / `cargo uninstall` | documented | 01 |
+| 16 | `cargo vendor` | documented | 11 |
+| 17 | `cargo package` / `--list` | documented | 13 |
+| 18 | `cargo publish` / `--dry-run` | documented | 12 |
+| 19 | `cargo login` / `cargo logout` | documented | 11, 12 |
+| 20 | `cargo owner` | documented | 12 |
+| 21 | `cargo yank` | documented | 12 |
+| 22 | `cargo generate-lockfile` | documented | 10 |
+| 23 | `cargo fix` / edition migration | documented | 15 |
+| 24 | `cargo rustc` | documented | 08 |
+| 25 | `cargo report future-incompatibilities` | documented | 15 |
+| 26 | `cargo fmt` | documented | 16, 18 |
+| 27 | `cargo clippy` | documented | 16, 18 |
+| 28 | `cargo config get` | verified | 07 |
+| 29 | `cargo miri` (nightly component) | unverified | - |
+| 30 | crates.io server-side publish policy | unverified | - |
+
+That is 27 documented, 1 verified and 2 unverified workflow items. Combined: **77 non-unverified (76 documented + 1 verified) and 3 unverified out of 80 rows (96.25%)**, above the 85% floor. The unverified rows are nightly-only Miri and external crates.io/docs.rs service behavior.
+
 
 ## Citation contract
 

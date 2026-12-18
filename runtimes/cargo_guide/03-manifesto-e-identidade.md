@@ -21,7 +21,7 @@ podem exigir mais (`samples/book/src/reference/manifest.md:59-69`).
 | `rust-version` | MSRV declarada; use-a para podar dependências incompatíveis | `samples/book/src/reference/manifest.md:161-165` |
 | `description` | Texto simples, não Markdown; crates.io exige | `samples/book/src/reference/manifest.md:167-178` |
 | `documentation` | URL de docs; sem ela o crates.io aponta para docs.rs | `samples/book/src/reference/manifest.md:180-193` |
-| `readme` | Caminho para o README; autodescoberta de `README.md`, `README.txt` ou `README` | `samples/book/src/reference/manifest.md:195-212` |
+| `readme` | Caminho para o README; autodescoberta de `README.md`, `README.txt` ou `README`; `readme = false` suprime | `samples/book/src/reference/manifest.md:195-212` |
 | `homepage` | Só se houver site próprio; não duplique `documentation`/`repository` | `samples/book/src/reference/manifest.md:214-227` |
 | `repository` | URL do repositório-fonte | `samples/book/src/reference/manifest.md:229-238` |
 | `license`/`license-file` | SPDX 2.3; crates.io exige um dos dois | `samples/book/src/reference/manifest.md:240-280` |

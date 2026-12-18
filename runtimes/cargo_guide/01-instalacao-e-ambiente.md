@@ -89,3 +89,21 @@ echo "$CARGO_HOME" "${CARGO_HOME:-$HOME/.cargo}"
 | `cargo install` instala em lugar inesperado | `install.root`/`CARGO_INSTALL_ROOT`/`CARGO_HOME` | Veja `cargo install --list` e a precedência em `samples/book/src/commands/cargo-install.md:17-24` |
 | CI rebaixa tudo a cada job | Cache do Cargo home inteiro ou nenhum | Cacheie só as pastas recomendadas (`samples/book/src/guide/cargo-home.md:63-70`) |
 | `+nightly` ignorado | Cargo não foi instalado pelo rustup | Use a toolchain oficial ou invoque o binário certo |
+
+## Instalar ferramentas
+
+`cargo install` gerencia o conjunto local de binários instalados. Só pacotes com target `[[bin]]` ou `[[example]]` executável podem ser instalados; por padrão só binários vão para `bin/` (`samples/book/src/commands/cargo-install.md:13-18`).
+
+A raiz de instalação, em ordem de precedência, é `--root`, `CARGO_INSTALL_ROOT`, `install.root`, `CARGO_HOME` e `$HOME/.cargo` (`samples/book/src/commands/cargo-install.md:20-26`).
+
+```bash
+cargo install --locked cargo-audit
+cargo install --path .
+cargo install --git https://github.com/owner/tool --tag v1.2.0
+cargo install --list
+cargo uninstall cargo-audit
+```
+
+- `--locked` usa o `Cargo.lock` publicado; sem ele Cargo recalcula dependências e pode pegar versões mais novas (`samples/book/src/commands/cargo-install.md:61-70`).
+- `--path` sempre builda, exceto conflito de binário; `--force` força reinstalação (`samples/book/src/commands/cargo-install.md:51-53`).
+- `cargo uninstall` remove um pacote instalado; `--bin`/`--example` limitam o alvo (`samples/book/src/commands/cargo-uninstall.md:13-18`).

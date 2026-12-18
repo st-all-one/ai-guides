@@ -81,6 +81,7 @@ Recomendações oficiais (`samples/book/src/reference/resolver.md:553-590`):
 cargo add serde --features derive
 cargo add tokio --dev
 cargo add my-crate --path ../my-crate
+cargo remove serde
 cargo add regex --git https://github.com/rust-lang/regex.git --rev 9f9f693
 cargo tree -i serde
 cargo tree -e features
@@ -103,3 +104,16 @@ sem atualizar transitivas (`samples/book/src/commands/cargo-update.md:11-24`).
 | Funciona local, falha no publish | Path/git sem `version` | Adicione `version` e publique a dependência antes |
 | `cargo update` quebrou o build | Requisito largo demais | Fixe `Cargo.lock` em CI com `--locked`; ajuste o requisito |
 | MSRV violada | Resolver escolheu dependência mais nova | `rust-version` + resolver 3/fallback; verifique em CI |
+
+## Renomear dependências
+
+Renomear é possível com `package` (`samples/book/src/reference/specifying-dependencies.md:574-598`):
+
+```toml
+[dependencies]
+foo = "0.1"
+bar = { git = "https://github.com/example/project.git", package = "foo" }
+baz = { version = "0.1", registry = "custom", package = "foo" }
+```
+
+No código as crates aparecem como `foo`, `bar` e `baz`, embora todas sejam o pacote `foo`. O nome da feature segue o nome da dependência, não o do pacote (`samples/book/src/reference/specifying-dependencies.md:614-630`).

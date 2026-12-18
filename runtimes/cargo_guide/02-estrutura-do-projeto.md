@@ -103,3 +103,28 @@ convencional e não foi declarado, ou o nome foi inferido de outro pacote.
 | Teste de integração não vê item privado | Integração só vê API pública | Mova o teste para dentro da biblioteca ou exponha a API |
 | `cargo test` compila demais | Muitos alvos de integração | Agrupe em um teste com módulos |
 | Binário some no `--all-targets` | `required-features` não ativas | Ative as features ou repasse `--features` |
+
+## Fluxo diário
+
+| Ação | Comando | Nota |
+|---|---|---|
+| Criar pacote | `cargo new app` / `cargo init` | `new` cria diretório; `init` usa o atual (`samples/book/src/commands/cargo-new.md:13-19`) |
+| Biblioteca | `cargo new lib --lib` | Sem `--lib`, o default é binário (`samples/book/src/commands/cargo-new.md:27-35`) |
+| Edição | `cargo new app --edition 2024` | Default atual é 2024 (`samples/book/src/commands/cargo-new.md:38-41`) |
+| VCS | `cargo new app --vcs none` | Default `git`, ou `none` dentro de repo (`samples/book/src/commands/cargo-new.md:49-54`) |
+| Compilar | `cargo build` | Cria artefatos no perfil `dev` |
+| Checar rápido | `cargo check` | Sem codegen, ideal no loop de edição (`samples/book/src/guide/build-performance.md:12-24`) |
+| Todos os targets | `cargo build --all-targets` | Lib, bins, tests, examples, benches (`samples/book/src/commands/cargo-build.md:149-155`) |
+| Release | `cargo build --release` / `--profile <name>` | `--release` equivale a `--profile release` (`samples/book/src/commands/cargo-build.md:208-214`) |
+| Rodar | `cargo run --bin app -- args` | Args depois de `--` vão para o programa (`samples/book/src/commands/cargo-run.md:341-350`) |
+| Rodar exemplo | `cargo run --example exname -- --opt` | `--example` seleciona o alvo (`samples/book/src/commands/cargo-run.md:49-60`) |
+| Testar | `cargo test` | Unitários, integração e doc tests |
+| Testar tudo | `cargo test --all-targets` | Equivale a `--lib --bins --tests --benches --examples` (`samples/book/src/commands/cargo-test.md:257-258`) |
+| Só doc tests | `cargo test --doc` | (`samples/book/src/commands/cargo-test.md:266-273`) |
+| Compilar testes | `cargo test --no-run` | Não executa (`samples/book/src/commands/cargo-test.md:85-99`) |
+| Sem parar no primeiro | `cargo test --no-fail-fast` | (`samples/book/src/commands/cargo-test.md:556-560`) |
+| Bench | `cargo bench` | Usa o perfil `bench` (`samples/book/src/reference/profiles.md:319-330`) |
+| Docs | `cargo doc --no-deps --open` | Saída em `target/doc` (`samples/book/src/commands/cargo-doc.md:10-33`) |
+| Limpar docs | `cargo clean --doc` | Só o diretório de documentação (`samples/book/src/commands/cargo-clean.md:50-52`) |
+
+Testes unitários ficam na biblioteca/binários e veem APIs privadas; integração é uma crate separada por arquivo e só vê a API pública (`samples/book/src/reference/cargo-targets.md:86-94`). Doc tests são executados pelo rustdoc e têm modelo próprio (`samples/book/src/reference/cargo-targets.md:103-106`).

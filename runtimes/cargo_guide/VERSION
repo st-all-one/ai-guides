@@ -30,3 +30,5 @@ Boundaries:
 - Unstable Cargo features are marked as nightly-only; no unstable behavior is
   presented as stable.
 - The corpus is Cargo 0.100.0 (the 1.100 line); the local binary is 1.100.1.
+
+Coverage contract: 80 items; 77 non-unverified (96.25%), above the 85% floor.

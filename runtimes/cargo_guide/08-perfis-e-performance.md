@@ -126,3 +126,17 @@ compilados separadamente para o host e não compartilham `RUSTFLAGS`
 | LTO explode tempo de link | `lto = true` em projeto grande | Tente `"thin"` |
 | Benchmark instável | Perfil de teste/debug | Use `--release`/`bench` e fixe CPU |
 | Build duplica dependências | Features divergentes | `cargo tree --duplicates`, alinhe features |
+
+## Limpeza e flags locais
+
+```bash
+cargo clean                 # apaga target/ inteiro
+cargo clean -p my-crate     # só um pacote
+cargo clean --doc          # só target/doc
+cargo clean --release      # só artefatos de release
+cargo rustc --release --bin app -- -C target-cpu=native
+```
+
+`cargo clean` sem opções apaga todo o `target/` (`samples/book/src/commands/cargo-clean.md:10-15`); `-p` limita a pacotes (`samples/book/src/commands/cargo-clean.md:26-29`); `--doc` e `--release` limitam o escopo (`samples/book/src/commands/cargo-clean.md:50-58`).
+
+`cargo rustc` compila o pacote e passa argumentos extras **apenas à invocação final** do compilador, não às dependências. Exige um único target; use `--lib`/`--bin` para selecionar (`samples/book/src/commands/cargo-rustc.md:10-29`). Para flags em todos os processos, use `RUSTFLAGS` ou `build.rustflags`.

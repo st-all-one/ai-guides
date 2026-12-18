@@ -105,3 +105,16 @@ Use `--message-format=json` em automação; o stderr continua humano.
 | Timings incompleto | Build incremental | `cargo clean` e rode de novo |
 | Cor atrapalha parse | `auto` em pipe | `--color never` |
 | Debug HTTP expõe token | `http.debug` em CI | Desligue e rotacione se necessário |
+
+## Migração de edição
+
+```bash
+cargo fix --edition --all-features
+# edite edition = "2024" no Cargo.toml
+cargo test --workspace --all-features
+cargo fix --edition-idioms
+cargo fmt --all
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+```
+
+O procedimento documentado é: rodar `cargo fix --edition` (considere `--all-features` e `--target` para código condicional), mudar `edition` no manifesto, testar e rodar `cargo fix` de novo para warnings restantes (`samples/book/src/commands/cargo-fix.md:40-59`). `--edition` não altera o `Cargo.toml`; a edição é manual (`samples/book/src/commands/cargo-fix.md:77-80`). `--edition-idioms` aplica sugestões de idioma da edição atual (`samples/book/src/commands/cargo-fix.md:84-86`).
