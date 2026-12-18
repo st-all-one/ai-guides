@@ -1,0 +1,32 @@
+cargo-guide 1.0
+================
+Covered Cargo: 1.100.1 (local `cargo --version`, rustc 1.100.1)
+Rust toolchain baseline: 1.100.1 (stable)
+Cargo Book source: rust-lang/cargo tag 0.100.0, commit 5f94df4789f005f9a352888e8355ffc645b7ed0e
+Captured: 2026-12-18
+Source material: doc/book/src of the Cargo repository (99 Markdown pages, 106 files),
+copied byte-identically into samples/book/src with a SHA-256 manifest.
+
+This guide condenses the Cargo Book and the Cargo 1.100 command surface into
+19 reference chapters plus a complete example. It is not a copy of the upstream
+book: each chapter states the operational rule, the failure signature and the
+command that verifies it, and cites the source page and line range.
+
+Scope emphasis:
+- package identity: name, version, description, license, repository, readme,
+  keywords, categories, rust-version, include/exclude and publish policy
+- crates.io publication: token handling, dry-run, packaging, verification,
+  ownership, yanking and release automation
+- configuration: hierarchical .cargo/config.toml, environment variables,
+  --config overrides, registries, source replacement and credential providers
+- dependency, feature, workspace and profile strategy
+- build performance, build scripts, diagnostics, CI and supply-chain checks
+
+Boundaries:
+- crates.io server-side policy, docs.rs rendering and registry operation are
+  external services; this guide covers only what Cargo documents.
+- Third-party tools (cargo-audit, cargo-deny, cargo-release, sccache, nextest,
+  cargo-hack, cargo-msrv) are named as integrations, not documented as Cargo.
+- Unstable Cargo features are marked as nightly-only; no unstable behavior is
+  presented as stable.
+- The corpus is Cargo 0.100.0 (the 1.100 line); the local binary is 1.100.1.
